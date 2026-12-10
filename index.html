@@ -11,14 +11,14 @@
   :root{--bg:#0c0a10;--panel:#17131f;--line:#2a2333;--ink:#f2eef7;--dim:#9a90a8;--acc:#e0399b;--acc2:#7c3aed}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-  body{padding-top:env(safe-area-inset-top);max-width:560px;margin:0 auto;padding-bottom:74px}
+  body{padding-top:env(safe-area-inset-top);max-width:560px;margin:0 auto;padding-bottom:76px}
   .top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#160f1d,#0c0a10);position:sticky;top:0;z-index:9}
   .brand{font-weight:800;letter-spacing:-.4px;font-size:17px;background:linear-gradient(90deg,#f472b6,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ico{background:none;border:1px solid var(--line);color:var(--ink);min-width:34px;height:34px;border-radius:10px;font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0}
   .body{padding:14px 14px 30px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .card{border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:pointer}
-  .thumb{height:150px;position:relative;display:grid;place-items:center;font-size:38px;font-weight:800;color:#ffffff66;background-color:#1d1727;overflow:hidden}
+  .thumb{height:158px;position:relative;display:grid;place-items:center;font-size:38px;font-weight:800;color:#ffffff66;background-color:#1d1727;overflow:hidden}
   .th{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .meta{padding:8px 9px 10px}
   .nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -29,7 +29,7 @@
   .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .rowmain{flex:1;min-width:0}
   .prev{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-  .chat{display:flex;flex-direction:column;gap:9px;padding:14px;min-height:calc(100vh - 260px)}
+  .chat{display:flex;flex-direction:column;gap:9px;padding:14px;min-height:calc(100vh - 270px)}
   .msg{max-width:84%;padding:9px 12px;border-radius:15px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:break-word}
   .them{background:#221c2c;border-bottom-left-radius:5px;align-self:flex-start}
   .me{background:linear-gradient(135deg,var(--acc2),var(--acc));border-bottom-right-radius:5px;align-self:flex-end}
@@ -39,21 +39,28 @@
   .send,.spark{width:38px;height:38px;border-radius:50%;flex:none;cursor:pointer;font-size:16px;display:grid;place-items:center;padding:0}
   .send{border:0;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff}
   .spark{border:1px solid var(--line);background:#1b1624;color:#e9b3ff}
-  label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin:14px 0 5px;font-weight:700}
+  label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin:16px 0 6px;font-weight:700}
   input.f,select.f,textarea.f{width:100%;background:#1b1624;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--ink);font-size:14px;outline:none;font-family:inherit}
-  textarea.f{resize:vertical;min-height:70px}
+  textarea.f{resize:vertical;min-height:66px}
   .btn{width:100%;padding:13px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-top:16px}
   .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}
   .note{font-size:12px;color:#c9bdd6;line-height:1.55;background:#150f1c;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:9px;padding:10px 12px}
   .hint{font-size:11.5px;color:#7d7288;margin-top:6px;line-height:1.45}
   .err{color:#fca5a5;font-size:12px;margin-top:9px;line-height:1.4}
   .typing{color:var(--dim);font-size:12.5px;font-style:italic;padding:3px 2px;align-self:flex-start}
-  .empty{text-align:center;color:#6f6580;font-size:13px;padding:38px 20px;line-height:1.6}
+  .empty{text-align:center;color:#6f6580;font-size:13px;padding:40px 20px;line-height:1.6}
   .sec{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);font-weight:800;margin:22px 0 8px}
   .foot{text-align:center;font-size:10.5px;color:#5d5468;padding:16px 0 20px}
   .gen{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-  .gen img{width:100%;border-radius:11px;display:block;background:#1b1624;min-height:80px}
-  .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#100d15e6;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20;max-width:560px;margin:0 auto}
+  .gcell{border-radius:11px;overflow:hidden;background:#1b1624}
+  .gcell img{width:100%;display:block;min-height:90px}
+  .gcell button{width:100%;border:0;background:#221c2c;color:#e9b3ff;font-size:10.5px;padding:7px;cursor:pointer;font-family:inherit}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+  .chip{border:1px solid var(--line);background:#1b1624;color:#bdaecb;font-size:12px;padding:8px 13px;border-radius:20px;cursor:pointer;font-family:inherit}
+  .chip.on{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;color:#fff;font-weight:700}
+  .pbox{min-height:44px}
+  .pbox img{width:100%;height:230px;object-fit:cover;border-radius:12px;display:block}
+  .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#100d15f0;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20;max-width:560px;margin:0 auto}
   .tab{flex:1;background:none;border:0;color:#6f6580;font-size:10px;padding:9px 0 10px;display:grid;justify-items:center;gap:3px;cursor:pointer;font-family:inherit;font-weight:600}
   .tab b{font-size:17px;font-weight:400;line-height:1}
   .tab.on{color:#f9a8d4}
@@ -62,7 +69,7 @@
 <body>
 <div id="app"></div>
 <script>
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const PROXY = '';
 const ORIGIN = PROXY || 'https://api.venice.ai';
 const url = p => ORIGIN + '/api/v1' + p;
@@ -93,15 +100,19 @@ const write = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch
 let cfg  = Object.assign({}, CFG0, read(K.cfg,{}));
 let chars = read(K.chars, SEED);
 let msgs  = read(K.msgs, {});
-let screen = localStorage.getItem(K.key) ? 'chat' : 'setup';
+let screen = localStorage.getItem(K.key) ? 'home' : 'setup';
 let openId = null, busy = false, draftRef = null, genResults = [];
+
+const D = { name:'', tag:'', gender:'Woman', age:'20s', hair:'', build:'', setting:'',
+  traits:[], occ:'', rel:'', greet:'', extra:'' };
+const G = { prompt:'', char:'', style:'' };
 
 const $  = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const auth = () => ({ 'Content-Type':'application/json', Authorization:'Bearer ' + localStorage.getItem(K.key) });
 const byId = id => chars.find(c => c.id === id);
 
-/* ---------- image store ---------- */
+/* ---------- store ---------- */
 let dbp = null;
 function db(){
   if(dbp) return dbp;
@@ -113,25 +124,14 @@ function db(){
   });
   return dbp;
 }
-async function putImg(key, dataUrl){
-  const blob = await (await fetch(dataUrl)).blob();
-  await putBlob(key, blob);
-}
 async function putBlob(key, blob){
   const d = await db();
-  await new Promise((res,rej)=>{
-    const tx = d.transaction('img','readwrite');
-    tx.objectStore('img').put(blob, key);
-    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-  });
+  await new Promise((res,rej)=>{ const tx=d.transaction('img','readwrite'); tx.objectStore('img').put(blob,key); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
 }
+async function putImg(key, dataUrl){ await putBlob(key, await (await fetch(dataUrl)).blob()); }
 const getImg = async key => {
   const d = await db();
-  return new Promise((res, rej) => {
-    const rq = d.transaction('img','readonly').objectStore('img').get(key);
-    rq.onsuccess = () => res(rq.result || null);
-    rq.onerror = () => rej(rq.error);
-  });
+  return new Promise((res, rej) => { const rq = d.transaction('img','readonly').objectStore('img').get(key); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error); });
 };
 async function getDataUrl(key){
   const b = await getImg(key);
@@ -139,42 +139,35 @@ async function getDataUrl(key){
 }
 async function paintRefs(root){
   for(const el of root.querySelectorAll('img[data-ref]')){
-    if(el.dataset.done) continue;
-    el.dataset.done = '1';
+    if(el.dataset.done) continue; el.dataset.done='1';
     try{ const b = await getImg(el.dataset.ref); if(b) el.src = URL.createObjectURL(b); }catch(e){}
   }
 }
 async function migrateImages(){
   let touched = false;
-  for(const c of chars){
-    if(c.avatar && c.avatar.startsWith('data:')){ const k='av'+Date.now()+Math.random().toString(36).slice(2,6); await putImg(k,c.avatar); c.avatar=k; touched=true; }
-  }
-  for(const id of Object.keys(msgs)){
-    for(const m of msgs[id]){
-      if(m.img && m.img.startsWith('data:')){ const k='i'+Date.now()+Math.random().toString(36).slice(2,6); await putImg(k,m.img); m.img=k; touched=true; }
-    }
-  }
+  for(const c of chars) if(c.avatar && c.avatar.startsWith('data:')){ const k='av'+Date.now()+Math.random().toString(36).slice(2,6); await putImg(k,c.avatar); c.avatar=k; touched=true; }
+  for(const id of Object.keys(msgs)) for(const m of msgs[id]) if(m.img && m.img.startsWith('data:')){ const k='i'+Date.now()+Math.random().toString(36).slice(2,6); await putImg(k,m.img); m.img=k; touched=true; }
   if(touched){ write(K.chars, chars); write(K.msgs, msgs); }
 }
 
 function nav(s,id){ screen = s; if(id) openId = id; window.scrollTo(0,0); render(); }
 function push(id,m){ msgs[id] = [ ...(msgs[id]||[]), m ]; write(K.msgs, msgs); }
-const lastOf = id => { const a = msgs[id] || []; return a.length ? a[a.length-1] : null; };
+const lastOf = id => { const a = msgs[id]||[]; return a.length ? a[a.length-1] : null; };
 
-const TABS = [['chat','💬','Chat'],['create','✚','Create'],['generate','✦','Generate'],['mine','☺','My AI']];
+const TABS = [['chat','💬','Chat'],['create','✚','Create'],['generate','✦','Generate'],['home','☺','My AI']];
 const tabs = () => `<nav class="tabs">${TABS.map(([s,i,l]) =>
-  `<button class="tab ${screen===s||(screen==='chat'&&s==='chat')?'on':''}" onclick="nav('${s}')"><b>${i}</b>${l}</button>`).join('')}</nav>`;
+  `<button class="tab ${screen===s?'on':''}" onclick="nav('${s}')"><b>${i}</b>${l}</button>`).join('')}</nav>`;
 
 function render(){
   const a = $('app');
   if(screen === 'setup'){ a.innerHTML = setupView(); return; }
   if(screen === 'create'){ a.innerHTML = createView() + tabs(); paintRefs(a); return; }
-  if(screen === 'chat'){ a.innerHTML = (openId ? chatView() : listView()) + tabs(); paintRefs(a); return; }
   if(screen === 'generate'){ a.innerHTML = generateView() + tabs(); paintRefs(a); return; }
-  if(screen === 'mine'){ a.innerHTML = mineView() + tabs(); paintRefs(a); return; }
+  if(screen === 'chat'){ a.innerHTML = (openId ? chatView() : listView()) + tabs(); paintRefs(a); return; }
+  if(screen === 'home'){ a.innerHTML = homeView() + tabs(); paintRefs(a); return; }
   if(screen === 'settings'){ a.innerHTML = settingsView(); return; }
   if(screen === 'backup'){ a.innerHTML = backupView(); return; }
-  a.innerHTML = listView() + tabs(); paintRefs(a);
+  a.innerHTML = homeView() + tabs(); paintRefs(a);
 }
 
 const setupView = () => `
@@ -188,39 +181,49 @@ const setupView = () => `
   </div>
   <div class="foot">v${VERSION}</div>`;
 
-function listView(){
-  const convos = chars.filter(c => (msgs[c.id]||[]).length).sort((a,b) => {
-    const ta = lastOf(a.id)?.t || 0, tb = lastOf(b.id)?.t || 0; return tb - ta;
-  });
+const cardOf = c => `<div class="card" onclick="nav('chat','${c.id}')">
+  <div class="thumb" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img class="th" data-ref="${c.avatar}">`:esc(c.name[0])}</div>
+  <div class="meta"><div class="nm">${esc(c.name)}</div><div class="tg">${esc(c.tag)}</div>
+  <div class="stats"><span>♥ ${c.likes}</span><span>◍ ${c.chats}</span></div></div>
+</div>`;
+
+function homeView(){
   return `
-  <div class="top"><div class="brand">Chats</div><button class="ico" onclick="nav('settings')">⚙</button></div>
+  <div class="top"><div class="brand">My AI</div>
+    <button class="ico" onclick="nav('settings')">⚙</button></div>
   <div class="body">
-    ${convos.length ? `<div class="sec">Recent</div>${convos.map(c => {
-      const m = lastOf(c.id);
-      return `<div class="rowitem" onclick="nav('chat','${c.id}')">
+    <input class="f" id="q" placeholder="Search characters" oninput="filterCards(this.value)">
+    <div class="grid" style="margin-top:12px" id="cgrid">${chars.map(cardOf).join('')}</div>
+    <div class="foot">${chars.length} characters · v${VERSION}</div>
+  </div>`;
+}
+function filterCards(q){
+  q = q.toLowerCase();
+  document.querySelectorAll('#cgrid .card').forEach(el => {
+    el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function listView(){
+  const convos = chars.filter(c => (msgs[c.id]||[]).length).sort((a,b) => (lastOf(b.id)?.t||0) - (lastOf(a.id)?.t||0));
+  return `
+  <div class="top"><div class="brand">Chats</div></div>
+  <div class="body">
+    ${convos.length ? convos.map(c => { const m = lastOf(c.id); return `
+      <div class="rowitem" onclick="nav('chat','${c.id}')">
         <div class="av" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img data-ref="${c.avatar}">`:esc(c.name[0])}</div>
         <div class="rowmain"><div class="nm">${esc(c.name)}</div>
-        <div class="prev">${m.img && !m.content ? '📷 Image' : esc((m.content||'').slice(0,60))}</div></div>
-      </div>`; }).join('')}` : ''}
-    <div class="sec">Start a chat</div>
-    <div class="grid">
-      ${chars.map(c => `<div class="card" onclick="nav('chat','${c.id}')">
-        <div class="thumb" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img class="th" data-ref="${c.avatar}">`:esc(c.name[0])}</div>
-        <div class="meta"><div class="nm">${esc(c.name)}</div><div class="tg">${esc(c.tag)}</div>
-        <div class="stats"><span>♥ ${c.likes}</span><span>◍ ${c.chats}</span></div></div>
-      </div>`).join('')}
-    </div>
+        <div class="prev">${m.img && !m.content ? '📷 Photo' : esc((m.content||'').slice(0,70))}</div></div>
+      </div>`; }).join('') : `<div class="empty">No chats yet.<br>Open someone from My AI.</div>`}
   </div>`;
 }
 
 function chatView(){
   const c = byId(openId); const list = msgs[c.id] || [];
   return `
-  <div class="top">
-    <button class="ico" onclick="openId=null;nav('chat')">‹</button>
+  <div class="top"><button class="ico" onclick="openId=null;nav('chat')">‹</button>
     <div class="brand" style="font-size:15px">${esc(c.name)}</div>
-    <button class="ico" onclick="genImage()">✦</button>
-  </div>
+    <button class="ico" onclick="genImage()">✦</button></div>
   <div class="chat" id="log">
     ${list.length ? list.map(bubble).join('') : `<div class="empty">Say something to ${esc(c.name)}.<br>Tap ✦ and she'll send a picture.</div>`}
   </div>
@@ -230,64 +233,78 @@ function chatView(){
     <button class="send" onclick="send()">↑</button>
   </div>`;
 }
+const bubble = m => `<div class="msg ${m.role==='user'?'me':'them'}">${m.img?`<img data-ref="${m.img}" alt="">`:''}${esc(m.content)}</div>`;
 
-const bubble = m => `<div class="msg ${m.role === 'user' ? 'me' : 'them'}">${m.img ? `<img data-ref="${m.img}" alt="">` : ''}${esc(m.content)}</div>`;
+/* ---------- create ---------- */
+const ch = (g, opts, multi) => `<div class="chips">${opts.map(o => {
+  const on = multi ? D[g].includes(o) : D[g] === o;
+  return `<button class="chip ${on?'on':''}" onclick="pick('${g}','${o.replace(/'/g,"\\'")}',${!!multi})">${o}</button>`;
+}).join('')}</div>`;
+function pick(g, v, multi){
+  if(multi){ D[g] = D[g].includes(v) ? D[g].filter(x => x !== v) : [...D[g], v]; }
+  else D[g] = v;
+  render();
+}
+
+const lookOf = () => [D.gender, D.age, D.hair, D.build, D.setting, D.extra].filter(Boolean).join(', ');
+const personaOf = () => [ D.name ? `${D.name} is ${D.occ || 'a stranger'}.` : '', D.traits.length ? `Personality: ${D.traits.join(', ')}.` : '', D.rel ? `Relationship to you: ${D.rel}.` : '', D.greet ].filter(Boolean).join(' ');
 
 function createView(){
   return `
   <div class="top"><div class="brand">Create</div></div>
   <div class="body">
-    <label>Name</label><input class="f" id="cname" placeholder="Rae">
-    <label>Tagline</label><input class="f" id="ctag" placeholder="Bartender who remembers your order">
-    <label>Personality</label><textarea class="f" id="cpersona" placeholder="How they talk, what they want, what they notice"></textarea>
-    <label>Appearance</label><textarea class="f" id="clook" placeholder="woman, 28, dark curls, denim jacket, neon bar light"></textarea>
-    <div class="hint">Appearance goes to the image model word for word. Concrete nouns beat adjectives.</div>
-    <label>Face</label>
-    <div id="pbox" style="min-height:40px">
-      ${draftRef ? `<img data-ref="${draftRef}" style="width:100%;height:190px;object-fit:cover;border-radius:10px">` : `<div class="hint">Generate a portrait and keep rolling until the face is right. This locks the face for every chat image.</div>`}
+    <div class="pbox" id="pbox">
+      ${draftRef ? `<img data-ref="${draftRef}">` : `<div class="hint">Generate a portrait first. Keep rolling until the face is right — it locks for every chat image.</div>`}
     </div>
     <button class="btn ghost" onclick="genPortrait()">Generate portrait</button>
+
+    <label>Name</label>
+    <input class="f" value="${esc(D.name)}" placeholder="Rae" oninput="D.name=this.value">
+    <label>Tagline</label>
+    <input class="f" value="${esc(D.tag)}" placeholder="Bartender who remembers your order" oninput="D.tag=this.value">
+
+    <label>Gender</label>${ch('gender', ['Woman','Man','Non-binary'])}
+    <label>Age</label>${ch('age', ['20s','30s','40s','50s'])}
+    <label>Hair</label>${ch('hair', ['long black','short bob','curly auburn','blonde ponytail','silver undercut','dark waves'])}
+    <label>Build</label>${ch('build', ['slim','athletic','curvy','tall','petite'])}
+    <label>Setting</label>${ch('setting', ['café','studio','night street','beach','gym','library','bedroom','neon club'])}
+    <label>Appearance notes</label>
+    <input class="f" value="${esc(D.extra)}" placeholder="freckles, denim jacket, hoop earrings" oninput="D.extra=this.value">
+
+    <label>Personality</label>${ch('traits', ['warm','sarcastic','shy','dominant','playful','maternal','aloof','intense'], true)}
+    <label>Occupation</label>${ch('occ', ['barista','lawyer','mechanic','painter','nurse','musician','teacher','DJ'])}
+    <label>Relationship</label>${ch('rel', ['stranger','friend','roommate','coworker','ex','girlfriend'])}
+    <label>First message</label>
+    <textarea class="f" placeholder="What she says when you open the chat" oninput="D.greet=this.value">${esc(D.greet)}</textarea>
+
     <button class="btn" onclick="saveChar()">Save character</button>
   </div>`;
 }
 
+/* ---------- generate ---------- */
 function generateView(){
   return `
   <div class="top"><div class="brand">Generate</div></div>
   <div class="body">
-    <label>Prompt</label>
-    <textarea class="f" id="gprompt" placeholder="Describe the picture"></textarea>
     <label>Character</label>
-    <select class="f" id="gchar">
+    <select class="f" onchange="G.char=this.value">
       <option value="">None — prompt only</option>
-      ${chars.map(c => `<option value="${c.id}">${esc(c.name)}${c.refImg ? ' (face locked)' : ''}</option>`).join('')}
+      ${chars.map(c => `<option value="${c.id}" ${G.char===c.id?'selected':''}>${esc(c.name)}${c.refImg?' 🔒':''}</option>`).join('')}
     </select>
-    <div class="hint">Pick a character to keep her face and add her fixed appearance to the prompt.</div>
+    <label>Style</label>${ch('style',['Photo','Cinematic','Anime','Oil painting','3D render','Film grain'])}
+    <label>Prompt</label>
+    <textarea class="f" placeholder="Describe the picture" oninput="G.prompt=this.value">${esc(G.prompt)}</textarea>
+    <div class="hint">Picking a character adds her fixed appearance and keeps her face.</div>
     <button class="btn" onclick="genFree()">Generate</button>
-    <div class="gen" id="gres">${genResults.map(k => `<img data-ref="${k}">`).join('')}</div>
-  </div>`;
-}
-
-function mineView(){
-  const mine = chars.filter(c => c.created);
-  return `
-  <div class="top"><div class="brand">My AI</div><button class="ico" onclick="nav('settings')">⚙</button></div>
-  <div class="body">
-    <div class="note">${chars.length} characters · ${Object.values(msgs).reduce((n,a)=>n+a.length,0)} messages</div>
-    <div class="sec">Created by you</div>
-    ${mine.length ? `<div class="grid">${mine.map(c => `<div class="card" onclick="nav('chat','${c.id}')">
-        <div class="thumb" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img class="th" data-ref="${c.avatar}">`:esc(c.name[0])}</div>
-        <div class="meta"><div class="nm">${esc(c.name)}</div><div class="tg">${esc(c.tag)}</div></div>
-      </div>`).join('')}</div>` : `<div class="hint">Nothing yet. Build one in Create.</div>`}
-    <div class="sec">Settings</div>
-    <button class="btn ghost" onclick="nav('settings')">Models and data</button>
-    <button class="btn ghost" onclick="nav('backup')">Backup and restore</button>
+    <div class="gen" id="gres">
+      ${genResults.map(k => `<div class="gcell"><img data-ref="${k}"><button onclick="sendToChat('${k}')">Send to chat</button></div>`).join('')}
+    </div>
   </div>`;
 }
 
 function settingsView(){
   return `
-  <div class="top"><button class="ico" onclick="nav('mine')">‹</button><div class="brand" style="font-size:15px">Settings</div></div>
+  <div class="top"><button class="ico" onclick="nav('home')">‹</button><div class="brand" style="font-size:15px">Settings</div></div>
   <div class="body">
     <div class="sec">Models</div>
     <label>Chat model</label><input class="f" id="cm" value="${esc(cfg.chat)}">
@@ -300,7 +317,6 @@ function settingsView(){
     <button class="btn ghost" onclick="localStorage.removeItem('${K.key}');nav('setup')">Change API key</button>
   </div>`;
 }
-
 function backupView(){
   return `
   <div class="top"><button class="ico" onclick="nav('settings')">‹</button><div class="brand" style="font-size:15px">Backup</div></div>
@@ -313,18 +329,22 @@ function backupView(){
   </div>`;
 }
 
-function saveKey(){ const v = $('k').value.trim(); if(!v) return $('e').textContent = 'Enter a key first.'; localStorage.setItem(K.key, v); nav('chat'); }
+function saveKey(){ const v = $('k').value.trim(); if(!v) return $('e').textContent='Enter a key first.'; localStorage.setItem(K.key, v); nav('home'); }
 function saveCfg(){
   cfg = { chat:$('cm').value.trim()||CFG0.chat, img:$('im').value.trim()||CFG0.img, edit:$('em').value.trim()||CFG0.edit, style:$('st').value.trim() };
-  write(K.cfg, cfg); nav('mine');
+  write(K.cfg, cfg); nav('home');
 }
 function saveChar(){
-  const name = $('cname').value.trim(); if(!name) return alert('Give them a name.');
-  const c = { id:'c'+Date.now(), name, tag:$('ctag').value.trim()||'New character',
-    persona:$('cpersona').value.trim()||'Warm and curious.', look:$('clook').value.trim()||'woman, 28, natural light',
+  if(!D.name.trim()) return alert('Give them a name.');
+  const c = { id:'c'+Date.now(), name:D.name.trim(), tag:D.tag.trim()||D.occ||'New character',
+    persona:personaOf()||'Warm and curious.', look:lookOf()||'woman, 28, natural light',
     likes:0, chats:0, created:true, g:'linear-gradient(160deg,#7c3aed,#e0399b)',
     avatar:draftRef||undefined, refImg:draftRef||undefined };
-  draftRef = null; chars = [c, ...chars]; write(K.chars, chars); nav('chat', c.id);
+  chars = [c, ...chars]; write(K.chars, chars);
+  draftRef = null;
+  Object.assign(D, { name:'', tag:'', hair:'', build:'', setting:'', traits:[], occ:'', rel:'', greet:'', extra:'' });
+  if(D.greet) {}
+  nav('chat', c.id);
 }
 function exportAll(){
   const blob = new Blob([JSON.stringify({ v:VERSION, chars, msgs, cfg }, null, 2)], { type:'application/json' });
@@ -333,60 +353,51 @@ function exportAll(){
   a.click(); URL.revokeObjectURL(a.href);
 }
 async function importAll(){
-  const f = $('file').files[0]; if(!f) return $('be').textContent = 'Choose a backup file first.';
+  const f = $('file').files[0]; if(!f) return $('be').textContent='Choose a backup file first.';
   try{
     const d = JSON.parse(await f.text());
     if(!Array.isArray(d.chars)) throw new Error('Not a Dreamline backup.');
     chars = d.chars; msgs = d.msgs||{}; cfg = Object.assign({}, CFG0, d.cfg||{});
-    write(K.chars, chars); write(K.msgs, msgs); write(K.cfg, cfg); nav('chat');
+    write(K.chars, chars); write(K.msgs, msgs); write(K.cfg, cfg); nav('home');
   }catch(e){ $('be').textContent = e.message; }
 }
 function repaint(){
   const log = $('log'); if(!log) return;
   log.innerHTML = (msgs[openId]||[]).map(bubble).join(''); paintRefs(log);
 }
-function spinner(text){
-  const t = document.createElement('div'); t.className = 'typing'; t.textContent = text;
-  $('log').appendChild(t); return t;
+function spinner(t){
+  const el = document.createElement('div'); el.className='typing'; el.textContent=t;
+  $('log').appendChild(el); return el;
 }
 
 async function send(){
   const inp = $('inp'); const text = inp.value.trim(); if(!text || busy) return;
-  const c = byId(openId); inp.value = ''; busy = true;
+  const c = byId(openId); inp.value=''; busy=true;
   push(c.id, { role:'user', content:text, t:Date.now() }); repaint();
   spinner(c.name + ' is typing…');
   try{
     const hist = (msgs[c.id]||[]).slice(-16).map(m => ({ role:m.role, content:m.content }));
     const r = await fetch(url('/chat/completions'), {
       method:'POST', headers: auth(),
-      body: JSON.stringify({
-        model: cfg.chat, temperature: 0.9, max_tokens: 500,
-        messages: [
-          { role:'system', content:`You are ${c.name}. ${c.persona}\n\nStay in character at all times. Write like a real person texting: short paragraphs, no asterisk stage directions unless they add something. Appearance, for reference only: ${c.look}.` },
-          ...hist
-        ]
-      })
+      body: JSON.stringify({ model:cfg.chat, temperature:0.9, max_tokens:500,
+        messages:[{ role:'system', content:`You are ${c.name}. ${c.persona}\n\nStay in character. Write like a real person texting: short paragraphs, no asterisk stage directions unless they add something. Appearance, for reference only: ${c.look}.` }, ...hist] })
     });
     if(!r.ok) throw new Error('HTTP ' + r.status + ' — ' + (await r.text()).slice(0,200));
     const d = await r.json();
     push(c.id, { role:'assistant', content: d.choices?.[0]?.message?.content?.trim() || '(no reply)', t:Date.now() });
     c.chats++; write(K.chars, chars);
   }catch(e){ push(c.id, { role:'assistant', content:'⚠ ' + e.message, t:Date.now() }); }
-  busy = false; repaint();
+  busy=false; repaint();
 }
 
 async function buildPrompt(c){
-  const hist = (msgs[c.id]||[]).slice(-6).map(m => `${m.role === 'user' ? 'User' : c.name}: ${m.content}`).join('\n');
+  const hist = (msgs[c.id]||[]).slice(-6).map(m => `${m.role==='user'?'User':c.name}: ${m.content}`).join('\n');
   try{
     const r = await fetch(url('/chat/completions'), {
       method:'POST', headers: auth(),
-      body: JSON.stringify({
-        model: cfg.chat, temperature: 0.7, max_tokens: 120,
-        messages: [
-          { role:'system', content:'You write image prompts. Output ONE prompt, no preamble, max 45 words. Describe pose, framing, clothing and light implied by the conversation. Always restate the fixed appearance so identity holds.' },
-          { role:'user', content:`Fixed appearance: ${c.look}\nStyle: ${cfg.style}\n\nConversation:\n${hist || '(none yet)'}\n\nWrite the prompt.` }
-        ]
-      })
+      body: JSON.stringify({ model:cfg.chat, temperature:0.7, max_tokens:120,
+        messages:[{ role:'system', content:'You write image prompts. Output ONE prompt, no preamble, max 45 words. Describe pose, framing, clothing and light implied by the conversation. Always restate the fixed appearance so identity holds.' },
+        { role:'user', content:`Fixed appearance: ${c.look}\nStyle: ${cfg.style}\n\nConversation:\n${hist || '(none yet)'}\n\nWrite the prompt.` }] })
     });
     if(!r.ok) return [c.look, cfg.style].filter(Boolean).join(', ');
     const d = await r.json();
@@ -400,17 +411,13 @@ async function shoot(prompt, refKey){
     let r;
     if(refKey){
       const ref = await getDataUrl(refKey);
-      r = await fetch(url('/image/edit'), {
-        method:'POST', headers: auth(), signal: ctrl.signal,
-        body: JSON.stringify({ model: cfg.edit, image: ref, prompt, aspect_ratio:'3:4', safe_mode:false, output_format:'webp' })
-      });
+      r = await fetch(url('/image/edit'), { method:'POST', headers:auth(), signal:ctrl.signal,
+        body: JSON.stringify({ model:cfg.edit, image:ref, prompt, aspect_ratio:'3:4', safe_mode:false, output_format:'webp' }) });
     } else {
-      r = await fetch(url('/image/generate'), {
-        method:'POST', headers: auth(), signal: ctrl.signal,
-        body: JSON.stringify({ model: cfg.img, prompt, seed: Math.floor(Math.random()*100000),
+      r = await fetch(url('/image/generate'), { method:'POST', headers:auth(), signal:ctrl.signal,
+        body: JSON.stringify({ model:cfg.img, prompt, seed:Math.floor(Math.random()*100000),
           negative_prompt:'text, watermark, logo, extra fingers, deformed hands, blurry',
-          width:768, height:1152, steps:16, safe_mode:false, hide_watermark:true, format:'webp' })
-      });
+          width:768, height:1152, steps:16, safe_mode:false, hide_watermark:true, format:'webp' }) });
     }
     if(!r.ok) throw new Error('HTTP ' + r.status + ' — ' + (await r.text()).slice(0,180));
     const key = 'i' + Date.now() + Math.random().toString(36).slice(2,6);
@@ -426,41 +433,47 @@ async function shoot(prompt, refKey){
 
 async function genImage(){
   if(busy) return;
-  const c = byId(openId); busy = true;
-  spinner('Taking a picture…');
+  const c = byId(openId); busy = true; spinner('Taking a picture…');
   try{
     const prompt = await buildPrompt(c);
     const key = await shoot(prompt, c.refImg);
     push(c.id, { role:'assistant', content:'', img:key, t:Date.now() });
     if(!c.avatar){ c.avatar = key; write(K.chars, chars); }
-  }catch(e){
-    push(c.id, { role:'assistant', content: e.name === 'AbortError' ? '⚠ Timed out.' : '⚠ ' + e.message, t:Date.now() });
-  }
-  busy = false; repaint();
+  }catch(e){ push(c.id, { role:'assistant', content: e.name==='AbortError' ? '⚠ Timed out.' : '⚠ ' + e.message, t:Date.now() }); }
+  busy=false; repaint();
 }
 
 async function genPortrait(){
-  const look = $('clook').value.trim() || 'woman, 28, natural light';
+  const look = lookOf() || 'woman, 28, natural light';
   $('pbox').innerHTML = '<div class="hint">Generating…</div>';
   try{
     const key = await shoot([look, cfg.style].filter(Boolean).join(', '), null);
     draftRef = key;
-    $('pbox').innerHTML = `<img data-ref="${key}" style="width:100%;height:190px;object-fit:cover;border-radius:10px">`;
-    paintRefs($('pbox'));
+    $('pbox').innerHTML = `<img data-ref="${key}">`; paintRefs($('pbox'));
   }catch(e){ $('pbox').innerHTML = '<div class="err">⚠ ' + esc(e.message) + '</div>'; }
 }
 
 async function genFree(){
-  const p = $('gprompt').value.trim(); if(!p) return;
-  const c = byId($('gchar').value);
+  if(!G.prompt.trim()) return;
+  const c = byId(G.char);
+  const style = G.style ? G.style.toLowerCase() : '';
+  const prompt = [c?.look, G.prompt, style, cfg.style].filter(Boolean).join(', ');
   const btn = event.target; btn.disabled = true; btn.textContent = 'Generating…';
   try{
-    const prompt = c ? `${c.look}, ${p}, ${cfg.style}` : `${p}, ${cfg.style}`;
     const key = await shoot(prompt, c?.refImg);
     genResults = [key, ...genResults].slice(0, 12);
-    const g = $('gres'); g.innerHTML = genResults.map(k => `<img data-ref="${k}">`).join(''); paintRefs(g);
+    const g = $('gres');
+    g.innerHTML = genResults.map(k => `<div class="gcell"><img data-ref="${k}"><button onclick="sendToChat('${k}')">Send to chat</button></div>`).join('');
+    paintRefs(g);
   }catch(e){ alert(e.message); }
   btn.disabled = false; btn.textContent = 'Generate';
+}
+
+function sendToChat(key){
+  const c = byId(G.char) || chars[0];
+  if(!c) return alert('Pick a character first.');
+  push(c.id, { role:'assistant', content:'', img:key, t:Date.now() });
+  nav('chat', c.id);
 }
 
 document.addEventListener('keydown', e => {
