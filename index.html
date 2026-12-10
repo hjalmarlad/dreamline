@@ -58,8 +58,25 @@
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
   .chip{border:1px solid var(--line);background:#1b1624;color:#bdaecb;font-size:12px;padding:8px 13px;border-radius:20px;cursor:pointer;font-family:inherit}
   .chip.on{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;color:#fff;font-weight:700}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .opt{border:1px solid var(--line);background:#1b1624;border-radius:11px;overflow:hidden;cursor:pointer;text-align:center;font-size:10px;color:#bdaecb;font-family:inherit;padding:0 0 6px}
+  .opt.on{border-color:var(--acc);background:#2a1226;color:#f9a8d4;font-weight:700}
+  .ph{height:64px;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#1d1727,#1d1727 6px,#221c2c 6px,#221c2c 12px);color:#6f6580;font-size:9px;letter-spacing:.4px}
+  .sw{display:grid;justify-items:center;gap:4px;border:1px solid var(--line);background:#1b1624;border-radius:11px;padding:7px 4px;cursor:pointer;font-size:9.5px;color:#bdaecb;font-family:inherit}
+  .sw i{width:26px;height:26px;border-radius:50%;display:block;border:1px solid #ffffff22}
+  .sw.on{border-color:var(--acc);background:#2a1226;color:#f9a8d4;font-weight:700}
+  .scale{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:6px}
+  .scale6{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+  .steps{display:flex;gap:5px;padding:10px 14px 0;font-size:10px;color:#6f6580;align-items:center}
+  .dot{width:22px;height:3px;border-radius:2px;background:#2a2333}
+  .dot.on{background:var(--acc)}
   .pbox{min-height:44px}
-  .pbox img{width:100%;height:230px;object-fit:cover;border-radius:12px;display:block}
+  .pbox img{width:100%;height:250px;object-fit:cover;border-radius:12px;display:block}
+  .sum{display:flex;gap:12px;margin-bottom:14px}
+  .sumimg{width:44%;flex:none}
+  .sumimg img{width:100%;border-radius:12px;display:block}
+  .sumlist{flex:1;font-size:11.5px;color:#bdaecb;line-height:1.75}
+  .sumlist b{color:var(--dim);font-weight:600;text-transform:uppercase;font-size:9.5px;letter-spacing:.5px;display:block}
   .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#100d15f0;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20;max-width:560px;margin:0 auto}
   .tab{flex:1;background:none;border:0;color:#6f6580;font-size:10px;padding:9px 0 10px;display:grid;justify-items:center;gap:3px;cursor:pointer;font-family:inherit;font-weight:600}
   .tab b{font-size:17px;font-weight:400;line-height:1}
@@ -69,27 +86,28 @@
 <body>
 <div id="app"></div>
 <script>
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const PROXY = '';
 const ORIGIN = PROXY || 'https://api.venice.ai';
 const url = p => ORIGIN + '/api/v1' + p;
 
 const K = { key:'dl_key', cfg:'dl_cfg', chars:'dl_chars', msgs:'dl_msgs' };
 const CFG0 = { chat:'venice-uncensored-1-2', img:'venice-sd35', edit:'qwen-edit-uncensored', style:'photorealistic, 35mm film, natural skin texture, shallow depth of field' };
+
 const SEED = [
-  { id:'c1', name:'Mira', tag:'Night-shift radio host', likes:2412, chats:188, seed:101,
+  { id:'c1', name:'Mira', tag:'Night-shift radio host', likes:2412, chats:188,
     persona:'Mira is a warm, smoky-voiced late-night radio host in her early 30s. Dry humour, curious, never rushes. She teases rather than flirts outright, and always asks a question back.',
     look:'woman, 32, dark wavy hair, warm brown eyes, vintage headphones around her neck, dim studio, red ON AIR light',
     g:'linear-gradient(160deg,#7c3aed,#e0399b)' },
-  { id:'c2', name:'Sable', tag:'Your sarcastic roommate', likes:5120, chats:402, seed:202,
+  { id:'c2', name:'Sable', tag:'Your sarcastic roommate', likes:5120, chats:402,
     persona:'Sable is the roommate who claims to be annoyed by you but always leaves the kettle on. Sarcastic, observant, secretly soft. Short, sharp sentences.',
     look:'woman, 27, short black bob, sharp eyeliner, oversized grey hoodie, night kitchen, warm lamp light',
     g:'linear-gradient(160deg,#0f766e,#3b82f6)' },
-  { id:'c3', name:'Juno', tag:'Astronomer, 3am calls', likes:1877, chats:96, seed:303,
+  { id:'c3', name:'Juno', tag:'Astronomer, 3am calls', likes:1877, chats:96,
     persona:'Juno is an astronomer who talks about you the way she talks about stars. Measured, poetic, a little lonely. Long pauses, precise words.',
     look:'woman, 29, long auburn hair, freckles, observatory dome, blue moonlight, telescope behind her',
     g:'linear-gradient(160deg,#1d4ed8,#0f172a)' },
-  { id:'c4', name:'Vale', tag:'Gym at 6am, no excuses', likes:3390, chats:255, seed:404,
+  { id:'c4', name:'Vale', tag:'Gym at 6am, no excuses', likes:3390, chats:255,
     persona:'Vale is a personal trainer, relentlessly encouraging and mildly competitive. Short sentences, lots of energy, counts things out loud.',
     look:'woman, 30, athletic, ponytail, sports top, industrial gym, hard morning light through high windows',
     g:'linear-gradient(160deg,#b45309,#dc2626)' }
@@ -101,10 +119,11 @@ let cfg  = Object.assign({}, CFG0, read(K.cfg,{}));
 let chars = read(K.chars, SEED);
 let msgs  = read(K.msgs, {});
 let screen = localStorage.getItem(K.key) ? 'home' : 'setup';
-let openId = null, busy = false, draftRef = null, genResults = [];
+let openId = null, busy = false, draftRef = null, genResults = [], editId = null;
 
-const D = { name:'', tag:'', gender:'Woman', age:'20s', hair:'', build:'', setting:'',
-  traits:[], occ:'', rel:'', greet:'', extra:'' };
+const BLANK = { stage:0, eth:'', skin:'', hairStyle:'', hairColor:'', eye:'', figure:'', breast:'', butt:'',
+  name:'', age:'', work:'', rel:'', hobby:'', fetish:'', persona:'', appear:'', scenario:'', greet:'', extra:'' };
+let D = Object.assign({}, BLANK);
 const G = { prompt:'', char:'', style:'' };
 
 const $  = id => document.getElementById(id);
@@ -112,7 +131,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const auth = () => ({ 'Content-Type':'application/json', Authorization:'Bearer ' + localStorage.getItem(K.key) });
 const byId = id => chars.find(c => c.id === id);
 
-/* ---------- store ---------- */
 let dbp = null;
 function db(){
   if(dbp) return dbp;
@@ -165,6 +183,7 @@ function render(){
   if(screen === 'generate'){ a.innerHTML = generateView() + tabs(); paintRefs(a); return; }
   if(screen === 'chat'){ a.innerHTML = (openId ? chatView() : listView()) + tabs(); paintRefs(a); return; }
   if(screen === 'home'){ a.innerHTML = homeView() + tabs(); paintRefs(a); return; }
+  if(screen === 'edit'){ a.innerHTML = editView(); paintRefs(a); return; }
   if(screen === 'settings'){ a.innerHTML = settingsView(); return; }
   if(screen === 'backup'){ a.innerHTML = backupView(); return; }
   a.innerHTML = homeView() + tabs(); paintRefs(a);
@@ -184,15 +203,13 @@ const setupView = () => `
 const cardOf = c => `<div class="card" onclick="nav('chat','${c.id}')">
   <div class="thumb" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img class="th" data-ref="${c.avatar}">`:esc(c.name[0])}</div>
   <div class="meta"><div class="nm">${esc(c.name)}</div><div class="tg">${esc(c.tag)}</div>
-  <div class="stats"><span>♥ ${c.likes}</span><span>◍ ${c.chats}</span></div></div>
-</div>`;
+  <div class="stats"><span>♥ ${c.likes}</span><span>◍ ${c.chats}</span></div></div></div>`;
 
 function homeView(){
   return `
-  <div class="top"><div class="brand">My AI</div>
-    <button class="ico" onclick="nav('settings')">⚙</button></div>
+  <div class="top"><div class="brand">My AI</div><button class="ico" onclick="nav('settings')">⚙</button></div>
   <div class="body">
-    <input class="f" id="q" placeholder="Search characters" oninput="filterCards(this.value)">
+    <input class="f" placeholder="Search characters" oninput="filterCards(this.value)">
     <div class="grid" style="margin-top:12px" id="cgrid">${chars.map(cardOf).join('')}</div>
     <div class="foot">${chars.length} characters · v${VERSION}</div>
   </div>`;
@@ -223,6 +240,7 @@ function chatView(){
   return `
   <div class="top"><button class="ico" onclick="openId=null;nav('chat')">‹</button>
     <div class="brand" style="font-size:15px">${esc(c.name)}</div>
+    <button class="ico" onclick="editId='${c.id}';nav('edit')">✎</button>
     <button class="ico" onclick="genImage()">✦</button></div>
   <div class="chat" id="log">
     ${list.length ? list.map(bubble).join('') : `<div class="empty">Say something to ${esc(c.name)}.<br>Tap ✦ and she'll send a picture.</div>`}
@@ -235,51 +253,158 @@ function chatView(){
 }
 const bubble = m => `<div class="msg ${m.role==='user'?'me':'them'}">${m.img?`<img data-ref="${m.img}" alt="">`:''}${esc(m.content)}</div>`;
 
-/* ---------- create ---------- */
-const ch = (g, opts, multi) => `<div class="chips">${opts.map(o => {
-  const on = multi ? D[g].includes(o) : D[g] === o;
-  return `<button class="chip ${on?'on':''}" onclick="pick('${g}','${o.replace(/'/g,"\\'")}',${!!multi})">${o}</button>`;
-}).join('')}</div>`;
-function pick(g, v, multi){
-  if(multi){ D[g] = D[g].includes(v) ? D[g].filter(x => x !== v) : [...D[g], v]; }
-  else D[g] = v;
-  render();
-}
+/* ---------- create wizard ---------- */
+const SKIN = [['Porcelain','#f7e0d4'],['Fair','#f2d3c1'],['Light','#e8bfa4'],['Light olive','#dcae8b'],
+  ['Olive','#c99570'],['Tan','#b07a54'],['Brown','#8a5638'],['Deep','#5c3623']];
+const HAIRC = [['Platinum','#efe6d0'],['Blonde','#e0c184'],['Strawberry','#c98a5f'],['Auburn','#8f4a2a'],
+  ['Chestnut','#6b3a24'],['Brunette','#3f2a1d'],['Black','#171310']];
+const EYES = [['Blue','#7fa8c9'],['Grey','#9aa3a8'],['Green','#6f9268'],['Hazel','#9a7a45'],['Brown','#6b4423'],['Dark','#241a12']];
+const ETH = ['Northern European','Southern European','Slavic','East Asian','South Asian','Latina','Middle Eastern','Black / African','Mixed'];
+const HAIRS = ['Long straight','Long wavy','Bob','Ponytail','Braids','Bun'];
+const FIG = ['Slim','Athletic','Toned','Curvy','Plus-size'];
+const BREAST = ['Small','Medium','Full','Large','Very large'];
+const BUTT = ['Small','Medium','Round','Full','Wide'];
 
-const lookOf = () => [D.gender, D.age, D.hair, D.build, D.setting, D.extra].filter(Boolean).join(', ');
-const personaOf = () => [ D.name ? `${D.name} is ${D.occ || 'a stranger'}.` : '', D.traits.length ? `Personality: ${D.traits.join(', ')}.` : '', D.rel ? `Relationship to you: ${D.rel}.` : '', D.greet ].filter(Boolean).join(' ');
+const pick = (g,v) => { D[g] = D[g] === v ? '' : v; render(); };
+const setv = (g,v) => { D[g] = v; };
+
+const opts = (g, list, cols) => `<div class="opts" ${cols?`style="grid-template-columns:repeat(${cols},1fr)"`:''}>${list.map(o =>
+  `<button class="opt ${D[g]===o?'on':''}" onclick="pick('${g}','${o.replace(/'/g,"\\'")}')"><div class="ph">image</div>${o}</button>`).join('')}</div>`;
+const scale = (g, list, cls) => `<div class="${cls}">${list.map(([lbl,hex]) =>
+  `<button class="sw ${D[g]===lbl?'on':''}" onclick="pick('${g}','${lbl}')"><i style="background:${hex}"></i>${lbl}</button>`).join('')}</div>`;
+
+const lookOf = () => [ D.eth && `${D.eth} woman`, D.skin && `${D.skin} skin`, D.hairColor && `${D.hairColor} hair`,
+  D.hairStyle, D.eye && `${D.eye} eyes`, D.figure && `${D.figure} figure`, D.breast && `${D.breast} breasts`,
+  D.butt && `${D.butt} buttocks`, D.appear ].filter(Boolean).join(', ');
 
 function createView(){
-  return `
-  <div class="top"><div class="brand">Create</div></div>
-  <div class="body">
-    <div class="pbox" id="pbox">
-      ${draftRef ? `<img data-ref="${draftRef}">` : `<div class="hint">Generate a portrait first. Keep rolling until the face is right — it locks for every chat image.</div>`}
+  const st = D.stage;
+  const bar = `<div class="steps">${[0,1,2,3,4].map(i => `<div class="dot ${i<=st?'on':''}"></div>`).join('')}
+    <span style="margin-left:auto">Step ${st+1} of 5</span></div>`;
+
+  let inner = '';
+  if(st === 0) inner = `
+    <label>Ethnicity</label>${opts('eth', ETH)}
+    <label>Skin tone</label>${scale('skin', SKIN, 'scale')}`;
+
+  if(st === 1) inner = `
+    <label>Hair</label>${opts('hairStyle', HAIRS, 3)}
+    <label>Hair colour</label>${scale('hairColor', HAIRC, 'scale')}
+    <label>Eye colour</label>${scale('eye', EYES, 'scale6')}`;
+
+  if(st === 2) inner = `
+    <label>Figure</label>${opts('figure', FIG)}
+    <label>Breasts</label>${opts('breast', BREAST)}
+    <label>Butt</label>${opts('butt', BUTT)}`;
+
+  if(st === 3) inner = `
+    <label>Name</label><input class="f" value="${esc(D.name)}" oninput="setv('name',this.value)">
+    <label>Age</label><input class="f" value="${esc(D.age)}" inputmode="numeric" oninput="setv('age',this.value)">
+    <label>Work</label><input class="f" value="${esc(D.work)}" oninput="setv('work',this.value)">
+    <label>Relationship to you</label><input class="f" value="${esc(D.rel)}" oninput="setv('rel',this.value)">
+    <label>Hobby</label><input class="f" value="${esc(D.hobby)}" oninput="setv('hobby',this.value)">
+    <label>Fetish</label><input class="f" value="${esc(D.fetish)}" oninput="setv('fetish',this.value)">
+    <label>Personality</label><textarea class="f" oninput="setv('persona',this.value)">${esc(D.persona)}</textarea>
+    <label>Physical appearance</label><textarea class="f" placeholder="freckles, wrinkles, small scar on the brow, soft belly" oninput="setv('appear',this.value)">${esc(D.appear)}</textarea>
+    <label>Scenario</label><textarea class="f" oninput="setv('scenario',this.value)">${esc(D.scenario)}</textarea>
+    <label>Greeting phrase</label><textarea class="f" oninput="setv('greet',this.value)">${esc(D.greet)}</textarea>
+    <label>Extra details</label><textarea class="f" oninput="setv('extra',this.value)">${esc(D.extra)}</textarea>
+    <label>Image</label>
+    <div class="pbox" id="pbox">${draftRef ? `<img data-ref="${draftRef}">` : `<div class="hint">Generate her portrait once the details are in.</div>`}</div>
+    <button class="btn ghost" onclick="genPortrait()">${draftRef ? 'Regenerate portrait' : 'Generate portrait'}</button>`;
+
+  if(st === 4) inner = `
+    <div class="sum">
+      <div class="sumimg">${draftRef ? `<img data-ref="${draftRef}">` : `<div class="ph" style="height:250px;border-radius:12px">no image</div>`}</div>
+      <div class="sumlist">
+        <b>Ethnicity</b>${esc(D.eth || '—')}
+        <b>Skin</b>${esc(D.skin || '—')}
+        <b>Hair</b>${esc([D.hairColor, D.hairStyle].filter(Boolean).join(' ') || '—')}
+        <b>Eyes</b>${esc(D.eye || '—')}
+        <b>Figure</b>${esc(D.figure || '—')}
+        <b>Breasts</b>${esc(D.breast || '—')}
+        <b>Butt</b>${esc(D.butt || '—')}
+      </div>
     </div>
-    <button class="btn ghost" onclick="genPortrait()">Generate portrait</button>
+    <label>Physical appearance</label><textarea class="f" oninput="setv('appear',this.value)">${esc(D.appear)}</textarea>
+    <label>Figure</label>${opts('figure', FIG)}
+    <label>Breasts</label>${opts('breast', BREAST)}
+    <label>Butt</label>${opts('butt', BUTT)}
+    <button class="btn ghost" onclick="genPortrait()">Regenerate after changes</button>
+    <button class="btn" onclick="saveChar()">Create character</button>`;
 
-    <label>Name</label>
-    <input class="f" value="${esc(D.name)}" placeholder="Rae" oninput="D.name=this.value">
-    <label>Tagline</label>
-    <input class="f" value="${esc(D.tag)}" placeholder="Bartender who remembers your order" oninput="D.tag=this.value">
+  return `<div class="top">
+    ${st > 0 ? `<button class="ico" onclick="stepBack()">‹</button>` : `<button class="ico" onclick="resetDraft();nav('home')">✕</button>`}
+    <div class="brand" style="font-size:15px">Create</div></div>
+    ${bar}
+    <div class="body">${inner}
+    ${st < 4 ? `<button class="btn" onclick="stepNext()">Continue</button>` : ''}
+    </div>`;
+}
 
-    <label>Gender</label>${ch('gender', ['Woman','Man','Non-binary'])}
-    <label>Age</label>${ch('age', ['20s','30s','40s','50s'])}
-    <label>Hair</label>${ch('hair', ['long black','short bob','curly auburn','blonde ponytail','silver undercut','dark waves'])}
-    <label>Build</label>${ch('build', ['slim','athletic','curvy','tall','petite'])}
-    <label>Setting</label>${ch('setting', ['café','studio','night street','beach','gym','library','bedroom','neon club'])}
-    <label>Appearance notes</label>
-    <input class="f" value="${esc(D.extra)}" placeholder="freckles, denim jacket, hoop earrings" oninput="D.extra=this.value">
+function stepNext(){
+  if(D.stage === 0 && (!D.eth || !D.skin)) return alert('Pick ethnicity and skin tone.');
+  if(D.stage === 1 && !D.hairStyle) return alert('Pick a hair style.');
+  if(D.stage === 2 && (!D.figure || !D.breast || !D.butt)) return alert('Pick all three body options.');
+  if(D.stage === 3 && !D.name.trim()) return alert('Give her a name.');
+  D.stage = Math.min(4, D.stage + 1); render();
+}
+function stepBack(){ D.stage = Math.max(0, D.stage - 1); render(); }
+function resetDraft(){ D = Object.assign({}, BLANK); draftRef = null; }
 
-    <label>Personality</label>${ch('traits', ['warm','sarcastic','shy','dominant','playful','maternal','aloof','intense'], true)}
-    <label>Occupation</label>${ch('occ', ['barista','lawyer','mechanic','painter','nurse','musician','teacher','DJ'])}
-    <label>Relationship</label>${ch('rel', ['stranger','friend','roommate','coworker','ex','girlfriend'])}
-    <label>First message</label>
-    <textarea class="f" placeholder="What she says when you open the chat" oninput="D.greet=this.value">${esc(D.greet)}</textarea>
+function personaOf(){
+  return [ D.name && `${D.name}${D.age ? ', ' + D.age + ',' : ''} works as ${D.work || 'something quiet'}.`,
+    D.rel && `Relationship to you: ${D.rel}.`, D.hobby && `Hobby: ${D.hobby}.`, D.fetish && `Fetish: ${D.fetish}.`,
+    D.persona, D.scenario && `Scenario: ${D.scenario}`, D.extra ].filter(Boolean).join(' ');
+}
 
-    <button class="btn" onclick="saveChar()">Save character</button>
+function saveChar(){
+  const c = { id:'c'+Date.now(), name:D.name.trim(), tag:[D.work, D.rel].filter(Boolean).join(' · ') || 'New character',
+    persona:personaOf() || 'Warm and curious.', look:lookOf() || 'woman, 28, natural light',
+    likes:0, chats:0, created:true, g:'linear-gradient(160deg,#7c3aed,#e0399b)',
+    avatar:draftRef||undefined, refImg:draftRef||undefined, data:JSON.parse(JSON.stringify(D)) };
+  chars = [c, ...chars]; write(K.chars, chars);
+  const greet = D.greet.trim();
+  resetDraft();
+  if(greet) push(c.id, { role:'assistant', content:greet, t:Date.now() });
+  nav('chat', c.id);
+}
+
+/* ---------- edit existing (does not touch the image) ---------- */
+function editView(){
+  const c = byId(editId); if(!c) return '<div class="body">Gone.</div>';
+  const d = Object.assign({}, BLANK, c.data || {});
+  const set = (g,v) => { d[g] = v; };
+  const o = (g,list) => `<div class="opts">${list.map(x => `<button class="opt ${d[g]===x?'on':''}" onclick="edPick('${g}','${x}')"><div class="ph">image</div>${x}</button>`).join('')}</div>`;
+  window.__ed = d;
+  return `
+  <div class="top"><button class="ico" onclick="nav('chat','${c.id}')">‹</button><div class="brand" style="font-size:15px">Edit</div></div>
+  <div class="body">
+    <div class="note">Changes here do not alter her locked image. For a new picture, use the Generate tab.</div>
+    <label>Name</label><input class="f" value="${esc(c.name)}" oninput="__ed.name=this.value">
+    <label>Tagline</label><input class="f" value="${esc(c.tag)}" oninput="__ed.tag=this.value">
+    <label>Personality</label><textarea class="f" oninput="__ed.persona=this.value">${esc(d.persona)}</textarea>
+    <label>Physical appearance</label><textarea class="f" oninput="__ed.appear=this.value">${esc(d.appear)}</textarea>
+    <label>Scenario</label><textarea class="f" oninput="__ed.scenario=this.value">${esc(d.scenario)}</textarea>
+    <label>Figure</label>${o('figure', FIG)}
+    <label>Breasts</label>${o('breast', BREAST)}
+    <label>Butt</label>${o('butt', BUTT)}
+    <button class="btn" onclick="saveEdit('${c.id}')">Save changes</button>
   </div>`;
 }
+function edPick(g,v){ window.__ed[g] = window.__ed[g] === v ? '' : v; editId = editId; render(); }
+function saveEdit(id){
+  const c = byId(id); const d = window.__ed;
+  c.name = d.name || c.name; c.tag = d.tag || c.tag; c.data = d;
+  c.persona = personaOfFor(d); c.look = lookOfFor(d);
+  write(K.chars, chars); nav('chat', id);
+}
+const personaOfFor = d => [ d.name && `${d.name}${d.age ? ', ' + d.age + ',' : ''} works as ${d.work || 'something quiet'}.`,
+  d.rel && `Relationship to you: ${d.rel}.`, d.hobby && `Hobby: ${d.hobby}.`, d.fetish && `Fetish: ${d.fetish}.`,
+  d.persona, d.scenario && `Scenario: ${d.scenario}`, d.extra ].filter(Boolean).join(' ');
+const lookOfFor = d => [ d.eth && `${d.eth} woman`, d.skin && `${d.skin} skin`, d.hairColor && `${d.hairColor} hair`,
+  d.hairStyle, d.eye && `${d.eye} eyes`, d.figure && `${d.figure} figure`, d.breast && `${d.breast} breasts`,
+  d.butt && `${d.butt} buttocks`, d.appear ].filter(Boolean).join(', ');
 
 /* ---------- generate ---------- */
 function generateView(){
@@ -291,10 +416,10 @@ function generateView(){
       <option value="">None — prompt only</option>
       ${chars.map(c => `<option value="${c.id}" ${G.char===c.id?'selected':''}>${esc(c.name)}${c.refImg?' 🔒':''}</option>`).join('')}
     </select>
-    <label>Style</label>${ch('style',['Photo','Cinematic','Anime','Oil painting','3D render','Film grain'])}
+    <label>Style</label><div class="chips">${['Photo','Cinematic','Anime','Oil painting','3D render','Film grain'].map(s =>
+      `<button class="chip ${G.style===s?'on':''}" onclick="G.style=G.style==='${s}'?'':'${s}';render()">${s}</button>`).join('')}</div>
     <label>Prompt</label>
-    <textarea class="f" placeholder="Describe the picture" oninput="G.prompt=this.value">${esc(G.prompt)}</textarea>
-    <div class="hint">Picking a character adds her fixed appearance and keeps her face.</div>
+    <textarea class="f" oninput="G.prompt=this.value">${esc(G.prompt)}</textarea>
     <button class="btn" onclick="genFree()">Generate</button>
     <div class="gen" id="gres">
       ${genResults.map(k => `<div class="gcell"><img data-ref="${k}"><button onclick="sendToChat('${k}')">Send to chat</button></div>`).join('')}
@@ -333,18 +458,6 @@ function saveKey(){ const v = $('k').value.trim(); if(!v) return $('e').textCont
 function saveCfg(){
   cfg = { chat:$('cm').value.trim()||CFG0.chat, img:$('im').value.trim()||CFG0.img, edit:$('em').value.trim()||CFG0.edit, style:$('st').value.trim() };
   write(K.cfg, cfg); nav('home');
-}
-function saveChar(){
-  if(!D.name.trim()) return alert('Give them a name.');
-  const c = { id:'c'+Date.now(), name:D.name.trim(), tag:D.tag.trim()||D.occ||'New character',
-    persona:personaOf()||'Warm and curious.', look:lookOf()||'woman, 28, natural light',
-    likes:0, chats:0, created:true, g:'linear-gradient(160deg,#7c3aed,#e0399b)',
-    avatar:draftRef||undefined, refImg:draftRef||undefined };
-  chars = [c, ...chars]; write(K.chars, chars);
-  draftRef = null;
-  Object.assign(D, { name:'', tag:'', hair:'', build:'', setting:'', traits:[], occ:'', rel:'', greet:'', extra:'' });
-  if(D.greet) {}
-  nav('chat', c.id);
 }
 function exportAll(){
   const blob = new Blob([JSON.stringify({ v:VERSION, chars, msgs, cfg }, null, 2)], { type:'application/json' });
@@ -456,8 +569,7 @@ async function genPortrait(){
 async function genFree(){
   if(!G.prompt.trim()) return;
   const c = byId(G.char);
-  const style = G.style ? G.style.toLowerCase() : '';
-  const prompt = [c?.look, G.prompt, style, cfg.style].filter(Boolean).join(', ');
+  const prompt = [c?.look, G.prompt, G.style && G.style.toLowerCase(), cfg.style].filter(Boolean).join(', ');
   const btn = event.target; btn.disabled = true; btn.textContent = 'Generating…';
   try{
     const key = await shoot(prompt, c?.refImg);
