@@ -34,6 +34,8 @@
   .send,.spark{width:38px;height:38px;border-radius:50%;flex:none;cursor:pointer;font-size:16px;display:grid;place-items:center;padding:0}
   .send{border:0;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff}
   .spark{border:1px solid var(--line);background:#1b1624;color:#e9b3ff}
+  .lockbtn{border:1px solid var(--line);background:#1b1624;color:#9a90a8}
+  .lockbtn.on{border-color:var(--acc);color:#f9a8d4;background:#2a1226}
   label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin:14px 0 5px;font-weight:700}
   input.f,select.f,textarea.f{width:100%;background:#1b1624;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--ink);font-size:14px;outline:none;font-family:inherit}
   textarea.f{resize:vertical;min-height:70px}
@@ -51,13 +53,13 @@
 <body>
 <div id="app"></div>
 <script>
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const PROXY = '';
 const ORIGIN = PROXY || 'https://api.venice.ai';
 const url = p => ORIGIN + '/api/v1' + p;
 
 const K = { key:'dl_key', cfg:'dl_cfg', chars:'dl_chars', msgs:'dl_msgs' };
-const CFG0 = { chat:'venice-uncensored-1-2', img:'venice-sd35', style:'photorealistic, 35mm film, natural skin texture, shallow depth of field' };
+const CFG0 = { chat:'venice-uncensored-1-2', img:'venice-sd35', edit:'qwen-edit-uncensored', style:'photorealistic, 35mm film, natural skin texture, shallow depth of field' };
 const SEED = [
   { id:'c1', name:'Mira', tag:'Night-shift radio host', likes:2412, chats:188, seed:101,
     persona:'Mira is a warm, smoky-voiced late-night radio host in her early 30s. Dry humour, curious, never rushes. She teases rather than flirts outright, and always asks a question back.',
@@ -83,13 +85,13 @@ let cfg  = Object.assign({}, CFG0, read(K.cfg,{}));
 let chars = read(K.chars, SEED);
 let msgs  = read(K.msgs, {});
 let screen = localStorage.getItem(K.key) ? 'gallery' : 'setup';
-let openId = null, busy = false, imgPrompt = '';
+let openId = null, busy = false, imgPrompt = '', draftRef = null;
 
 const $  = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const auth = () => ({ 'Content-Type':'application/json', Authorization:'Bearer ' + localStorage.getItem(K.key) });
 
-/* ---------- image store: IndexedDB ---------- */
+/* ---------- image store ---------- */
 let dbp = null;
 function db(){
   if(dbp) return dbp;
@@ -104,7 +106,11 @@ function db(){
 async function putImg(key, dataUrl){
   const d = await db();
   const blob = await (await fetch(dataUrl)).blob();
-  await new Promise((res, rej) => {
+  await putBlob(key, blob);
+}
+async function putBlob(key, blob){
+  const d = await db();
+  await new Promise((res,rej)=>{
     const tx = d.transaction('img','readwrite');
     tx.objectStore('img').put(blob, key);
     tx.oncomplete = res; tx.onerror = () => rej(tx.error);
@@ -118,6 +124,10 @@ const getImg = async key => {
     rq.onerror = () => rej(rq.error);
   });
 };
+async function getDataUrl(key){
+  const b = await getImg(key);
+  return new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
+}
 async function paintRefs(root){
   for(const el of root.querySelectorAll('img[data-ref]')){
     if(el.dataset.done) continue;
@@ -153,7 +163,7 @@ function push(id,m){ msgs[id] = [ ...(msgs[id]||[]), m ]; write(K.msgs, msgs); }
 function render(){
   const a = $('app');
   if(screen === 'setup')   { a.innerHTML = setupView(); return; }
-  if(screen === 'create')  { a.innerHTML = createView(); return; }
+  if(screen === 'create')  { a.innerHTML = createView(); paintRefs(a); return; }
   if(screen === 'chat')    { a.innerHTML = chatView(); paintRefs(a); return; }
   if(screen === 'settings'){ a.innerHTML = settingsView(); return; }
   if(screen === 'backup')  { a.innerHTML = backupView(); return; }
@@ -203,7 +213,8 @@ function chatView(){
   return `
   <div class="top">
     <button class="ico" onclick="nav('gallery')">‹</button>
-    <div class="brand" style="font-size:15px">${esc(c.name)}</div>
+    <div class="brand" style="font-size:15px">${esc(c.name)}${c.refImg ? ' 🔒' : ''}</div>
+    <button class="ico lockbtn ${c.lock ? 'on' : ''}" onclick="toggleLock()">${c.lock ? '🔒' : '🔓'}</button>
     <button class="ico" onclick="genImage()">✦</button>
   </div>
   <div class="chat" id="log">
@@ -230,8 +241,13 @@ function createView(){
     <label>Personality</label><textarea class="f" id="cpersona" placeholder="How they talk, what they want, what they notice"></textarea>
     <label>Appearance</label><textarea class="f" id="clook" placeholder="woman, 28, dark curls, denim jacket, neon bar light"></textarea>
     <div class="hint">Appearance goes to the image model word for word. Concrete nouns beat adjectives.</div>
+    <label>Face</label>
+    <div id="pbox" style="min-height:40px">
+      ${draftRef ? `<img data-ref="${draftRef}" style="width:100%;height:190px;object-fit:cover;border-radius:10px">` : `<div class="hint">Generate a portrait, then keep rolling until the face is right.</div>`}
+    </div>
+    <button class="btn ghost" onclick="genPortrait()">Generate portrait</button>
     <button class="btn" onclick="saveChar()">Save character</button>
-    <button class="btn ghost" onclick="nav('gallery')">Cancel</button>
+    <button class="btn ghost" onclick="draftRef=null;nav('gallery')">Cancel</button>
   </div>`;
 }
 
@@ -245,6 +261,7 @@ function settingsView(){
     <div class="sec">Models</div>
     <label>Chat model</label><input class="f" id="cm" value="${esc(cfg.chat)}">
     <label>Image model</label><input class="f" id="im" value="${esc(cfg.img)}">
+    <label>Edit model (face lock)</label><input class="f" id="em" value="${esc(cfg.edit)}">
     <label>Style suffix</label><textarea class="f" id="st">${esc(cfg.style)}</textarea>
     <button class="btn" onclick="saveCfg()">Save settings</button>
     <div class="sec">Data</div>
@@ -275,7 +292,7 @@ function saveKey(){
   localStorage.setItem(K.key, v); nav('gallery');
 }
 function saveCfg(){
-  cfg = { chat: $('cm').value.trim() || CFG0.chat, img: $('im').value.trim() || CFG0.img, style: $('st').value.trim() };
+  cfg = { chat: $('cm').value.trim() || CFG0.chat, img: $('im').value.trim() || CFG0.img, edit: $('em').value.trim() || CFG0.edit, style: $('st').value.trim() };
   write(K.cfg, cfg); nav('gallery');
 }
 function saveChar(){
@@ -283,7 +300,9 @@ function saveChar(){
   if(!name) return alert('Give them a name.');
   const c = { id:'c' + Date.now(), name, tag:$('ctag').value.trim() || 'New character',
     persona:$('cpersona').value.trim() || 'Warm and curious.', look:$('clook').value.trim() || 'woman, 28, natural light',
-    likes:0, chats:0, seed:Math.floor(Math.random()*90000)+1000, g:'linear-gradient(160deg,#7c3aed,#e0399b)' };
+    likes:0, chats:0, seed:Math.floor(Math.random()*90000)+1000, g:'linear-gradient(160deg,#7c3aed,#e0399b)',
+    avatar:draftRef || undefined, refImg:draftRef || undefined };
+  draftRef = null;
   chars = [c, ...chars]; write(K.chars, chars); nav('chat', c.id);
 }
 function exportAll(){
@@ -342,30 +361,89 @@ async function send(){
   busy = false; repaint();
 }
 
+const POSE = ['standing, looking at camera','sitting, leaning forward','looking away over her shoulder','close-up portrait','walking, mid-stride','lying down, propped on one elbow','standing by a window, side profile','laughing, candid'];
+
+function toggleLock(){
+  const c = chars.find(x => x.id === openId); if(!c) return;
+  c.lock = !c.lock;
+  if(c.lock) c.poseIx = 0;
+  write(K.chars, chars); render();
+}
+
+async function genPortrait(){
+  const look = $('clook').value.trim() || 'woman, 28, natural light';
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 120000);
+  $('pbox').innerHTML = '<div class="hint">Generating…</div>';
+  try{
+    const r = await fetch(url('/image/generate'), {
+      method:'POST', headers: auth(), signal: ctrl.signal,
+      body: JSON.stringify({
+        model: cfg.img, prompt: [look, cfg.style].filter(Boolean).join(', '),
+        seed: Math.floor(Math.random() * 100000),
+        negative_prompt:'text, watermark, extra fingers, deformed hands, blurry',
+        width:768, height:1152, steps:16, safe_mode:false, hide_watermark:true, format:'webp'
+      })
+    });
+    if(!r.ok) throw new Error('HTTP ' + r.status + ' — ' + (await r.text()).slice(0,160));
+    const d = await r.json(); const b64 = d.images?.[0];
+    if(!b64) throw new Error('No image returned.');
+    const k = 'p' + Date.now();
+    await putImg(k, 'data:image/webp;base64,' + b64);
+    draftRef = k;
+    $('pbox').innerHTML = `<img data-ref="${k}" style="width:100%;height:190px;object-fit:cover;border-radius:10px">`;
+    paintRefs($('pbox'));
+  }catch(e){
+    $('pbox').innerHTML = '<div class="err">⚠ ' + esc(e.message) + '</div>';
+  }
+  clearTimeout(timer);
+}
+
 async function genImage(){
   if(busy) return;
   const c = chars.find(x => x.id === openId); busy = true;
   spinner('Generating image…');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 120000);
-  c.seed = Math.floor(Math.random() * 100000);
-  const prompt = [ c.look, cfg.style, imgPrompt ].filter(Boolean).join(', ');
+  if(!c.lock) c.seed = Math.floor(Math.random() * 100000);
+  let pose = '';
+  if(c.lock){
+    c.poseIx = ((c.poseIx || 0) + 1) % POSE.length;
+    pose = POSE[c.poseIx];
+    write(K.chars, chars);
+  }
+  const prompt = [ c.look, pose, cfg.style, imgPrompt ].filter(Boolean).join(', ');
   try{
-    const r = await fetch(url('/image/generate'), {
-      method:'POST', headers: auth(), signal: ctrl.signal,
-      body: JSON.stringify({
-        model: cfg.img, prompt, seed: c.seed,
-        negative_prompt:'text, watermark, logo, extra fingers, deformed hands, blurry',
-        width:768, height:1152, steps:16,
-        safe_mode:false, hide_watermark:true, format:'webp'
-      })
-    });
+    let r;
+    if(c.refImg){
+      const ref = await getDataUrl(c.refImg);
+      r = await fetch(url('/image/edit'), {
+        method:'POST', headers: auth(), signal: ctrl.signal,
+        body: JSON.stringify({
+          model: cfg.edit, image: ref, aspect_ratio:'3:4', safe_mode:false, output_format:'webp',
+          prompt: [pose, 'same face, same hair, same body as the reference', cfg.style, imgPrompt].filter(Boolean).join(', ')
+        })
+      });
+    } else {
+      r = await fetch(url('/image/generate'), {
+        method:'POST', headers: auth(), signal: ctrl.signal,
+        body: JSON.stringify({
+          model: cfg.img, prompt, seed: c.seed,
+          negative_prompt:'text, watermark, logo, extra fingers, deformed hands, blurry',
+          width:768, height:1152, steps:16,
+          safe_mode:false, hide_watermark:true, format:'webp'
+        })
+      });
+    }
     if(!r.ok) throw new Error('HTTP ' + r.status + ' — ' + (await r.text()).slice(0,200));
-    const d = await r.json();
-    const b64 = d.images?.[0];
-    if(!b64) throw new Error('No image returned.');
     const key = 'i' + Date.now() + Math.random().toString(36).slice(2,6);
-    await putImg(key, 'data:image/webp;base64,' + b64);
+    if(c.refImg){
+      await putBlob(key, await r.blob());
+    } else {
+      const d = await r.json();
+      const b64 = d.images?.[0];
+      if(!b64) throw new Error('No image returned.');
+      await putImg(key, 'data:image/webp;base64,' + b64);
+    }
     push(c.id, { role:'assistant', content:'', img:key });
     if(!c.avatar){ c.avatar = key; write(K.chars, chars); }
   }catch(e){
