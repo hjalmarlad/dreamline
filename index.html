@@ -163,6 +163,7 @@ textarea{resize:none}
 #sheet .close{position:absolute;top:14px;right:14px;color:var(--dim)}
 .stitle{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:16px 0 8px}
 .note{color:var(--dim2);font-size:11.5px;margin-top:10px;line-height:1.45}
+.errline{color:#ff9aa6;font-size:12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1}
 </style>
@@ -175,7 +176,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.11.2";
+var VERSION = "1.11.3";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -393,6 +394,19 @@ function b64ToBlob(b64, type){
   return new Blob([arr], { type: type || "image/webp" });
 }
 
+async function toPngDataUrl(blob){
+  try{
+    var bmp = await createImageBitmap(blob);
+    var cv = document.createElement("canvas");
+    cv.width = bmp.width; cv.height = bmp.height;
+    cv.getContext("2d").drawImage(bmp, 0, 0);
+    return cv.toDataURL("image/png");
+  }catch(e){
+    var b64 = await blobToB64(blob);
+    return "data:image/png;base64," + b64;
+  }
+}
+
 async function genImage(prompt, neg){
   if (!S.key) throw new Error("No API key in Settings");
   var ctl = new AbortController();
@@ -412,7 +426,7 @@ async function genImage(prompt, neg){
         seed: Math.floor(Math.random() * 1000000000)
       })
     });
-    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,120));
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,160));
     var j = await r.json();
     var b64 = j.images && j.images[0];
     if (!b64) throw new Error("No image returned");
@@ -425,29 +439,39 @@ async function genImage(prompt, neg){
 async function editImage(srcId, prompt){
   if (!S.key) throw new Error("No API key in Settings");
   var blob = await imgGet(srcId);
-  if (!blob) throw new Error("Source image missing");
-  var b64 = await blobToB64(blob);
-  var ctl = new AbortController();
-  var to = setTimeout(function(){ ctl.abort(); }, 180000);
-  try{
-    var r = await fetch(U("/image/edit"), {
-      method:"POST", headers: hdr(), signal: ctl.signal,
-      body: JSON.stringify({
-        model: "qwen-edit-uncensored",
-        prompt: prompt,
-        image: b64,
-        aspect_ratio: "3:4",
-        safe_mode: false, hide_watermark: true, format: "webp"
-      })
-    });
-    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,120));
-    var j = await r.json();
-    var out = j.images && j.images[0];
-    if (!out) throw new Error("No image returned");
-    var id = uid();
-    await imgPut(id, b64ToBlob(out));
-    return id;
-  } finally { clearTimeout(to); }
+  if (!blob) throw new Error("Source image missing from storage");
+  var dataUrl = await toPngDataUrl(blob);
+  var attempts = [
+    { model: "qwen-edit", prompt: prompt, image: dataUrl },
+    { model: "qwen-edit-uncensored", prompt: prompt, image: dataUrl },
+    { model: "qwen-edit", prompt: prompt, image: dataUrl, safe_mode: false, hide_watermark: true }
+  ];
+  var last = "Edit failed";
+  for (var i = 0; i < attempts.length; i++){
+    var ctl = new AbortController();
+    var to = setTimeout(function(){ ctl.abort(); }, 180000);
+    try{
+      var r = await fetch(U("/image/edit"), {
+        method:"POST", headers: hdr(), signal: ctl.signal,
+        body: JSON.stringify(attempts[i])
+      });
+      if (r.ok){
+        var j = await r.json();
+        var out = j.images && j.images[0];
+        if (!out) throw new Error("No image returned");
+        var id = uid();
+        await imgPut(id, b64ToBlob(out));
+        return id;
+      }
+      last = "HTTP " + r.status + " — " + (await r.text()).slice(0, 300);
+      if (r.status !== 400 && r.status !== 404 && r.status !== 422) break;
+    }catch(e){
+      last = e.message;
+    }finally{
+      clearTimeout(to);
+    }
+  }
+  throw new Error(last);
 }
 
 async function chatCall(messages, model){
@@ -968,6 +992,7 @@ function openPortrait(){
     '<h3>Edit portrait</h3><div class="sub2">Describe the change. The current image is the base.</div>' +
     '<div class="field"><textarea id="pp" rows="3" placeholder="e.g. smiling, hair down, warmer light"></textarea></div>' +
     '<button class="btn wide" id="ppb" onclick="doPortraitEdit()">Apply</button>' +
+    '<div class="errline" id="pperr"></div>' +
     '<div class="note">Repeat as often as you like. Each apply builds on the last.</div></div>';
   s.classList.add("on");
   setTimeout(function(){ var el = document.getElementById("pp"); if (el) el.focus(); }, 60);
@@ -976,16 +1001,18 @@ function openPortrait(){
 async function doPortraitEdit(){
   var el = document.getElementById("pp");
   var btn = document.getElementById("ppb");
+  var er = document.getElementById("pperr");
   if (!el || !el.value.trim() || !D.imgId) return;
   btn.disabled = true;
   btn.textContent = "Working…";
+  if (er) er.textContent = "";
   try{
     var id = await editImage(D.imgId, el.value.trim() + ", keep the same person and framing");
     D.imgId = id;
     closeSheet();
     renderKeep();
   }catch(e){
-    toast("⚠ " + e.message);
+    if (er) er.textContent = e.message;
     btn.disabled = false;
     btn.textContent = "Apply";
   }
