@@ -91,12 +91,11 @@ textarea{resize:none}
 .ccard .mt{font-size:10.5px;color:var(--dim2);display:flex;gap:8px;margin-top:2px}
 .ccard .add{aspect-ratio:3/4;border:1.5px dashed #30303a;border-radius:14px;display:grid;place-items:center;color:var(--dim2);background:#0d0d11}
 /* wizard */
-.stages{display:flex;gap:5px;padding:12px 14px 4px}
-.stages button{flex:1;height:14px;display:flex;align-items:center;padding:0}
-.stages i{display:block;width:100%;height:3px;border-radius:2px;background:#22222a}
-.stages button.on i{background:var(--acc)}
-.stages button.done i{background:#5a3f47}
-.stagenames{display:flex;gap:5px;padding:0 14px 6px;font-size:10px;color:var(--dim2)}
+.steps{display:flex;gap:6px;padding:12px 14px 5px}
+.steps button{flex:1;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--dim2)}
+.steps button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.steps button.done{color:var(--acc);border-color:#4a2b34}
+.stagenames{display:flex;gap:6px;padding:0 14px 6px;font-size:10px;color:var(--dim2)}
 .stagenames span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stagenames span.on{color:var(--acc);font-weight:700}
 .wz{padding:6px 14px 130px}
@@ -124,12 +123,12 @@ textarea{resize:none}
 /* form rows */
 .rows{border-top:1px solid var(--line);margin-top:6px}
 .frow{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);min-height:48px}
-.frow .lbl{flex:1;font-size:14px;color:var(--txt)}
-.frow .val{font-size:13.5px;color:var(--dim);max-width:52%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .lbl{flex:none;font-size:14px;color:var(--txt);min-width:96px}
+.frow .val{flex:1;font-size:13.5px;color:var(--dim);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frow .val.set{color:var(--txt)}
 .frow .pn{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--dim2);background:var(--card2)}
-.frow input.ag{width:76px;text-align:right;padding:8px 10px;border-radius:9px}
-.frow .icn{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--dim)}
+.frow input.ag{width:76px;flex:none;text-align:right;padding:8px 10px;border-radius:9px}
+.frow input.nm{flex:1;text-align:right;padding:8px 10px;border-radius:9px}
 .rows .hd{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:18px 0 2px}
 /* summary */
 .sumhead{padding:14px 14px 0}
@@ -175,7 +174,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.11.0";
+var VERSION = "1.11.1";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -206,7 +205,8 @@ var ICO = {
   arrow: I('M5 12h14M13 6l6 6-6 6'),
   home:  I('M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
   like:  I('M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z'),
-  body:  I('M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 9h6l1 6h-2v6h-1v-6h-2v6H9v-6H8z')
+  body:  I('M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 9h6l1 6h-2v6h-1v-6h-2v6H9v-6H8z'),
+  face:  I('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 10h.01M15 10h.01M9 15c.8.7 1.8 1 3 1s2.2-.3 3-1')
 };
 
 /* ============ state ============ */
@@ -347,7 +347,8 @@ var ETHIMG = {
   "Asian":"eth-asian", "Arab":"eth-arab"
 };
 var FIGIMG = {
-  "Skinny":"figure-skinny", "Voluptuous":"figure-voluptuous", "Curvy":"figure-curvy"
+  "Skinny":"figure-skinny", "Athletic":"figure-athletic",
+  "Voluptuous":"figure-voluptuous", "Curvy":"figure-curvy"
 };
 var BRIMG = { "Small":"breasts-small", "Medium":"breasts-medium", "Large":"breasts-large", "Enormous":"breasts-enormous" };
 var BUTTIMG = { "Skinny":"butt-skinny", "Small":"butt-small", "Medium":"butt-medium", "Large":"butt-large" };
@@ -520,8 +521,9 @@ function viewHome(){
   if (S.chats.length){
     h += '<div class="sec" style="padding:0 14px">Recent</div>';
     S.chats.slice(0, 4).forEach(function(c){
+      var last = (msgs[c.id] || []).slice(-1)[0];
       h += '<div class="row" onclick="openChat(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
-        '<div class="mid"><div class="nm">' + esc(c.name) + '</div><div class="pv">' + esc((msgs[c.id] || []).slice(-1)[0] ? (msgs[c.id] || []).slice(-1)[0].content : c.greeting || "") + '</div></div></div>';
+        '<div class="mid"><div class="nm">' + esc(c.name) + '</div><div class="pv">' + esc(last ? last.content : (c.greeting || "")) + '</div></div></div>';
     });
   }
   if (!S.chars.length){
@@ -669,21 +671,20 @@ async function regen(id, i){
 async function genNew(id, i){
   var c = S.chars.find(function(x){ return x.id === id; });
   if (!c || busy) return;
-  var copy = (msgs[id] || [])[i];
   msgs[id] = (msgs[id] || []).slice(0, i);
   busy = true;
   renderKeep();
   await reply(c);
   busy = false;
   renderKeep();
-  void copy;
 }
 
 /* ============ create ============ */
 var st = 0;
 var D = null;
 
-var STAGES = ["Ethnicity","Hair & eyes","Body","Name","Details","Summary"];
+var STAGES = ["Ethnicity","Hair & eyes","Body","Details","Summary"];
+var STAGEICO = [ICO.face, ICO.spark, ICO.body, ICO.pen, ICO.check];
 
 var VIS = {
   eth: ["Caucasian","Latino","Black","Asian","Arab"],
@@ -691,7 +692,7 @@ var VIS = {
   hair: ["White","Blonde","Red","Pink","Brown","Black","Grey"],
   style: ["Straight","Wavy","Curly","Coiled","Ponytail","Bun","Pixie","Bob"],
   eyes: ["Blue","Green","Hazel","Brown","Grey"],
-  figure: ["Skinny","Voluptuous","Curvy"],
+  figure: ["Skinny","Athletic","Voluptuous","Curvy"],
   breasts: ["Small","Medium","Large","Enormous"],
   butt: ["Skinny","Small","Medium","Large"]
 };
@@ -699,7 +700,7 @@ var VIS = {
 var SKINHEX = { "Porcelain":"#f4ded2","Fair":"#f0cdb9","Olive":"#d9b48f","Tan":"#c19067","Bronze":"#9a6b45","Deep":"#6a4630" };
 var HAIRHEX = { "White":"#f0eff0","Blonde":"#e0c078","Red":"#b4502c","Pink":"#e08fb4","Brown":"#6d4530","Black":"#1d1a1a","Grey":"#9a9a9f" };
 var EYEHEX  = { "Blue":"#5b8fd1","Green":"#4f9463","Hazel":"#9b7a3f","Brown":"#5d3f2a","Grey":"#8d8d94" };
-var FIGHEX  = { "Skinny":"#3a3340","Voluptuous":"#4a2f3d","Curvy":"#3f2b36" };
+var FIGHEX  = { "Skinny":"#3a3340","Athletic":"#332f3f","Voluptuous":"#4a2f3d","Curvy":"#3f2b36" };
 
 function startCreate(){
   D = { eth:"", skin:"", hair:"", style:"", eyes:"", figure:"", breasts:"", butt:"",
@@ -715,7 +716,7 @@ function cardGrid(key, arr, hex, cols, imgs){
     var on = D[key] === v ? " on" : "";
     var bg = hex && hex[v] ? 'style="background:' + hex[v] + '"' : '';
     h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + v + '\')">';
-    h += '<div class="ph' + (imgs && imgs[v] ? '' : ' hatch') + '" ' + (imgs && imgs[v] ? 'data-src="' + imgs[v] + '"' : '') + '></div>';
+    h += '<div class="ph' + (imgs && imgs[v] ? '' : ' hatch') + '" ' + (imgs && imgs[v] ? 'data-src="' + imgs[v] + '"' : '') + ' ' + bg + '></div>';
     h += '<div class="lb">' + v + '</div><div class="ck">' + ICO.check + '</div></div>';
   });
   return h + '</div>';
@@ -736,9 +737,9 @@ function pick(key, v){ D[key] = v; renderKeep(); if (document.getElementById("sh
 function viewCreate(){
   if (!D) startCreate();
   var h = '<div class="hdr"><button class="back" onclick="nav(\'home\')">' + ICO.back + '</button><h1>Create</h1><div class="sub">' + STAGES[st] + '</div></div>';
-  h += '<div class="stages">';
+  h += '<div class="steps">';
   for (var i = 0; i < STAGES.length; i++){
-    h += '<button class="' + (i === st ? "on" : (i < st ? "done" : "")) + '" onclick="gotoStage(' + i + ')"><i></i></button>';
+    h += '<button class="' + (i === st ? "on" : (i < st ? "done" : "")) + '" onclick="gotoStage(' + i + ')">' + STAGEICO[i] + '</button>';
   }
   h += '</div><div class="stagenames">';
   for (var j = 0; j < STAGES.length; j++) h += '<span class="' + (j === st ? "on" : "") + '">' + STAGES[j] + '</span>';
@@ -756,15 +757,12 @@ function viewCreate(){
     h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
   } else if (st === 2){
     h += '<h2>Body</h2><p class="hint">Figure, chest and rear.</p>';
-    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 3, FIGIMG);
+    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
     h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
     h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
   } else if (st === 3){
-    h += '<h2>Name</h2><p class="hint">What is she called?</p>';
-    h += '<div class="field"><label>Name</label><input id="nm" value="' + esc(D.name) + '" oninput="D.name=this.value" placeholder="Her name"></div>';
-  } else if (st === 4){
-    h += '<h2>Details</h2><p class="hint">Set everything, then continue to render her portrait.</p>';
-    h += detailRows(true);
+    h += '<h2>Details</h2><p class="hint">Set these, then continue to render her portrait.</p>';
+    h += detailRows();
   } else {
     h += summary();
   }
@@ -774,7 +772,7 @@ function viewCreate(){
     h += '<button class="nextbtn" onclick="nextStage()">Next ' + ICO.arrow + '</button>';
   } else if (st < STAGES.length - 1){
     h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
-         '<button class="nextbtn" onclick="nextStage()">' + (st === 4 ? "Continue &amp; render" : "Next " + ICO.arrow) + '</button></div>';
+         '<button class="nextbtn" onclick="nextStage()">' + (st === 3 ? "Continue &amp; render" : "Next " + ICO.arrow) + '</button></div>';
   } else {
     h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
          '<button class="nextbtn" onclick="finishChar()">Create character ' + ICO.check + '</button></div>';
@@ -783,20 +781,14 @@ function viewCreate(){
   return h;
 }
 
-function detailRows(withPhysical){
+function detailRows(){
   var h = '<div class="rows">';
-  h += rowAge();
-  if (withPhysical){
-    h += '<div class="hd">Appearance</div>';
-    h += rowPick("Ethnicity", "eth", D.eth);
-    h += rowPick("Skin tone", "skin", D.skin);
-    h += rowPick("Hair colour", "hair", D.hair);
-    h += rowPick("Hairstyle", "style", D.style);
-    h += rowPick("Eyes", "eyes", D.eyes);
-    h += rowPick("Figure", "figure", D.figure);
-    h += rowPick("Breasts", "breasts", D.breasts);
-    h += rowPick("Butt", "butt", D.butt);
-  }
+  h += '<div class="frow"><span class="lbl">Name</span>' +
+       '<input class="nm" id="nm" value="' + esc(D.name) + '" oninput="D.name=this.value" placeholder="Her name">' +
+       '<span class="pn">' + ICO.pen + '</span></div>';
+  h += '<div class="frow"><span class="lbl">Age</span>' +
+       '<input class="ag" type="number" inputmode="numeric" min="18" max="80" value="' + esc(D.age) + '" oninput="D.age=this.value">' +
+       '<span class="pn">' + ICO.pen + '</span></div>';
   h += '<div class="hd">Physical details</div>';
   h += rowText("Height", "height", "e.g. 170 cm");
   h += rowText("Tattoos", "tattoos", "Where and what");
@@ -805,12 +797,6 @@ function detailRows(withPhysical){
   h += rowText("Other details", "extra", "Anything else about her body");
   h += '</div>';
   return h;
-}
-
-function rowAge(){
-  return '<div class="frow"><span class="lbl">Age</span>' +
-    '<input class="ag" type="number" inputmode="numeric" min="18" max="80" value="' + esc(D.age) + '" oninput="D.age=this.value">' +
-    '<span class="pn">' + ICO.pen + '</span></div>';
 }
 
 function rowPick(label, key, val){
@@ -846,7 +832,7 @@ function repaintPick(){
   else if (pickKey === "hair") b.innerHTML = swatchRow("hair", VIS.hair, HAIRHEX);
   else if (pickKey === "eyes") b.innerHTML = swatchRow("eyes", VIS.eyes, EYEHEX);
   else if (pickKey === "style") b.innerHTML = cardGrid("style", VIS.style, null, 4, null);
-  else if (pickKey === "figure") b.innerHTML = cardGrid("figure", VIS.figure, FIGHEX, 3, FIGIMG);
+  else if (pickKey === "figure") b.innerHTML = cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
   else if (pickKey === "breasts") b.innerHTML = cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
   else if (pickKey === "butt") b.innerHTML = cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
   hydrate(b);
@@ -882,24 +868,28 @@ function setSumTab(t){ SUMTAB = t; renderKeep(); }
 
 function summary(){
   var h = '<h2>' + esc(D.name || "Her") + (D.age ? ", " + esc(D.age) : "") + '</h2>';
-  h += '<p class="hint">Tap the portrait to adjust it. Continue editing details below.</p>';
-  h += '<div class="portrait"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '></div>' +
+  h += '<p class="hint">Tap Edit portrait to adjust her. Appearance and Personality hold everything else.</p>';
+  h += '<div class="portrait"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '"></div>' +
        '<button class="editpill" onclick="openPortrait()">' + ICO.pen + 'Edit portrait</button></div>';
   h += '<div class="pillbar"><button class="' + (SUMTAB === "appear" ? "on" : "") + '" onclick="setSumTab(\'appear\')">Appearance</button>' +
        '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
   if (SUMTAB === "appear"){
     h += '<div class="sumcard">';
-    h += '<p class="k">Ethnicity</p><p class="para">' + esc(D.eth || "—") + '</p>';
-    h += '<p class="k">Skin / hair / eyes</p><p class="para">' + esc([D.skin, D.hair, D.style, D.eyes].filter(Boolean).join(", ") || "—") + '</p>';
-    h += '<p class="k">Body</p><p class="para">' + esc([D.figure, D.breasts, D.butt].filter(Boolean).join(", ") || "—") + '</p>';
-    h += '<div class="rows" style="border-top:0">';
+    h += rowPick("Ethnicity", "eth", D.eth);
+    h += rowPick("Skin tone", "skin", D.skin);
+    h += rowPick("Hair colour", "hair", D.hair);
+    h += rowPick("Hairstyle", "style", D.style);
+    h += rowPick("Eyes", "eyes", D.eyes);
+    h += rowPick("Figure", "figure", D.figure);
+    h += rowPick("Breasts", "breasts", D.breasts);
+    h += rowPick("Butt", "butt", D.butt);
+    h += '<div class="hd">Physical details</div>';
     h += rowText("Height", "height", "Not set");
     h += rowText("Tattoos", "tattoos", "Not set");
     h += rowText("Piercings", "piercings", "Not set");
     h += rowText("Distinguishing marks", "marks", "Not set");
     h += rowText("Other details", "extra", "Not set");
-    h += '</div>';
-    h += '<button class="btn ghost wide" style="margin-top:12px" onclick="openAppearSheet()">Change appearance</button>';
+    h += '<button class="btn ghost wide" style="margin-top:12px" onclick="openAppearSheet()">Change all appearance</button>';
     h += '</div>';
   } else {
     h += '<div class="sumcard">';
@@ -926,7 +916,7 @@ function openAppearSheet(){
     '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX) +
     '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, null) +
     '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX) +
-    '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 3, FIGIMG) +
+    '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG) +
     '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG) +
     '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG) +
     '<button class="btn wide" style="margin-top:14px" onclick="closeSheet()">Done</button></div>';
@@ -976,10 +966,6 @@ async function doPortraitEdit(){
   try{
     var id = await editImage(D.imgId, el.value.trim() + ", keep the same person and framing");
     D.imgId = id;
-    if (curChat){
-      var c = S.chars.find(function(x){ return x.id === curChat; });
-      if (c) c.imgId = id;
-    }
     closeSheet();
     renderKeep();
   }catch(e){
@@ -1014,7 +1000,7 @@ function buildPrompt(d){
 
 /* ---- flow ---- */
 function gotoStage(i){
-  if (i > 4 && !D.imgId) return toast("Continue from Details to render first");
+  if (i > 3 && !D.imgId) return toast("Continue from Details to render first");
   st = i;
   render();
 }
@@ -1022,10 +1008,11 @@ function gotoStage(i){
 function nextStage(){
   if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin");
   if (st === 1 && (!D.style || !D.hair || !D.eyes)) return toast("Pick hairstyle, hair colour and eyes");
+  if (st === 2 && (!D.figure || !D.breasts || !D.butt)) return toast("Pick figure, breasts and butt");
   if (st === 3 && !D.name.trim()) return toast("Give her a name");
-  if (st === 4 && !D.age) return toast("Enter an age");
-  if (st === 4){
-    st = 5;
+  if (st === 3 && !D.age) return toast("Enter an age");
+  if (st === 3){
+    st = 4;
     render();
     makePortrait();
     return;
