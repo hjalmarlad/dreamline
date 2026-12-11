@@ -79,11 +79,25 @@
   .dot.on{background:var(--acc)}
   .pbox{min-height:44px}
   .pbox img{width:100%;height:250px;object-fit:cover;border-radius:12px;display:block}
-  .sum{display:flex;gap:12px;margin-bottom:14px}
-  .sumimg{width:44%;flex:none}
-  .sumimg img{width:100%;border-radius:12px;display:block}
-  .sumlist{flex:1;font-size:11.5px;color:#bdaecb;line-height:1.75}
-  .sumlist b{color:var(--dim);font-weight:600;text-transform:uppercase;font-size:9.5px;letter-spacing:.5px;display:block}
+  .sumimg img{width:100%;height:230px;object-fit:cover;border-radius:12px;display:block}
+  .sumimg .ph{height:230px;aspect-ratio:auto;border-radius:12px}
+  .seg{position:relative;display:flex;background:#1b1624;border:1px solid var(--line);border-radius:12px;padding:3px;margin:14px 0}
+  .seg button{flex:1;position:relative;z-index:1;border:0;background:none;color:#bdaecb;font-size:12.5px;font-weight:700;padding:9px;border-radius:9px;font-family:inherit;cursor:pointer}
+  .seg button.on{color:#fff}
+  .seg .ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:linear-gradient(135deg,var(--acc2),var(--acc));transition:transform .2s}
+  .seg[data-t="p"] .ind{transform:translateX(100%)}
+  .arow{display:flex;align-items:center;gap:11px;padding:8px;border:1px solid var(--line);background:#1b1624;border-radius:11px;margin-bottom:7px;cursor:pointer}
+  .athumb{width:38px;height:46px;flex:none;display:grid;place-items:center;border-radius:8px;overflow:hidden;background:#221c2c}
+  .athumb .ph{width:100%;height:100%;aspect-ratio:auto;flex:none;font-size:8px}
+  .athumb i{width:26px;height:26px;border-radius:50%;display:block;border:1px solid #ffffff26}
+  .amain{flex:1;min-width:0}
+  .amain b{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim)}
+  .amain span{font-size:12.5px;color:#e6dcf0}
+  .ache{color:#6f6580;font-size:16px;padding-right:4px}
+  .modal{position:fixed;inset:0;background:#000000b8;display:flex;align-items:flex-end;z-index:40}
+  .sheet{background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));width:100%;max-height:78vh;overflow-y:auto;max-width:560px;margin:0 auto}
+  .sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .sheethead b{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
   .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#100d15f0;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20;max-width:560px;margin:0 auto}
   .tab{flex:1;background:none;border:0;color:#6f6580;font-size:10px;padding:9px 0 10px;display:grid;justify-items:center;gap:3px;cursor:pointer;font-family:inherit;font-weight:600}
   .tab b{font-size:17px;font-weight:400;line-height:1}
@@ -93,7 +107,7 @@
 <body>
 <div id="app"></div>
 <script>
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const PROXY = '';
 const ORIGIN = PROXY || 'https://api.venice.ai';
 const url = p => ORIGIN + '/api/v1' + p;
@@ -127,6 +141,7 @@ let chars = read(K.chars, SEED);
 let msgs  = read(K.msgs, {});
 let screen = localStorage.getItem(K.key) ? 'home' : 'setup';
 let openId = null, busy = false, draftRef = null, genResults = [], editId = null;
+let sumTab = 'a', modalGroup = null;
 
 const BLANK = { stage:0, eth:'', skin:'', hairStyle:'', hairColor:'', eye:'', figure:'', breast:'', butt:'',
   name:'', age:'', work:'', rel:'', hobby:'', fetish:'', persona:'', appear:'', scenario:'', greet:'', extra:'' };
@@ -272,6 +287,18 @@ const FIG = ['Young','Skinny','Athletic','Voluptuous','Curvy'];
 const BREAST = ['Flat','Small','Medium','Large','Enormous'];
 const BUTT = ['Skinny','Small','Medium','Athletic','Large'];
 
+const VIS = [
+  ['eth','Ethnicity','grid',ETH],
+  ['skin','Skin','sw',SKIN],
+  ['hairStyle','Hair style','grid',HAIRS],
+  ['hairColor','Hair colour','sw',HAIRC],
+  ['eye','Eye colour','sw',EYES],
+  ['figure','Figure','grid',FIG],
+  ['breast','Breasts','grid',BREAST],
+  ['butt','Butt','grid',BUTT]
+];
+const hexOf = (list, v) => (list.find(x => x[0] === v) || ['','#2a2333'])[1];
+
 const pick = (g,v) => { D[g] = D[g] === v ? '' : v; render(); };
 const setv = (g,v) => { D[g] = v; };
 
@@ -285,6 +312,44 @@ const scale = (g, list) => `<div class="scroller">${list.map(([lbl,hex]) =>
 const lookOf = () => [ D.eth && `${D.eth} woman`, D.skin && `${D.skin} skin`, D.hairColor && `${D.hairColor} hair`,
   D.hairStyle, D.eye && `${D.eye} eyes`, D.figure && `${D.figure} figure`, D.breast && `${D.breast} breasts`,
   D.butt && `${D.butt} buttocks`, D.appear ].filter(Boolean).join(', ');
+
+function appearancePanel(){
+  return `<div>${VIS.map(([g,label,kind,list]) => `
+    <div class="arow" onclick="modalGroup='${g}';render()">
+      <div class="athumb">${kind === 'sw' ? `<i style="background:${hexOf(list, D[g])}"></i>` : `<div class="ph">img</div>`}</div>
+      <div class="amain"><b>${label}</b><span>${esc(D[g] || 'Not set')}</span></div>
+      <div class="ache">›</div>
+    </div>`).join('')}</div>
+    <label>Physical appearance</label>
+    <textarea class="f" placeholder="freckles, wrinkles, small scar on the brow, soft belly" oninput="setv('appear',this.value)">${esc(D.appear)}</textarea>`;
+}
+
+function personalityPanel(){
+  return `
+    <label>Name</label><input class="f" value="${esc(D.name)}" oninput="setv('name',this.value)">
+    <label>Age</label><input class="f" value="${esc(D.age)}" inputmode="numeric" oninput="setv('age',this.value)">
+    <label>Work</label><input class="f" value="${esc(D.work)}" oninput="setv('work',this.value)">
+    <label>Relationship to you</label><input class="f" value="${esc(D.rel)}" oninput="setv('rel',this.value)">
+    <label>Hobby</label><input class="f" value="${esc(D.hobby)}" oninput="setv('hobby',this.value)">
+    <label>Fetish</label><input class="f" value="${esc(D.fetish)}" oninput="setv('fetish',this.value)">
+    <label>Personality</label><textarea class="f" oninput="setv('persona',this.value)">${esc(D.persona)}</textarea>
+    <label>Scenario</label><textarea class="f" oninput="setv('scenario',this.value)">${esc(D.scenario)}</textarea>
+    <label>Greeting phrase</label><textarea class="f" oninput="setv('greet',this.value)">${esc(D.greet)}</textarea>
+    <label>Extra details</label><textarea class="f" oninput="setv('extra',this.value)">${esc(D.extra)}</textarea>`;
+}
+
+function modalView(){
+  const v = VIS.find(x => x[0] === modalGroup); if(!v) return '';
+  const [g,label,kind,list] = v;
+  const items = kind === 'sw'
+    ? `<div class="scroller">${list.map(([l,h]) => `<button class="sw ${D[g]===l?'on':''}" onclick="pickM('${g}','${l}')"><i style="background:${h}"></i>${l}</button>`).join('')}</div>`
+    : `<div class="opts">${list.map(o => `<button class="opt ${D[g]===o?'on':''}" onclick="pickM('${g}','${o.replace(/'/g,"\\'")}')"><div class="ph">image</div><span>${o}</span></button>`).join('')}</div>`;
+  return `<div class="modal" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheethead"><b>${label}</b><button class="ico" onclick="closeModal()">✕</button></div>
+    ${items}</div></div>`;
+}
+function pickM(g,v){ D[g] = v; modalGroup = null; render(); }
+function closeModal(){ modalGroup = null; render(); }
 
 function createView(){
   const st = D.stage;
@@ -323,22 +388,13 @@ function createView(){
     <button class="btn ghost" onclick="genPortrait()">${draftRef ? 'Regenerate portrait' : 'Generate portrait'}</button>`;
 
   if(st === 4) inner = `
-    <div class="sum">
-      <div class="sumimg">${draftRef ? `<img data-ref="${draftRef}">` : `<div class="ph" style="height:250px;border-radius:12px">no image</div>`}</div>
-      <div class="sumlist">
-        <b>Ethnicity</b>${esc(D.eth || '—')}
-        <b>Skin</b>${esc(D.skin || '—')}
-        <b>Hair</b>${esc([D.hairColor, D.hairStyle].filter(Boolean).join(' ') || '—')}
-        <b>Eyes</b>${esc(D.eye || '—')}
-        <b>Figure</b>${esc(D.figure || '—')}
-        <b>Breasts</b>${esc(D.breast || '—')}
-        <b>Butt</b>${esc(D.butt || '—')}
-      </div>
+    <div class="sumimg">${draftRef ? `<img data-ref="${draftRef}">` : `<div class="ph">no image yet</div>`}</div>
+    <div class="seg" data-t="${sumTab}">
+      <div class="ind"></div>
+      <button class="${sumTab==='a'?'on':''}" onclick="sumTab='a';render()">Appearance</button>
+      <button class="${sumTab==='p'?'on':''}" onclick="sumTab='p';render()">Personality</button>
     </div>
-    <label>Physical appearance</label><textarea class="f" oninput="setv('appear',this.value)">${esc(D.appear)}</textarea>
-    <label>Figure</label>${bodyRow('figure', FIG)}
-    <label>Breasts</label>${bodyRow('breast', BREAST)}
-    <label>Butt</label>${bodyRow('butt', BUTT)}
+    ${sumTab === 'a' ? appearancePanel() : personalityPanel()}
     <button class="btn ghost" onclick="genPortrait()">Regenerate after changes</button>
     <button class="btn" onclick="saveChar()">Create character</button>`;
 
@@ -346,9 +402,8 @@ function createView(){
     ${st > 0 ? `<button class="ico" onclick="stepBack()">‹</button>` : `<button class="ico" onclick="resetDraft();nav('home')">✕</button>`}
     <div class="brand" style="font-size:15px">Create</div></div>
     ${bar}
-    <div class="body">${inner}
-    ${st < 4 ? `<button class="btn" onclick="stepNext()">Continue</button>` : ''}
-    </div>`;
+    <div class="body">${inner}</div>
+    ${modalGroup ? modalView() : ''}`;
 }
 
 function stepNext(){
@@ -358,8 +413,8 @@ function stepNext(){
   if(D.stage === 3 && !D.name.trim()) return alert('Give her a name.');
   D.stage = Math.min(4, D.stage + 1); render();
 }
-function stepBack(){ D.stage = Math.max(0, D.stage - 1); render(); }
-function resetDraft(){ D = Object.assign({}, BLANK); draftRef = null; }
+function stepBack(){ D.stage = Math.max(0, D.stage - 1); modalGroup = null; render(); }
+function resetDraft(){ D = Object.assign({}, BLANK); draftRef = null; sumTab = 'a'; modalGroup = null; }
 
 function personaOf(){
   return [ D.name && `${D.name}${D.age ? ', ' + D.age + ',' : ''} works as ${D.work || 'something quiet'}.`,
@@ -566,12 +621,16 @@ async function genImage(){
 
 async function genPortrait(){
   const look = lookOf() || 'woman, 28, natural light';
-  $('pbox').innerHTML = '<div class="hint">Generating…</div>';
+  const box = $('pbox');
+  if(box) box.innerHTML = '<div class="hint">Generating…</div>';
   try{
     const key = await shoot([look, cfg.style].filter(Boolean).join(', '), null);
     draftRef = key;
-    $('pbox').innerHTML = `<img data-ref="${key}">`; paintRefs($('pbox'));
-  }catch(e){ $('pbox').innerHTML = '<div class="err">⚠ ' + esc(e.message) + '</div>'; }
+    if(D.stage === 4) render();
+    else if($('pbox')){ $('pbox').innerHTML = `<img data-ref="${key}">`; paintRefs($('pbox')); }
+  }catch(e){
+    if($('pbox')) $('pbox').innerHTML = '<div class="err">⚠ ' + esc(e.message) + '</div>';
+  }
 }
 
 async function genFree(){
