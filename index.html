@@ -179,7 +179,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.10.8";
+var VERSION = "1.10.9";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -605,6 +605,25 @@ var ETHIMG = {
   "Asian":"eth-asian",
   "Arab":"eth-arab"
 };
+var FIGIMG = {
+  "Skinny":"figure-skinny",
+  "Athletic":"figure-athletic",
+  "Voluptuous":"figure-voluptuous",
+  "Curvy":"figure-curvy"
+};
+var BRIMG = {
+  "Small":"breasts-small",
+  "Medium":"breasts-medium",
+  "Large":"breasts-large",
+  "Enormous":"breasts-enormous"
+};
+var BUTTIMG = {
+  "Skinny":"butt-skinny",
+  "Small":"butt-small",
+  "Medium":"butt-medium",
+  "Large":"butt-large"
+};
+var IMGMAP = { eth:ETHIMG, figure:FIGIMG, breasts:BRIMG, butt:BUTTIMG };
 var EXTS = ["jpg","jpeg","png","webp"];
 
 function imgTag(base){
@@ -638,7 +657,7 @@ function viewCreate(){
     h += '<div class="ctitle">Body</div><p class="hint">Pick one from each row.</p>';
     for (var s = 0; s < BODY.length; s++){
       h += '<div class="stitle">' + BODY[s][1] + '</div>';
-      h += cardGrid(BODY[s][0], BODY[s][2]);
+      h += cardGrid(BODY[s][0], BODY[s][2], null, 4, IMGMAP[BODY[s][0]]);
     }
   } else if (st === 3){
     h += '<div class="ctitle">Character</div><p class="hint">Name her and set the tone.</p>';
@@ -823,9 +842,9 @@ function paintAppear(){
     '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX) +
     '<div class="stitle">Hair</div>' + cardGrid("hair", VIS.hair, HAIRHEX) +
     '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX) +
-    '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure) +
-    '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts) +
-    '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt) +
+    '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, null, 4, FIGIMG) +
+    '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG) +
+    '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG) +
     '<div class="field" style="margin:20px 0 0"><label>Custom physical details</label><textarea id="aPhys" style="min-height:80px" placeholder="Scars, tattoos, freckles…">' + esc(D.customPhys) + '</textarea></div>' +
     '<div class="field" style="margin-top:12px"><label>Custom face details</label><textarea id="aFace" style="min-height:80px" placeholder="Jawline, nose, brows…">' + esc(D.customFace) + '</textarea></div>';
 }
@@ -1265,7 +1284,7 @@ if (!S.key) setTimeout(openSettings, 400);
 document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "hidden"){ try { save(); } catch(e){} }
 });
-window.addEventListener("resize", function(){ if (view === "chat") window.scrollTo(0, 240); });
+window.addEventListener("resize", function(){ if (view === "chat") window.scrollTo(0, document.body.scrollHeight); });
 </script>
 </body>
 </html>
