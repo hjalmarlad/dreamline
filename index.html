@@ -24,6 +24,8 @@ textarea{resize:none}
 /* narration */
 .nar{font-style:italic;color:var(--nar);transform:skewX(-6deg);display:inline-block;opacity:.95;font-weight:350;letter-spacing:.1px}
 .bub.u .nar{color:#e2b6c8}
+/* error banner */
+#errbar{position:fixed;top:0;left:0;right:0;z-index:99;display:none;background:#4a1020;color:#ffd7de;font-size:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;white-space:pre-wrap;word-break:break-word}
 /* header */
 .hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(8,8,10,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .hdr h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.3px;flex:1}
@@ -84,12 +86,14 @@ textarea{resize:none}
 .tile .ph{width:104px;height:130px;border-radius:12px}
 .tile .cap{font-size:11.5px;color:var(--dim);margin-top:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.sel .ph{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,77,109,.35)}
-.tile.req .cap::after{content:" *";color:var(--acc)}
 /* wizard */
-.stages{display:flex;gap:5px;padding:12px 14px 4px}
+.stages{display:flex;gap:5px;padding:12px 14px 0}
 .stages div{flex:1;height:3px;border-radius:2px;background:#22222a}
 .stages div.on{background:var(--acc)}
-.wz{padding:6px 14px 120px}
+.stages-lbl{display:flex;gap:5px;padding:7px 14px 0}
+.stages-lbl div{flex:1;font-size:9.5px;text-align:center;color:var(--dim2);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stages-lbl div.on{color:var(--acc);font-weight:700}
+.wz{padding:6px 14px 170px}
 .wz h2{font-size:21px;margin:14px 0 4px;letter-spacing:-.4px}
 .wz .hint{color:var(--dim);font-size:13px;margin:0 0 16px}
 .field{margin:0 0 16px}
@@ -105,7 +109,8 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-9px;border:3px solid var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .seg .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--dim2);margin-top:2px}
 /* bottom bar */
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:38;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#08080a 60%,rgba(8,8,10,.6));border-top:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:38;padding:10px 14px;background:rgba(8,8,10,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bar .btns{display:flex;gap:9px}
 /* generate */
 .gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px}
 .gtile{position:relative;aspect-ratio:4/5;border-radius:13px;overflow:hidden;background:#101014;border:1px solid var(--line)}
@@ -135,12 +140,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #sheet .close{position:absolute;top:14px;right:14px;color:var(--dim)}
 .opt{padding:12px 2px;border-bottom:1px solid #1b1b22;display:flex;justify-content:space-between;align-items:center;font-size:14.5px}
 .opt.on{color:var(--acc);font-weight:650}
+.note{color:var(--dim2);font-size:11.5px;margin-top:10px;line-height:1.45}
 /* toast */
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1}
 </style>
 </head>
 <body>
+<div id="errbar"></div>
 <div id="app"></div>
 <div id="tabs"></div>
 <div id="sheet"></div>
@@ -148,10 +155,18 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <script>
 "use strict";
 /* ============ config ============ */
-var VERSION = "1.9.3";
+var VERSION = "1.9.4";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
+
+/* error banner */
+window.addEventListener("error", function(e){
+  var b = document.getElementById("errbar");
+  if (!b) return;
+  b.style.display = "block";
+  b.textContent = "Script error: " + (e.message || "unknown") + (e.lineno ? " (line " + e.lineno + ")" : "");
+});
 
 /* ============ icons ============ */
 function I(d, cls){ return '<svg class="ico '+(cls||'')+'" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'; }
@@ -173,31 +188,55 @@ var ICO = {
 };
 
 /* ============ state ============ */
-var LS = "dreamline.v2";
-function blank(){ return { key:"", chatModel:"venice-uncensored-1-2", imgModel:"venice-sd35", chars:[], chats:[] }; }
-var S = (function(){
-  try { return Object.assign(blank(), JSON.parse(localStorage.getItem(LS) || "{}")); }
-  catch(e){ return blank(); }
-})();
-function save(){
+var LS      = "dreamline.v3";           /* current slot */
+var KEYLS   = "dreamline.apikey";       /* key lives alone, never wiped with data */
+var CHARSBK = "dreamline.charsbackup";  /* spare copy of characters only */
+var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
+
+function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:"venice-sd35", chars:[], chats:[] }; }
+
+function loadState(){
+  var b = blank(), seen = {};
+  var keys = [LS].concat(LEGACY);
+  for (var i = 0; i < keys.length; i++){
+    var raw = null;
+    try { raw = localStorage.getItem(keys[i]); } catch(e){ continue; }
+    if (!raw) continue;
+    var o = null;
+    try { o = JSON.parse(raw); } catch(e){ continue; }
+    if (!o || typeof o !== "object") continue;
+    (o.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } });
+    (o.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chats.push(c); } });
+    if (o.chatModel && b.chatModel === "venice-uncensored-1-2") b.chatModel = o.chatModel;
+    if (o.imgModel && b.imgModel === "venice-sd35") b.imgModel = o.imgModel;
+    if (o.key && !b.key) b.key = o.key;
+  }
+  /* spare character copy */
   try {
-    localStorage.setItem(LS, JSON.stringify({key:S.key,chatModel:S.chatModel,imgModel:S.imgModel,chars:S.chars,chats:S.chats}));
-  } catch(e){ toast("Storage full"); }
+    var bk = JSON.parse(localStorage.getItem(CHARSBK) || "null");
+    if (bk && bk.length) bk.forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } });
+  } catch(e){}
+  return b;
+}
+var S = loadState();
+try { S.key = localStorage.getItem(KEYLS) || S.key || ""; } catch(e){ S.key = S.key || ""; }
+
+function save(){
+  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats})); }
+  catch(e){ toast("Storage full"); }
+  try { localStorage.setItem(CHARSBK, JSON.stringify(S.chars)); } catch(e){}
+  try { localStorage.setItem(KEYLS, S.key); } catch(e){}
 }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 /* ---- narration parser: *text* -> italic tinted ---- */
 function rich(t){
-  var s = String(t == null ? "" : t);
-  var parts = s.split("*");
+  var parts = String(t == null ? "" : t).split("*");
   var out = "";
   for (var i = 0; i < parts.length; i++){
-    if (i % 2 === 1 && parts[i].length){
-      out += '<span class="nar">' + esc(parts[i]) + '</span>';
-    } else {
-      out += esc(parts[i]);
-    }
+    if (i % 2 === 1 && parts[i].length) out += '<span class="nar">' + esc(parts[i]) + '</span>';
+    else out += esc(parts[i]);
   }
   return out;
 }
@@ -494,10 +533,12 @@ var SLIDERS = [
 var STAGES = ["Look","Hair & eyes","Body","Character","Summary"];
 
 function viewCreate(){
-  if (!D.eth && st === 0) D = { eth:"", skin:"", hair:"", eyes:"", figure:"Athletic", breasts:"Medium", butt:"Medium", name:"", personality:"", scenario:"", balance:50, imgId:"" };
+  if (!D.__init){ D = { __init:1, eth:"", skin:"", hair:"", eyes:"", figure:"Athletic", breasts:"Medium", butt:"Medium", name:"", personality:"", scenario:"", balance:50, imgId:"" }; }
   var h = '<div class="hdr"><h1>Create</h1><div class="sub">' + STAGES[st] + '</div></div>';
   h += '<div class="stages">';
   for (var i = 0; i < 5; i++) h += '<div class="' + (i <= st ? "on" : "") + '"></div>';
+  h += '</div><div class="stages-lbl">';
+  for (var j = 0; j < 5; j++) h += '<div class="' + (j === st ? "on" : "") + '">' + STAGES[j] + '</div>';
   h += '</div><div class="wz">';
   if (st === 0){
     h += '<h2>Looks</h2><p class="hint">Pick the base of your character.</p>';
@@ -534,13 +575,17 @@ function viewCreate(){
   }
   h += '</div>';
   h += '<div class="bar">';
-  if (st > 0) h += '<div style="display:flex;gap:9px"><button class="btn ghost" style="flex:0 0 auto;padding:12px 16px" onclick="prevStage()">Back</button>';
-  if (st < 4){
-    h += '<button class="btn" style="flex:1" onclick="nextStage()">Continue</button></div>';
+  if (st === 0){
+    h += '<button class="btn wide" onclick="nextStage()">Continue</button>';
+  } else if (st < 4){
+    h += '<div class="btns"><button class="btn ghost" style="flex:0 0 auto;padding:12px 18px" onclick="prevStage()">Back</button>' +
+         '<button class="btn" style="flex:1" onclick="nextStage()">Continue</button></div>';
   } else {
-    h += '<button class="btn" style="flex:1" onclick="makePortrait()">' + (D.imgId ? "Regenerate portrait" : "Generate portrait") + '</button></div>';
+    h += '<div class="btns"><button class="btn ghost" style="flex:0 0 auto;padding:12px 18px" onclick="prevStage()">Back</button>' +
+         '<button class="btn" style="flex:1" onclick="makePortrait()">' + (D.imgId ? "Redo portrait" : "Generate portrait") + '</button></div>';
     h += '<button class="btn wide" style="margin-top:8px" onclick="finishChar()">Finish character</button>';
   }
+  h += '</div>';
   return h;
 }
 function pickerRow(label, key, arr){
@@ -567,13 +612,13 @@ function prevStage(){ if (st > 0){ st--; render(); } }
 
 function buildPrompt(d){
   var p = [];
-  p.push(d.eth + " woman");
+  if (d.eth) p.push(d.eth + " woman");
   if (d.skin) p.push(d.skin.toLowerCase() + " skin");
   if (d.hair) p.push(d.hair.toLowerCase() + " hair");
   if (d.eyes) p.push(d.eyes.toLowerCase() + " eyes");
-  p.push(d.figure.toLowerCase() + " figure");
-  p.push(d.breasts.toLowerCase() + " breasts");
-  p.push(d.butt.toLowerCase() + " butt");
+  if (d.figure) p.push(d.figure.toLowerCase() + " figure");
+  if (d.breasts) p.push(d.breasts.toLowerCase() + " breasts");
+  if (d.butt) p.push(d.butt.toLowerCase() + " butt");
   p.push("portrait, natural light, shallow depth of field, photorealistic, 4:5");
   if (d.balance < 40) p.push("striking beauty, editorial");
   if (d.balance > 60) p.push("expressive, candid, warm personality");
@@ -600,7 +645,7 @@ function finishChar(){
     figure: D.figure, breasts: D.breasts, butt: D.butt,
     personality: D.personality || "Warm, playful, curious.",
     scenario: D.scenario || "You meet by chance.",
-    imgId: D.imgId, balance: D.balance, trait: D.personality.split(".")[0].slice(0, 26) || "companion"
+    imgId: D.imgId, balance: D.balance, trait: (D.personality || "").split(".")[0].slice(0, 26) || "companion"
   };
   S.chars.push(ch);
   var c = { id: uid(), charId: ch.id, t: Date.now(), msgs: [] };
@@ -612,8 +657,7 @@ function finishChar(){
   toast("Character created");
 }
 function greeting(ch){
-  var g = "*" + ch.name + " looks up as you come closer.*\n\n";
-  return g + "Oh — hey. I wasn't expecting you.";
+  return "*" + ch.name + " looks up as you come closer.*\n\nOh — hey. I wasn't expecting you.";
 }
 
 /* ---- generate ---- */
@@ -633,7 +677,7 @@ function viewGenerate(){
   h += '</div>';
   h += '<div class="pg"><div class="field"><label>Prompt</label><textarea placeholder="What should she be doing, wearing, where?" oninput="G.prompt=this.value">' + esc(G.prompt) + '</textarea></div>';
   h += '<div class="field"><label>Character</label><div class="chips">';
-  h += '<div class="chip' + (G.char === undefined || G.char === "" ? " on" : "") + '" onclick="G.char=\'\';render()">None</div>';
+  h += '<div class="chip' + (!G.char ? " on" : "") + '" onclick="G.char=\'\';render()">None</div>';
   for (var j = 0; j < S.chars.length; j++){
     h += '<div class="chip' + (G.char === S.chars[j].id ? " on" : "") + '" onclick="G.char=\'' + S.chars[j].id + '\';render()">' + esc(S.chars[j].name) + '</div>';
   }
@@ -872,8 +916,14 @@ function openSettings(){
     '<div class="field"><label>Chat model</label><input id="sChat" value="' + esc(S.chatModel) + '"></div>' +
     '<div class="field"><label>Image model</label><input id="sImg" value="' + esc(S.imgModel) + '"></div>' +
     '<button class="btn wide" onclick="saveSettings()">Save</button>' +
-    '<div style="margin-top:10px"><button class="btn ghost wide" onclick="wipe()">Clear all data</button></div>' +
-    '<div style="color:var(--dim2);font-size:11.5px;margin-top:14px;text-align:center">v' + VERSION + '</div></div>';
+    '<div style="display:flex;gap:9px;margin-top:10px">' +
+      '<button class="btn ghost" style="flex:1" onclick="backupChars()">Back up</button>' +
+      '<button class="btn ghost" style="flex:1" onclick="document.getElementById(\'restoreFile\').click()">Restore</button>' +
+    '</div>' +
+    '<input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreChars(this)">' +
+    '<div class="note">Back up writes a small file of your characters. Keep it in Files — it survives anything Safari clears.</div>' +
+    '<div style="margin-top:12px"><button class="btn ghost wide" onclick="wipe()">Clear all data</button></div>' +
+    '<div style="color:var(--dim2);font-size:11.5px;margin-top:14px;text-align:center">v' + VERSION + ' · ' + S.chars.length + ' characters</div></div>';
   s.classList.add("on");
 }
 function closeSheet(){ document.getElementById("sheet").classList.remove("on"); }
@@ -883,16 +933,43 @@ function saveSettings(){
   S.imgModel = document.getElementById("sImg").value.trim() || "venice-sd35";
   save(); closeSheet(); toast("Saved");
 }
+function backupChars(){
+  var blob = new Blob([JSON.stringify({ v: VERSION, chars: S.chars, chats: S.chats })], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "dreamline-backup.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Backup file made");
+}
+function restoreChars(input){
+  var f = input.files && input.files[0];
+  if (!f) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    try {
+      var o = JSON.parse(fr.result);
+      var seen = {};
+      S.chars.forEach(function(c){ seen[c.id] = 1; });
+      (o.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chars.push(c); seen[c.id] = 1; } });
+      S.chats.forEach(function(c){ seen[c.id] = 1; });
+      (o.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chats.push(c); } });
+      save(); closeSheet(); render(); toast("Restored " + (o.chars || []).length + " characters");
+    } catch(e){ toast("Bad backup file"); }
+  };
+  fr.readAsText(f);
+  input.value = "";
+}
 function wipe(){
   if (!confirm("Delete all characters, chats and images?")) return;
-  localStorage.removeItem(LS);
+  localStorage.removeItem(LS); localStorage.removeItem(CHARSBK);
   idb().then(function(d){ d.transaction("imgs","readwrite").objectStore("imgs").clear(); });
-  S = blank(); closeSheet(); nav("chats"); toast("Cleared");
+  S = blank(); closeSheet(); nav("chats"); toast("Cleared — key kept");
 }
 
 /* ============ boot ============ */
 render();
 if (!S.key) setTimeout(openSettings, 400);
+if (S.chars.length) toast("Loaded " + S.chars.length + " character" + (S.chars.length > 1 ? "s" : ""));
 window.addEventListener("resize", function(){ if (view === "chat") window.scrollTo(0, document.body.scrollHeight); });
 </script>
 </body>
