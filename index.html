@@ -85,6 +85,7 @@ textarea{resize:none}
 .ctitle{text-align:center;font-size:15px;font-weight:750;margin:16px 0 12px;letter-spacing:-.1px}
 .stitle{text-align:center;font-size:15px;font-weight:750;margin:24px 0 12px;letter-spacing:-.1px}
 .egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 9px}
+.egrid.g3{grid-template-columns:repeat(3,1fr);gap:8px}
 .ecard{
   position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid transparent;
   background:
@@ -177,7 +178,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.10.6";
+var VERSION = "1.10.7";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -583,9 +584,9 @@ var VIS = {
   hair: ["White","Blonde","Red","Pink","Brown","Black","Grey"],
   style: ["Long","Medium","Short","Updo","Ponytail","Bun"],
   eyes: ["Blue","Green","Hazel","Brown","Grey"],
-  figure: ["Young","Skinny","Athletic","Voluptuous","Curvy"],
-  breasts: ["Flat","Small","Medium","Large","Enormous"],
-  butt: ["Skinny","Small","Medium","Athletic","Large"]
+  figure: ["Skinny","Athletic","Voluptuous","Curvy"],
+  breasts: ["Small","Medium","Large","Enormous"],
+  butt: ["Skinny","Small","Medium","Large"]
 };
 var SKINHEX = ["#f8e3d3","#f0cfb0","#e0b58b","#c98f5f","#a9683f","#6b3f26"];
 var HAIRHEX = ["#efece7","#e2c07a","#b0362a","#e790b6","#6b4a30","#221d1c","#9b9ba0"];
@@ -607,7 +608,7 @@ function viewCreate(){
   h += '</div></div><div class="wz">';
 
   if (st === 0){
-    h += '<div class="ctitle">Ethnicity</div>' + cardGrid("eth", VIS.eth);
+    h += '<div class="ctitle">Ethnicity</div>' + cardGrid("eth", VIS.eth, null, 3);
     h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
   } else if (st === 1){
     h += '<div class="ctitle">Hair</div>' + cardGrid("style", VIS.style);
@@ -698,8 +699,8 @@ function tRow(label, val, empty, act){
     '<div class="v' + (val ? "" : " emptyv") + '">' + esc(val || empty) + '</div></div>' +
     '<span class="pen2">' + ICO.pen + '</span></div>';
 }
-function cardGrid(key, arr, hex){
-  var h = '<div class="egrid">';
+function cardGrid(key, arr, hex, cols){
+  var h = '<div class="egrid' + (cols === 3 ? " g3" : "") + '">';
   for (var i = 0; i < arr.length; i++){
     var on = D[key] === arr[i] ? " on" : "";
     var bg = hex ? 'linear-gradient(168deg,' + hex[i] + ' 0%,#2a1a20 96%)' : '';
@@ -796,7 +797,7 @@ function paintAppear(){
   if (!el) return;
   el.innerHTML =
     '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style) +
-    '<div class="stitle">Ethnicity</div>' + cardGrid("eth", VIS.eth) +
+    '<div class="stitle">Ethnicity</div>' + cardGrid("eth", VIS.eth, null, 3) +
     '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX) +
     '<div class="stitle">Hair</div>' + cardGrid("hair", VIS.hair, HAIRHEX) +
     '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX) +
