@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#08080a;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;overscroll-behavior-y:none}
-:root{--bg:#08080a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff4d6d;--acc2:#b06cf0;--ok:#3ddc97;--red:#ff4d5e}
+:root{--bg:#08080a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff4d6d;--acc2:#b06cf0;--ok:#3ddc97;--red:#ff4d5e;--nar:#c9a4b8}
 #app{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea{font-family:inherit;font-size:16px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;width:100%}
@@ -21,6 +21,9 @@ textarea{resize:none}
 .ph.hatch{background-image:repeating-linear-gradient(135deg,#131318 0 8px,#0d0d11 8px 16px)}
 .ico{width:20px;height:20px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ico.sm{width:16px;height:16px}
+/* narration */
+.nar{font-style:italic;color:var(--nar);transform:skewX(-6deg);display:inline-block;opacity:.95;font-weight:350;letter-spacing:.1px}
+.bub.u .nar{color:#e2b6c8}
 /* header */
 .hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(8,8,10,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .hdr h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.3px;flex:1}
@@ -145,7 +148,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <script>
 "use strict";
 /* ============ config ============ */
-var VERSION = "1.9.2";
+var VERSION = "1.9.3";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -183,6 +186,21 @@ function save(){
 }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* ---- narration parser: *text* -> italic tinted ---- */
+function rich(t){
+  var s = String(t == null ? "" : t);
+  var parts = s.split("*");
+  var out = "";
+  for (var i = 0; i < parts.length; i++){
+    if (i % 2 === 1 && parts[i].length){
+      out += '<span class="nar">' + esc(parts[i]) + '</span>';
+    } else {
+      out += esc(parts[i]);
+    }
+  }
+  return out;
+}
 
 /* ============ IndexedDB images ============ */
 var _db = null;
@@ -398,7 +416,7 @@ function viewChats(){
     var ch = S.chars.find(function(x){ return x.id === c.charId; });
     if (!ch) continue;
     var last = c.msgs[c.msgs.length - 1];
-    var pv = last ? (last.imgId && !last.text ? "Image" : last.text.slice(0, 70)) : "Say hi";
+    var pv = last ? (last.imgId && !last.text ? "Image" : last.text.replace(/\*/g, "").slice(0, 70)) : "Say hi";
     h += '<div class="row" onclick="nav(\'chat\',\'' + c.id + '\')">' +
       '<div class="av ph ' + (ch.imgId ? "" : "hatch") + '" ' + (ch.imgId ? 'data-img="' + ch.imgId + '"' : "") + '></div>' +
       '<div class="mid"><div class="nm">' + esc(ch.name) + '</div><div class="pv">' + esc(pv) + '</div></div>' +
@@ -424,7 +442,7 @@ function viewChat(){
   if (busy) h += '<div class="typing">' + esc(ch ? ch.name : "She") + ' is typing…</div>';
   h += '</div>';
   h += '<div id="compose"><button class="cbtn" onclick="chatImage()">' + ICO.img + '</button>' +
-    '<textarea id="inp" rows="1" placeholder="Message ' + esc(ch ? ch.name : "") + '…" oninput="grow(this)"></textarea>' +
+    '<textarea id="inp" rows="1" placeholder="Message ' + esc(ch ? ch.name : "") + '…  use *asterisks* for action" oninput="grow(this)"></textarea>' +
     '<button class="cbtn send" onclick="send()">' + ICO.send + '</button></div>';
   return h;
 }
@@ -441,7 +459,7 @@ function bubble(c, i){
       '<div class="er"><button onclick="cancelEdit()">Cancel</button>' +
       '<button class="p" onclick="saveEdit(\'' + c.id + '\',' + i + ')">Save</button></div></div></div>';
   }
-  var h = '<div class="bub ' + m.r + '">' + esc(m.text);
+  var h = '<div class="bub ' + m.r + '">' + rich(m.text);
   if (m.imgId) h += '<div class="ph" style="aspect-ratio:3/4;margin-top:6px" data-img="' + m.imgId + '"></div>';
   h += '</div>';
   h += '<div class="acts ' + m.r + '">';
@@ -723,14 +741,27 @@ function send(){
   save(); render();
   reply(c);
 }
+
+var RULES =
+  "\nHOW THE CHAT WORKS:\n" +
+  "Text between *asterisks* is silent narration: an action, expression, physical detail or inner state. It is NOT spoken aloud. " +
+  "The other person perceives what happens but never hears the words inside asterisks, and cannot quote or argue with them.\n" +
+  "Only text outside asterisks is spoken dialogue.\n" +
+  "So if the user writes: Hello! *she walks up to me and smells my perfume. She loves it* — " +
+  "you may step closer or react physically, but you must not answer the narration as if it were said out loud " +
+  "(do not reply \"I don't love it, it smells okay\" just because the narration claimed it).\n" +
+  "Use *asterisks* for your own actions too. Write in first person as the character. 2-4 sentences. No preamble.";
+
+function sysFor(ch){
+  return "You are " + ch.name + ". " + (ch.personality || "") +
+    "\nScenario: " + (ch.scenario || "") +
+    "\nAppearance: " + buildPrompt(ch) + RULES;
+}
 async function reply(c){
   busy = true; render();
   try {
     var ch = charOf(c.charId);
-    var sys = "You are " + ch.name + ". " + (ch.personality || "") + "\nScenario: " + (ch.scenario || "") +
-      "\nAppearance: " + buildPrompt(ch) +
-      "\nWrite in first person as " + ch.name + ". Roleplay with *asterisks* for actions. 2-4 sentences. No preamble.";
-    var msgs = [{ role:"system", content: sys }];
+    var msgs = [{ role:"system", content: sysFor(ch) }];
     var slice = c.msgs.slice(-16);
     for (var i = 0; i < slice.length; i++) msgs.push({ role: slice[i].r === "u" ? "user" : "assistant", content: slice[i].text || "(image)" });
     var out = await apiChat(msgs);
@@ -790,10 +821,7 @@ async function genNew(cid, i){
 }
 async function askFor(c, msgsSlice){
   var ch = charOf(c.charId);
-  var sys = "You are " + ch.name + ". " + (ch.personality || "") + "\nScenario: " + (ch.scenario || "") +
-    "\nAppearance: " + buildPrompt(ch) +
-    "\nWrite in first person as " + ch.name + ". Roleplay with *asterisks* for actions. 2-4 sentences. No preamble.";
-  var msgs = [{ role:"system", content: sys }];
+  var msgs = [{ role:"system", content: sysFor(ch) }];
   var slice = msgsSlice.slice(-16);
   for (var i = 0; i < slice.length; i++) msgs.push({ role: slice[i].r === "u" ? "user" : "assistant", content: slice[i].text || "(image)" });
   var out = await apiChat(msgs, 0.95);
