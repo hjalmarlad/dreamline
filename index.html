@@ -107,7 +107,7 @@
 <body>
 <div id="app"></div>
 <script>
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 const PROXY = '';
 const ORIGIN = PROXY || 'https://api.venice.ai';
 const url = p => ORIGIN + '/api/v1' + p;
@@ -402,7 +402,9 @@ function createView(){
     ${st > 0 ? `<button class="ico" onclick="stepBack()">‹</button>` : `<button class="ico" onclick="resetDraft();nav('home')">✕</button>`}
     <div class="brand" style="font-size:15px">Create</div></div>
     ${bar}
-    <div class="body">${inner}</div>
+    <div class="body">${inner}
+    ${st < 4 ? `<button class="btn" onclick="stepNext()">Continue</button>` : ''}
+    </div>
     ${modalGroup ? modalView() : ''}`;
 }
 
