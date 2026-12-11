@@ -161,7 +161,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.9.9";
+var VERSION = "1.10.1";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -603,7 +603,7 @@ function viewCreate(){
     h += '<div class="field"><label>Personality</label><textarea placeholder="Warm but teasing. Talks in short sentences. Gets flustered easily…" oninput="D.personality=this.value">' + esc(D.personality) + '</textarea></div>';
     h += '<div class="field"><label>Scenario</label><textarea placeholder="How you meet. Where you are. What she wants…" oninput="D.scenario=this.value">' + esc(D.scenario) + '</textarea></div>';
   } else {
-    h += '<div class="ctitle">Summary</div><p class="hint">Check the details, then generate her portrait.</p>';
+    h += '<div class="ctitle">Summary</div><p class="hint">Last check. Generate her portrait when ready.</p>';
     h += '<div class="field"><label>Portrait</label>';
     if (D.imgId) h += '<div class="ph" style="aspect-ratio:4/5" data-img="' + D.imgId + '"></div>';
     else h += '<div class="ph hatch" style="aspect-ratio:4/5;display:grid;place-items:center;color:#4b4b56">No portrait yet</div>';
@@ -614,7 +614,7 @@ function viewCreate(){
       h += '<div class="sumcard">' +
         row2("Ethnicity", D.eth) + row2("Skin", D.skin) + row2("Hair", D.hair) + row2("Eyes", D.eyes) +
         row2("Figure", D.figure) + row2("Breasts", D.breasts) + row2("Butt", D.butt) +
-        '<div class="ed"><button onclick="openAppearSheet()">' + 'Edit appearance</button></div></div>';
+        '<div class="ed"><button onclick="openAppearSheet()">Edit appearance</button></div></div>';
     }
 
     h += '<div class="tglrow" style="margin-top:14px"><span>Personality</span><button class="tgl' + (SUM.personality ? " on" : "") + '" onclick="tgl(\'personality\')"><i></i></button></div>';
@@ -624,7 +624,7 @@ function viewCreate(){
         (D.personality ? '<p class="para">' + esc(D.personality) + '</p>' : '<p class="para empty2">Not set</p>') +
         '<div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);margin-bottom:6px">Scenario</div>' +
         (D.scenario ? '<p class="para">' + esc(D.scenario) + '</p>' : '<p class="para empty2">Not set</p>') +
-        '<div class="ed"><button onclick="openPersSheet()">' + 'Edit personality</button></div></div>';
+        '<div class="ed"><button onclick="openPersSheet()">Edit personality</button></div></div>';
     }
 
     h += '<div class="field" style="margin-top:20px"><label>Prompt preview</label><div style="color:var(--dim);font-size:13px">' + esc(buildPrompt(D)) + '</div></div>';
@@ -687,7 +687,6 @@ function pick(k, v){
 }
 function tgl(k){ SUM[k] = !SUM[k]; renderKeep(); }
 
-/* appearance sheet */
 function openAppearSheet(){
   var s = document.getElementById("sheet");
   inSheet = true;
@@ -712,7 +711,6 @@ function paintAppear(){
     '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, BODYHEX);
 }
 
-/* personality sheet */
 function openPersSheet(){
   var s = document.getElementById("sheet");
   inSheet = true;
