@@ -1,812 +1,871 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0c0a10">
+<meta name="apple-mobile-web-app-title" content="Dreamline">
 <title>Dreamline</title>
 <style>
-  :root{--bg:#0c0a10;--panel:#17131f;--line:#2a2333;--ink:#f2eef7;--dim:#9a90a8;--acc:#e0399b;--acc2:#7c3aed;--pink:#f472b6}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-  body{padding-top:env(safe-area-inset-top);max-width:560px;margin:0 auto;padding-bottom:76px}
-  .top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#160f1d,#0c0a10);position:sticky;top:0;z-index:9}
-  .brand{font-weight:800;letter-spacing:-.4px;font-size:17px;background:linear-gradient(90deg,var(--pink),#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ico{background:none;border:1px solid var(--line);color:var(--ink);min-width:34px;height:34px;border-radius:10px;font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0}
-  .body{padding:14px 14px 30px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .card{border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:pointer}
-  .thumb{height:158px;position:relative;display:grid;place-items:center;font-size:38px;font-weight:800;color:#ffffff66;background-color:#1d1727;overflow:hidden}
-  .th{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .meta{padding:8px 9px 10px}
-  .nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tg{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-  .stats{display:flex;gap:9px;margin-top:5px;font-size:10px;color:#8b7f99}
-  .rowitem{display:flex;gap:11px;align-items:center;padding:10px;border-radius:13px;background:var(--panel);border:1px solid var(--line);margin-bottom:9px;cursor:pointer}
-  .av{width:52px;height:52px;border-radius:50%;flex:none;position:relative;overflow:hidden;background:#1d1727;display:grid;place-items:center;font-weight:800;color:#ffffff66}
-  .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .rowmain{flex:1;min-width:0}
-  .prev{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-  .chat{display:flex;flex-direction:column;gap:9px;padding:14px;min-height:calc(100vh - 270px)}
-  .msg{max-width:84%;padding:9px 12px;border-radius:15px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:break-word}
-  .them{background:#221c2c;border-bottom-left-radius:5px;align-self:flex-start}
-  .me{background:linear-gradient(135deg,var(--acc2),var(--acc));border-bottom-right-radius:5px;align-self:flex-end}
-  .msg img{width:100%;border-radius:11px;display:block;margin-bottom:6px;min-height:60px;background:#1b1624}
-  .composer{display:flex;gap:7px;padding:10px 10px 12px;border-top:1px solid var(--line);background:#100d15}
-  .composer input{flex:1;background:#1b1624;border:1px solid var(--line);border-radius:21px;padding:11px 14px;color:var(--ink);font-size:15px;outline:none;min-width:0}
-  .send,.spark{width:38px;height:38px;border-radius:50%;flex:none;cursor:pointer;font-size:16px;display:grid;place-items:center;padding:0}
-  .send{border:0;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff}
-  .spark{border:1px solid var(--line);background:#1b1624;color:#e9b3ff}
-  label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin:16px 0 6px;font-weight:700}
-  input.f,select.f,textarea.f{width:100%;background:#1b1624;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--ink);font-size:14px;outline:none;font-family:inherit}
-  input.f::placeholder,textarea.f::placeholder{color:#6b6178;opacity:1}
-  textarea.f{resize:vertical;min-height:66px}
-  textarea.f.tall{min-height:130px}
-  .btn{width:100%;padding:13px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-top:16px}
-  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}
-  .note{font-size:12px;color:#c9bdd6;line-height:1.55;background:#150f1c;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:9px;padding:10px 12px}
-  .hint{font-size:11.5px;color:#7d7288;margin-top:6px;line-height:1.45}
-  .err{color:#fca5a5;font-size:12px;margin-top:9px;line-height:1.4}
-  .typing{color:var(--dim);font-size:12.5px;font-style:italic;padding:3px 2px;align-self:flex-start}
-  .empty{text-align:center;color:#6f6580;font-size:13px;padding:34px 20px;line-height:1.6}
-  .sec{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);font-weight:800;margin:22px 0 8px}
-  .foot{text-align:center;font-size:10.5px;color:#5d5468;padding:16px 0 20px}
-  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
-  .chip{border:1px solid var(--line);background:#1b1624;color:#bdaecb;font-size:12px;padding:8px 13px;border-radius:20px;cursor:pointer;font-family:inherit}
-  .chip.on{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;color:#fff;font-weight:700}
-  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-  .scroller{display:flex;gap:14px;overflow-x:auto;padding:2px 0 10px;margin-top:6px;scrollbar-width:none;
-    -webkit-overflow-scrolling:touch;
-    mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
-    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%)}
-  .scroller::-webkit-scrollbar{display:none}
-  .opt{border:1px solid var(--line);background:#1b1624;border-radius:12px;overflow:hidden;cursor:pointer;text-align:center;font-size:11px;color:#bdaecb;font-family:inherit;padding:0 0 8px;display:flex;flex-direction:column}
-  .opt.on{border-color:var(--acc);background:#2a1226;color:#f9a8d4;font-weight:700}
-  .scroller .opt{flex:0 0 94px}
-  .ph{flex:1;aspect-ratio:4/5;display:grid;place-items:center;
-    background:repeating-linear-gradient(45deg,#1d1727,#1d1727 6px,#221c2c 6px,#221c2c 12px);
-    color:#6f6580;font-size:9px;letter-spacing:.4px}
-  .opt span{padding:7px 4px 0}
-  .sw{flex:0 0 64px;display:grid;justify-items:center;gap:7px;border:1px solid var(--line);background:#1b1624;border-radius:14px;padding:10px 4px;cursor:pointer;font-size:10px;color:#bdaecb;font-family:inherit}
-  .sw i{width:42px;height:42px;border-radius:50%;display:block;border:1px solid #ffffff26;box-shadow:0 2px 10px #0008}
-  .sw.on{border-color:var(--acc);background:#2a1226;color:#f9a8d4;font-weight:700}
-  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 14px 0}
-  .st{display:grid;gap:5px}
-  .st i{display:block;height:3px;border-radius:2px;background:#2a2333}
-  .st i.on{background:var(--acc)}
-  .st span{font-size:8.5px;text-transform:uppercase;letter-spacing:.4px;color:#5d5468;text-align:center;font-weight:700}
-  .st.now span{color:#f9a8d4}
-  .pbox{min-height:44px}
-  .pbox img{width:100%;height:250px;object-fit:cover;border-radius:12px;display:block}
-  .sumimg img{width:100%;height:230px;object-fit:cover;border-radius:12px;display:block}
-  .sumimg .ph{height:230px;aspect-ratio:auto;border-radius:12px}
-  .seg{position:relative;display:flex;background:#1b1624;border:1px solid var(--line);border-radius:12px;padding:3px;margin:14px 0}
-  .seg button{flex:1;position:relative;z-index:1;border:0;background:none;color:#bdaecb;font-size:12.5px;font-weight:700;padding:9px;border-radius:9px;font-family:inherit;cursor:pointer}
-  .seg button.on{color:#fff}
-  .seg .ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:linear-gradient(135deg,var(--acc2),var(--acc));transition:transform .2s}
-  .seg[data-t="p"] .ind{transform:translateX(100%)}
-  .arow{display:flex;align-items:center;gap:11px;padding:8px;border:1px solid var(--line);background:#1b1624;border-radius:11px;margin-bottom:7px;cursor:pointer}
-  .athumb{width:38px;height:46px;flex:none;display:grid;place-items:center;border-radius:8px;overflow:hidden;background:#221c2c}
-  .athumb .ph{width:100%;height:100%;aspect-ratio:auto;flex:none;font-size:8px}
-  .athumb i{width:26px;height:26px;border-radius:50%;display:block;border:1px solid #ffffff26}
-  .amain{flex:1;min-width:0}
-  .amain b{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim)}
-  .amain span{font-size:12.5px;color:#e6dcf0}
-  .ache{color:#6f6580;font-size:16px;padding-right:4px}
-  .modal{position:fixed;inset:0;background:#000000b8;display:flex;align-items:flex-end;z-index:40}
-  .sheet{background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));width:100%;max-height:78vh;overflow-y:auto;max-width:560px;margin:0 auto}
-  .sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-  .sheethead b{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
-  .subtabs{display:flex;gap:16px;border-bottom:1px solid var(--line);padding:0 14px}
-  .subtab{background:none;border:0;color:#6f6580;font-size:12.5px;font-weight:700;padding:11px 0;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit}
-  .subtab.on{color:#f9a8d4;border-bottom-color:var(--acc)}
-  .filterrow{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
-  .filterrow .f{flex:1;font-size:12px;padding:8px 10px}
-  .fbtn{border:1px solid var(--line);background:#1b1624;color:#bdaecb;border-radius:9px;padding:8px 12px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer}
-  .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#100d15f0;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20;max-width:560px;margin:0 auto}
-  .tab{flex:1;background:none;border:0;color:#6f6580;font-size:9.5px;padding:9px 0 10px;display:grid;justify-items:center;gap:4px;cursor:pointer;font-family:inherit;font-weight:700}
-  .tab svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .tab.on{color:#f9a8d4}
-  .modeseg{display:flex;background:#1b1624;border:1px solid var(--line);border-radius:24px;padding:4px;margin-bottom:14px}
-  .modeseg button{flex:1;border:0;background:none;color:#8b7f99;font-size:12.5px;font-weight:700;padding:9px;border-radius:20px;font-family:inherit;cursor:pointer}
-  .modeseg button.on{background:#fff;color:#0c0a10}
-  .linktabs{display:flex;gap:18px;margin-bottom:14px}
-  .linktab{background:none;border:0;color:#8b7f99;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;padding:0}
-  .linktab.on{color:#fff}
-  .labelrow{display:flex;align-items:center;justify-content:space-between;margin:16px 0 7px}
-  .labelrow b{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#bdaecb;font-weight:800}
-  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .tile{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:#1b1624;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;font-family:inherit;color:#bdaecb;padding:8px;overflow:hidden}
-  .tile.on{border:2px solid transparent;background:linear-gradient(#241a2b,#241a2b) padding-box,linear-gradient(135deg,var(--pink),var(--acc2)) border-box}
-  .tile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .tile b{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#f2eef7}
-  .tile i{font-size:9px;font-style:normal;color:#6f6580;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
-  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
-  .row2{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
-  .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#1b1624;color:#c9bdd6;border-radius:20px;padding:9px 14px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
-  .pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .bigbtn{width:100%;padding:16px;border-radius:28px;border:0;background:linear-gradient(90deg,var(--pink),var(--acc));color:#fff;font-weight:800;font-size:15px;margin-top:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-  .sortrow{display:flex;align-items:center;gap:10px;padding:12px 0}
-  .circ{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#1b1624;color:#bdaecb;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
-  .circ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-  .sortrow .mid{flex:1;display:flex;justify-content:center;gap:20px}
-  .sortopt{background:none;border:0;color:#8b7f99;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;padding:6px 0}
-  .sortopt.on{color:#fff}
-  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;background:#1b1624;cursor:pointer}
-  .light{position:fixed;inset:0;background:#000000e6;z-index:45;display:grid;place-items:center;padding:20px}
-  .light img{max-width:100%;max-height:72vh;border-radius:12px}
-  .light .acts{display:flex;gap:10px;margin-top:14px;justify-content:center}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#08080a;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;overscroll-behavior-y:none}
+:root{--bg:#08080a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff4d6d;--acc2:#b06cf0;--ok:#3ddc97;--red:#ff4d5e}
+#app{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font-family:inherit;font-size:16px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;width:100%}
+input:focus,textarea:focus{border-color:#3a3a46}
+textarea{resize:none}
+.ph{background:#101014;border:1px solid var(--line);background-size:cover;background-position:center;border-radius:12px;position:relative;overflow:hidden}
+.ph.hatch{background-image:repeating-linear-gradient(135deg,#131318 0 8px,#0d0d11 8px 16px)}
+.ico{width:20px;height:20px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ico.sm{width:16px;height:16px}
+/* header */
+.hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(8,8,10,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hdr h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.3px;flex:1}
+.hdr .sub{font-size:12px;color:var(--dim);font-weight:400}
+.back{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--dim)}
+.back:active{background:var(--card2)}
+.gear{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--dim)}
+/* tabs */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(10,10,13,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;color:var(--dim2);font-size:10.5px;font-weight:600;letter-spacing:.2px}
+#tabs button.on{color:var(--txt)}
+#tabs button.on .ico{stroke:var(--acc)}
+/* chat list */
+.row{display:flex;gap:12px;padding:12px 14px;align-items:center;border-bottom:1px solid #131318}
+.row:active{background:#0e0e12}
+.row .av{width:52px;height:52px;border-radius:14px;flex:none}
+.row .mid{flex:1;min-width:0}
+.row .nm{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .pv{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.row .tm{font-size:11px;color:var(--dim2);flex:none;align-self:flex-start;margin-top:4px}
+.empty{padding:60px 28px;text-align:center;color:var(--dim)}
+.empty h2{color:var(--txt);font-size:17px;margin:0 0 8px}
+.empty p{font-size:13.5px;margin:0 0 20px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14.5px}
+.btn:active{opacity:.85}
+.btn.ghost{background:var(--card2);color:var(--txt)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45}
+/* chat */
+#msgs{padding:14px 12px 8px;display:flex;flex-direction:column;gap:14px}
+.bub{max-width:84%;border-radius:16px;padding:11px 13px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.bub.u{align-self:flex-end;background:#2a1d24;border:1px solid #3d2932;border-bottom-right-radius:6px}
+.bub.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bub img{display:block;width:100%;border-radius:11px;margin:2px 0}
+.acts{display:flex;gap:4px;align-self:flex-start;margin-top:-6px;padding-left:2px}
+.acts.u{align-self:flex-end;padding-right:2px}
+.act{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:var(--dim2)}
+.act:active{background:var(--card2);color:var(--txt)}
+.act.del{color:var(--red)}
+.act:disabled{opacity:.35}
+.typing{color:var(--dim);font-size:13px;padding:4px 6px;font-style:italic}
+.err{align-self:flex-start;color:#ff9aa6;background:#2a1218;border:1px solid #4a2029;border-radius:12px;padding:10px 12px;font-size:13px;max-width:88%;white-space:pre-wrap}
+#compose{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;display:flex;gap:8px;align-items:flex-end;padding:8px 12px;background:rgba(8,8,10,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+#compose textarea{max-height:110px;border-radius:20px;padding:10px 14px;line-height:1.4;font-size:15px}
+#compose .cbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--card2);color:var(--dim)}
+#compose .send{background:var(--acc);color:#fff}
+.editbox{display:flex;flex-direction:column;gap:8px;min-width:230px}
+.editbox textarea{background:#0e0e12;border-color:#33333d;border-radius:10px;padding:9px;font-size:14px;min-height:74px}
+.editbox .er{display:flex;gap:8px;justify-content:flex-end}
+.editbox .er button{font-size:12.5px;font-weight:650;padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--dim)}
+.editbox .er button.p{background:var(--acc);color:#fff}
+/* generic page */
+.pg{padding:14px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:18px 0 9px}
+.scroll{display:flex;gap:9px;overflow-x:auto;padding:0 14px 4px;margin:0 -14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+.tile{flex:none;width:104px;position:relative}
+.tile .ph{width:104px;height:130px;border-radius:12px}
+.tile .cap{font-size:11.5px;color:var(--dim);margin-top:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.sel .ph{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,77,109,.35)}
+.tile.req .cap::after{content:" *";color:var(--acc)}
+/* wizard */
+.stages{display:flex;gap:5px;padding:12px 14px 4px}
+.stages div{flex:1;height:3px;border-radius:2px;background:#22222a}
+.stages div.on{background:var(--acc)}
+.wz{padding:6px 14px 120px}
+.wz h2{font-size:21px;margin:14px 0 4px;letter-spacing:-.4px}
+.wz .hint{color:var(--dim);font-size:13px;margin:0 0 16px}
+.field{margin:0 0 16px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
+.field textarea{min-height:96px}
+.field input::placeholder,.field textarea::placeholder{color:#55555f}
+/* slider */
+.seg{margin:14px 0 20px}
+.seg .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:9px}
+.seg .lab b{color:var(--txt);font-weight:650}
+input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:none;border:0;padding:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#2b2b34}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-9px;border:3px solid var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.seg .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--dim2);margin-top:2px}
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:38;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#08080a 60%,rgba(8,8,10,.6));border-top:1px solid var(--line)}
+/* generate */
+.gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px}
+.gtile{position:relative;aspect-ratio:4/5;border-radius:13px;overflow:hidden;background:#101014;border:1px solid var(--line)}
+.gtile .lbl{position:absolute;left:0;right:0;bottom:0;padding:7px 8px;font-size:11.5px;font-weight:650;background:linear-gradient(to top,rgba(0,0,0,.85),transparent)}
+.gtile .plus{position:absolute;inset:0;display:grid;place-items:center;color:#4b4b56}
+.gtile.on{border-color:var(--acc)}
+.gtile.on .plus{color:var(--acc)}
+.chips{display:flex;gap:7px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--dim);font-weight:600}
+.chip.on{background:#2a1d24;border-color:var(--acc);color:#ffd9e1}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 4px}
+.gal .ph{aspect-ratio:3/4;border-radius:6px}
+/* my ai */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 14px}
+.card{position:relative;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.card .ph{aspect-ratio:4/5;border:0;border-radius:0}
+.card .nm{padding:8px 9px;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.62);display:grid;place-items:center;color:#fff}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:60;display:none}
+#sheet.on{display:block}
+#sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+#sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;background:#101015;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+#sheet .grab{width:38px;height:4px;border-radius:2px;background:#33333d;margin:0 auto 14px}
+#sheet h3{margin:0 0 14px;font-size:17px}
+#sheet .close{position:absolute;top:14px;right:14px;color:var(--dim)}
+.opt{padding:12px 2px;border-bottom:1px solid #1b1b22;display:flex;justify-content:space-between;align-items:center;font-size:14.5px}
+.opt.on{color:var(--acc);font-weight:650}
+/* toast */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
+#toast.on{opacity:1}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="tabs"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
 <script>
-const VERSION = '1.9.1';
-const PROXY = '';
-const ORIGIN = PROXY || 'https://api.venice.ai';
-const url = p => ORIGIN + '/api/v1' + p;
+"use strict";
+/* ============ config ============ */
+var VERSION = "1.9.2";
+var API = "https://api.venice.ai/api/v1";
+var PROXY = "";
+function U(p){ return (PROXY || API) + p; }
 
-const K = { key:'dl_key', cfg:'dl_cfg', chars:'dl_chars', msgs:'dl_msgs', gal:'dl_gal' };
-const CFG0 = { chat:'venice-uncensored-1-2', img:'venice-sd35', edit:'qwen-edit-uncensored', style:'photorealistic, 35mm film, natural skin texture, shallow depth of field' };
-
-const SEED = [
-  { id:'c1', name:'Mira', tag:'Night-shift radio host', likes:2412, chats:188,
-    persona:'Mira is a warm, smoky-voiced late-night radio host in her early 30s. Dry humour, curious, never rushes. She teases rather than flirts outright, and always asks a question back.',
-    look:'woman, 32, dark wavy hair, warm brown eyes, vintage headphones around her neck, dim studio, red ON AIR light',
-    g:'linear-gradient(160deg,#7c3aed,#e0399b)' },
-  { id:'c2', name:'Sable', tag:'Your sarcastic roommate', likes:5120, chats:402,
-    persona:'Sable is the roommate who claims to be annoyed by you but always leaves the kettle on. Sarcastic, observant, secretly soft. Short, sharp sentences.',
-    look:'woman, 27, short black bob, sharp eyeliner, oversized grey hoodie, night kitchen, warm lamp light',
-    g:'linear-gradient(160deg,#0f766e,#3b82f6)' },
-  { id:'c3', name:'Juno', tag:'Astronomer, 3am calls', likes:1877, chats:96,
-    persona:'Juno is an astronomer who talks about you the way she talks about stars. Measured, poetic, a little lonely. Long pauses, precise words.',
-    look:'woman, 29, long auburn hair, freckles, observatory dome, blue moonlight, telescope behind her',
-    g:'linear-gradient(160deg,#1d4ed8,#0f172a)' },
-  { id:'c4', name:'Vale', tag:'Gym at 6am, no excuses', likes:3390, chats:255,
-    persona:'Vale is a personal trainer, relentlessly encouraging and mildly competitive. Short sentences, lots of energy, counts things out loud.',
-    look:'woman, 30, athletic, ponytail, sports top, industrial gym, hard morning light through high windows',
-    g:'linear-gradient(160deg,#b45309,#dc2626)' }
-];
-
-const read = (k,d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } };
-const write = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ console.warn('storage', e); } };
-let cfg  = Object.assign({}, CFG0, read(K.cfg,{}));
-let chars = read(K.chars, SEED);
-let msgs  = read(K.msgs, {});
-let gallery = read(K.gal, []);
-let screen = localStorage.getItem(K.key) ? 'home' : 'setup';
-let openId = null, busy = false, draftRef = null, editId = null;
-let sumTab = 'a', modalGroup = null, subTab = 'Characters', sortTab = 'All';
-
-const BLANK = { stage:0, eth:'', skin:'', hairStyle:'', hairColor:'', eye:'', figure:'', breast:'', butt:'',
-  name:'', age:'', work:'', rel:'', hobby:'', fetish:'', persona:'', appear:'', scenario:'', greet:'', extra:'' };
-let D = Object.assign({}, BLANK);
-const G = { prompt:'', char:'', pose:'', outfit:'', count:1, ratio:'3:4', view:null };
-
-const $  = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const auth = () => ({ 'Content-Type':'application/json', Authorization:'Bearer ' + localStorage.getItem(K.key) });
-const byId = id => chars.find(c => c.id === id);
-
-const ICO = {
-  chat:'<svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H8.5L4 20z"/></svg>',
-  create:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>',
-  generate:'<svg viewBox="0 0 24 24"><path d="M10.2 4.4l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9L4.8 9.8l3.9-1.5z"/><path d="M17.6 14.4l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
-  mine:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg>',
-  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg>',
-  pose:'<svg viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2.1"/><path d="M12 6.7v6.1M12 12.8l-3.4 6M12 12.8l3.4 6M7.4 9.6h9.2"/></svg>',
-  outfit:'<svg viewBox="0 0 24 24"><path d="M9 4.2L5 6.5l1.6 3.6 1.9-.9v10.6h7V9.2l1.9.9L19 6.5l-4-2.3-1.6 2h-2.8z"/></svg>',
-  layers:'<svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 13l8 4 8-4"/></svg>',
-  slider:'<svg viewBox="0 0 24 24"><path d="M5 7h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>'
+/* ============ icons ============ */
+function I(d, cls){ return '<svg class="ico '+(cls||'')+'" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'; }
+var ICO = {
+  chat:  I('M21 12a8 8 0 0 1-8 8H7l-4 3v-7a8 8 0 0 1 8-8h2a8 8 0 0 1 8 4z'),
+  plus:  I('M12 5v14M5 12h14'),
+  spark: I('M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'),
+  user:  I('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'),
+  back:  I('M15 18l-6-6 6-6'),
+  gear:  I('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z'),
+  copy:  I('M9 9h10v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'),
+  pen:   I('M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'),
+  re:    I('M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5'),
+  trash: I('M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5'),
+  x:     I('M18 6L6 18M6 6l12 12'),
+  img:   I('M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6'),
+  send:  I('M12 19V5M5 12l7-7 7 7'),
+  check: I('M20 6L9 17l-5-5')
 };
 
-let dbp = null;
-function db(){
-  if(dbp) return dbp;
-  dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('dl_img', 1);
-    r.onupgradeneeded = e => e.target.result.createObjectStore('img');
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
+/* ============ state ============ */
+var LS = "dreamline.v2";
+function blank(){ return { key:"", chatModel:"venice-uncensored-1-2", imgModel:"venice-sd35", chars:[], chats:[] }; }
+var S = (function(){
+  try { return Object.assign(blank(), JSON.parse(localStorage.getItem(LS) || "{}")); }
+  catch(e){ return blank(); }
+})();
+function save(){
+  try {
+    localStorage.setItem(LS, JSON.stringify({key:S.key,chatModel:S.chatModel,imgModel:S.imgModel,chars:S.chars,chats:S.chats}));
+  } catch(e){ toast("Storage full"); }
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* ============ IndexedDB images ============ */
+var _db = null;
+function idb(){
+  return new Promise(function(res, rej){
+    if (_db) return res(_db);
+    var r = indexedDB.open("dreamline", 1);
+    r.onupgradeneeded = function(){ if (!r.result.objectStoreNames.contains("imgs")) r.result.createObjectStore("imgs"); };
+    r.onsuccess = function(){ _db = r.result; res(_db); };
+    r.onerror = function(){ rej(r.error); };
   });
-  return dbp;
 }
-async function putBlob(key, blob){
-  const d = await db();
-  await new Promise((res,rej)=>{ const tx=d.transaction('img','readwrite'); tx.objectStore('img').put(blob,key); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
+function putImg(id, blob){
+  return idb().then(function(d){
+    return new Promise(function(res, rej){
+      var t = d.transaction("imgs","readwrite");
+      t.objectStore("imgs").put(blob, id);
+      t.oncomplete = res; t.onerror = function(){ rej(t.error); };
+    });
+  });
 }
-async function putImg(key, dataUrl){ await putBlob(key, await (await fetch(dataUrl)).blob()); }
-const getImg = async key => {
-  const d = await db();
-  return new Promise((res, rej) => { const rq = d.transaction('img','readonly').objectStore('img').get(key); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error); });
-};
-async function getDataUrl(key){
-  const b = await getImg(key);
-  return new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
+function getImg(id){
+  return idb().then(function(d){
+    return new Promise(function(res, rej){
+      var q = d.transaction("imgs","readonly").objectStore("imgs").get(id);
+      q.onsuccess = function(){ res(q.result); };
+      q.onerror = function(){ rej(q.error); };
+    });
+  });
 }
-async function paintRefs(root){
-  for(const el of root.querySelectorAll('img[data-ref]')){
-    if(el.dataset.done) continue; el.dataset.done='1';
-    try{ const b = await getImg(el.dataset.ref); if(b) el.src = URL.createObjectURL(b); }catch(e){}
+function allIds(){
+  return idb().then(function(d){
+    return new Promise(function(res){
+      var out = [];
+      var q = d.transaction("imgs","readonly").objectStore("imgs").openKeyCursor();
+      q.onsuccess = function(e){
+        var c = e.target.result;
+        if (c) { out.push(c.key); c.continue(); } else res(out);
+      };
+    });
+  });
+}
+var URLC = new Map();
+function imgUrl(id){
+  if (URLC.has(id)) return Promise.resolve(URLC.get(id));
+  return getImg(id).then(function(b){
+    if (!b) return "";
+    var u = URL.createObjectURL(b);
+    URLC.set(id, u);
+    return u;
+  });
+}
+function paintImgs(){
+  var els = document.querySelectorAll("[data-img]");
+  for (var i = 0; i < els.length; i++){
+    (function(el){
+      var id = el.getAttribute("data-img");
+      if (el.getAttribute("data-painted") === id) return;
+      imgUrl(id).then(function(u){
+        if (!u) return;
+        el.style.backgroundImage = "url(" + u + ")";
+        el.classList.remove("hatch");
+        el.setAttribute("data-painted", id);
+      });
+    })(els[i]);
   }
 }
-async function migrateImages(){
-  let touched = false;
-  for(const c of chars) if(c.avatar && c.avatar.startsWith('data:')){ const k='av'+Date.now()+Math.random().toString(36).slice(2,6); await putImg(k,c.avatar); c.avatar=k; touched=true; }
-  for(const id of Object.keys(msgs)) for(const m of msgs[id]) if(m.img && m.img.startsWith('data:')){ const k='i'+Date.now()+Math.random().toString(36).slice(2,6); await putImg(k,m.img); m.img=k; touched=true; }
-  if(touched){ write(K.chars, chars); write(K.msgs, msgs); }
+
+/* ============ toast ============ */
+var tT = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(tT); tT = setTimeout(function(){ t.classList.remove("on"); }, 2200);
 }
 
-function nav(s,id){ screen = s; if(id) openId = id; window.scrollTo(0,0); render(); }
-function push(id,m){ msgs[id] = [ ...(msgs[id]||[]), m ]; write(K.msgs, msgs); }
-function keep(k){ gallery = [k, ...gallery].slice(0, 300); write(K.gal, gallery); }
-const lastOf = id => { const a = msgs[id]||[]; return a.length ? a[a.length-1] : null; };
+/* ============ api ============ */
+function headers(json){
+  var h = { "Authorization": "Bearer " + S.key };
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+}
+function timeout(ms){
+  var c = new AbortController();
+  var t = setTimeout(function(){ c.abort(); }, ms);
+  return { signal: c.signal, clear: function(){ clearTimeout(t); } };
+}
+async function apiChat(messages, temp){
+  var tk = timeout(150000);
+  try {
+    var r = await fetch(U("/chat/completions"), {
+      method: "POST", headers: headers(true), signal: tk.signal,
+      body: JSON.stringify({ model: S.chatModel, messages: messages, temperature: temp == null ? 0.85 : temp, max_tokens: 600 })
+    });
+    var txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + " — " + txt.slice(0, 240));
+    var j = JSON.parse(txt);
+    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+  } finally { tk.clear(); }
+}
+async function apiImage(opts){
+  var tk = timeout(150000);
+  try {
+    var r = await fetch(U("/image/generate"), {
+      method: "POST", headers: headers(true), signal: tk.signal,
+      body: JSON.stringify(Object.assign({
+        model: S.imgModel, safe_mode: false, hide_watermark: true,
+        format: "webp", seed: Math.floor(Math.random() * 100000), variants: 1
+      }, opts))
+    });
+    var txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + " — " + txt.slice(0, 240));
+    var j = JSON.parse(txt);
+    var b64 = (j.images && j.images[0]) || j.image || "";
+    if (!b64) throw new Error("No image returned");
+    return b64.replace(/^data:image\/\w+;base64,/, "");
+  } finally { tk.clear(); }
+}
+async function apiEdit(opts){
+  var tk = timeout(180000);
+  try {
+    var r = await fetch(U("/image/edit"), {
+      method: "POST", headers: headers(true), signal: tk.signal,
+      body: JSON.stringify(Object.assign({
+        model: "qwen-edit-uncensored", safe_mode: false, hide_watermark: true,
+        format: "webp", seed: Math.floor(Math.random() * 100000)
+      }, opts))
+    });
+    var txt = await r.text();
+    if (!r.ok) throw new Error("HTTP " + r.status + " — " + txt.slice(0, 240));
+    var j = JSON.parse(txt);
+    var b64 = (j.images && j.images[0]) || j.image || "";
+    if (!b64) throw new Error("No image returned");
+    return b64.replace(/^data:image\/\w+;base64,/, "");
+  } finally { tk.clear(); }
+}
+function b64Blob(b64, type){
+  var bin = atob(b64), len = bin.length, arr = new Uint8Array(len);
+  for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: type || "image/webp" });
+}
+function blobDataUrl(blob){
+  return new Promise(function(res){
+    var fr = new FileReader();
+    fr.onload = function(){ res(fr.result); };
+    fr.readAsDataURL(blob);
+  });
+}
 
-const TABS = [['chat','chat','Chat'],['create','create','Create'],['generate','generate','Generate'],['home','mine','My AI']];
-const tabs = () => `<nav class="tabs">${TABS.map(([s,i,l]) =>
-  `<button class="tab ${screen===s?'on':''}" onclick="nav('${s}')">${ICO[i]}${l}</button>`).join('')}</nav>`;
+/* ============ nav ============ */
+var view = "chats";
+var curChat = null;
+var editing = null;
+var busy = false;
+var galleryTab = "all";
 
+function nav(v, arg){
+  view = v;
+  if (v === "chat") curChat = arg;
+  editing = null;
+  render();
+}
+function tabbar(){
+  var items = [
+    ["chats","Chat",ICO.chat],
+    ["create","Create",ICO.plus],
+    ["generate","Generate",ICO.spark],
+    ["myai","My AI",ICO.user]
+  ];
+  var h = "";
+  for (var i = 0; i < items.length; i++){
+    var on = (view === items[i][0]) || (view === "chat" && items[i][0] === "chats");
+    h += '<button class="' + (on ? "on" : "") + '" onclick="nav(\'' + items[i][0] + '\')">' + items[i][2] + '<span>' + items[i][1] + '</span></button>';
+  }
+  document.getElementById("tabs").innerHTML = h;
+}
+
+/* ============ render ============ */
 function render(){
-  const a = $('app');
-  if(screen === 'setup'){ a.innerHTML = setupView(); return; }
-  if(screen === 'create'){ a.innerHTML = createView() + tabs(); paintRefs(a); return; }
-  if(screen === 'generate'){ a.innerHTML = generateView() + tabs() + (G.view ? lightView() : ''); paintRefs(a); return; }
-  if(screen === 'chat'){ a.innerHTML = (openId ? chatView() : listView()) + tabs(); paintRefs(a); return; }
-  if(screen === 'home'){ a.innerHTML = homeView() + tabs(); paintRefs(a); return; }
-  if(screen === 'edit'){ a.innerHTML = editView(); paintRefs(a); return; }
-  if(screen === 'settings'){ a.innerHTML = settingsView(); return; }
-  if(screen === 'backup'){ a.innerHTML = backupView(); return; }
-  a.innerHTML = homeView() + tabs(); paintRefs(a);
-}
-
-const setupView = () => `
-  <div class="top"><div class="brand">Dreamline</div></div>
-  <div class="body">
-    <div class="note">Paste a Venice API key from <b>venice.ai/settings/api</b>. Stored only in this browser.</div>
-    <label>API key</label>
-    <input class="f" id="k" placeholder="sk-..." autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="err" id="e"></div>
-    <button class="btn" onclick="saveKey()">Connect</button>
-  </div>
-  <div class="foot">v${VERSION}</div>`;
-
-const cardOf = c => `<div class="card" onclick="nav('chat','${c.id}')">
-  <div class="thumb" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img class="th" data-ref="${c.avatar}">`:esc(c.name[0])}</div>
-  <div class="meta"><div class="nm">${esc(c.name)}</div><div class="tg">${esc(c.tag)}</div>
-  <div class="stats"><span>♥ ${c.likes}</span><span>◍ ${c.chats}</span></div></div></div>`;
-
-function homeView(){
-  const mine = chars.filter(c => c.created);
-  const list = subTab === 'Characters' ? chars : mine;
-  return `
-  <div class="top"><div class="brand">My AI</div><button class="ico" onclick="nav('settings')">⚙</button></div>
-  <div class="subtabs">${['Characters','Packs','Presets','Voices'].map(t =>
-    `<button class="subtab ${subTab===t?'on':''}" onclick="subTab='${t}';render()">${t}</button>`).join('')}</div>
-  <div class="filterrow">
-    <input class="f" placeholder="Search" oninput="filterCards(this.value)">
-    <button class="fbtn">Filters</button>
-  </div>
-  <div class="body">
-    ${subTab === 'Packs' || subTab === 'Presets' || subTab === 'Voices'
-      ? `<div class="empty">${subTab} — nothing here yet.</div>`
-      : (list.length ? `<div class="grid" id="cgrid">${list.map(cardOf).join('')}</div>`
-        : `<div class="empty">You haven't created a character yet :(<br><br>
-           <button class="btn" style="margin-top:0" onclick="nav('create')">Create</button></div>`)}
-    <div class="foot">${chars.length} characters · v${VERSION}</div>
-  </div>`;
-}
-function filterCards(q){
-  q = q.toLowerCase();
-  document.querySelectorAll('#cgrid .card').forEach(el => {
-    el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
-  });
-}
-
-function listView(){
-  const convos = chars.filter(c => (msgs[c.id]||[]).length).sort((a,b) => (lastOf(b.id)?.t||0) - (lastOf(a.id)?.t||0));
-  return `
-  <div class="top"><div class="brand">Chats</div></div>
-  <div class="body">
-    ${convos.length ? convos.map(c => { const m = lastOf(c.id); return `
-      <div class="rowitem" onclick="nav('chat','${c.id}')">
-        <div class="av" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img data-ref="${c.avatar}">`:esc(c.name[0])}</div>
-        <div class="rowmain"><div class="nm">${esc(c.name)}</div>
-        <div class="prev">${m.img && !m.content ? '📷 Photo' : esc((m.content||'').slice(0,70))}</div></div>
-      </div>`; }).join('') : `<div class="empty">No chats yet.<br>Open someone from My AI.</div>`}
-  </div>`;
-}
-
-function chatView(){
-  const c = byId(openId); const list = msgs[c.id] || [];
-  return `
-  <div class="top"><button class="ico" onclick="openId=null;nav('chat')">‹</button>
-    <div class="brand" style="font-size:15px">${esc(c.name)}</div>
-    <button class="ico" onclick="editId='${c.id}';nav('edit')">✎</button>
-    <button class="ico" onclick="genImage()">✦</button></div>
-  <div class="chat" id="log">
-    ${list.length ? list.map(bubble).join('') : `<div class="empty">Say something to ${esc(c.name)}.<br>Tap ✦ and she'll send a picture.</div>`}
-  </div>
-  <div class="composer">
-    <button class="spark" onclick="genImage()">✦</button>
-    <input id="inp" placeholder="Message…" enterkeyhint="send">
-    <button class="send" onclick="send()">↑</button>
-  </div>`;
-}
-const bubble = m => `<div class="msg ${m.role==='user'?'me':'them'}">${m.img?`<img data-ref="${m.img}" alt="">`:''}${esc(m.content)}</div>`;
-
-/* ---------- create wizard ---------- */
-const SKIN = [['Porcelain','#f7e0d4'],['Fair','#f2d3c1'],['Light','#e8bfa4'],['Light olive','#dcae8b'],
-  ['Olive','#c99570'],['Tan','#b07a54'],['Brown','#8a5638'],['Deep','#5c3623']];
-const HAIRC = [['Platinum','#efe6d0'],['Blonde','#e0c184'],['Strawberry','#c98a5f'],['Auburn','#8f4a2a'],
-  ['Chestnut','#6b3a24'],['Brunette','#3f2a1d'],['Black','#171310']];
-const EYES = [['Blue','#7fa8c9'],['Grey','#9aa3a8'],['Green','#6f9268'],['Hazel','#9a7a45'],['Brown','#6b4423'],['Dark','#241a12']];
-const ETH = ['Northern European','Southern European','Slavic','East Asian','South Asian','Latina','Middle Eastern','Black / African','Mixed'];
-const HAIRS = ['Long straight','Long wavy','Bob','Ponytail','Braids','Bun'];
-const FIG = ['Young','Skinny','Athletic','Voluptuous','Curvy'];
-const BREAST = ['Flat','Small','Medium','Large','Enormous'];
-const BUTT = ['Skinny','Small','Medium','Athletic','Large'];
-const STEPS = ['Ethnicity','Hair & eyes','Body','Character','Summary'];
-const POSES = ['Standing','Sitting','Lying down','Walking','Close-up','From behind'];
-const OUTFITS = ['Casual','Lingerie','Nude','Business','Sport','Evening dress'];
-
-const VIS = [
-  ['eth','Ethnicity','grid',ETH],
-  ['skin','Skin','sw',SKIN],
-  ['hairStyle','Hair style','grid',HAIRS],
-  ['hairColor','Hair colour','sw',HAIRC],
-  ['eye','Eye colour','sw',EYES],
-  ['figure','Figure','grid',FIG],
-  ['breast','Breasts','grid',BREAST],
-  ['butt','Butt','grid',BUTT]
-];
-const hexOf = (list, v) => (list.find(x => x[0] === v) || ['','#2a2333'])[1];
-
-const pick = (g,v) => { D[g] = D[g] === v ? '' : v; render(); };
-const setv = (g,v) => { D[g] = v; };
-
-const opts = (g, list) => `<div class="opts">${list.map(o =>
-  `<button class="opt ${D[g]===o?'on':''}" onclick="pick('${g}','${o.replace(/'/g,"\\'")}')"><div class="ph">image</div><span>${o}</span></button>`).join('')}</div>`;
-const bodyRow = (g, list) => `<div class="scroller">${list.map(o =>
-  `<button class="opt ${D[g]===o?'on':''}" onclick="pick('${g}','${o.replace(/'/g,"\\'")}')"><div class="ph">image</div><span>${o}</span></button>`).join('')}</div>`;
-const scale = (g, list) => `<div class="scroller">${list.map(([lbl,hex]) =>
-  `<button class="sw ${D[g]===lbl?'on':''}" onclick="pick('${g}','${lbl}')"><i style="background:${hex}"></i>${lbl}</button>`).join('')}</div>`;
-
-const lookOf = () => [ D.eth && `${D.eth} woman`, D.skin && `${D.skin} skin`, D.hairColor && `${D.hairColor} hair`,
-  D.hairStyle, D.eye && `${D.eye} eyes`, D.figure && `${D.figure} figure`, D.breast && `${D.breast} breasts`,
-  D.butt && `${D.butt} buttocks`, D.appear ].filter(Boolean).join(', ');
-
-function appearancePanel(){
-  return `<div>${VIS.map(([g,label,kind,list]) => `
-    <div class="arow" onclick="modalGroup='${g}';render()">
-      <div class="athumb">${kind === 'sw' ? `<i style="background:${hexOf(list, D[g])}"></i>` : `<div class="ph">img</div>`}</div>
-      <div class="amain"><b>${label}</b><span>${esc(D[g] || 'Not set')}</span></div>
-      <div class="ache">›</div>
-    </div>`).join('')}</div>
-    <label>Physical appearance</label>
-    <textarea class="f" placeholder="Freckles across the nose, small scar on the brow, soft belly, chewed nails" oninput="setv('appear',this.value)">${esc(D.appear)}</textarea>`;
-}
-
-function personalityPanel(){
-  return `
-    <label>Name</label><input class="f" value="${esc(D.name)}" placeholder="Rae" oninput="setv('name',this.value)">
-    <label>Age</label><input class="f" value="${esc(D.age)}" placeholder="28" inputmode="numeric" oninput="setv('age',this.value)">
-    <label>Work</label><input class="f" value="${esc(D.work)}" placeholder="Bartender at a late bar" oninput="setv('work',this.value)">
-    <label>Relationship to you</label><input class="f" value="${esc(D.rel)}" placeholder="Roommate" oninput="setv('rel',this.value)">
-    <label>Hobby</label><input class="f" value="${esc(D.hobby)}" placeholder="Restoring old radios" oninput="setv('hobby',this.value)">
-    <label>Fetish</label><input class="f" value="${esc(D.fetish)}" placeholder="Praise, being watched" oninput="setv('fetish',this.value)">
-    <label>Personality</label><textarea class="f tall" placeholder="Speaks in short, dry sentences. Teases before she's kind. Notices small things and mentions them days later. Never asks twice." oninput="setv('persona',this.value)">${esc(D.persona)}</textarea>
-    <label>Scenario</label><textarea class="f tall" placeholder="It's past two. She's wiping down the bar, the chairs are up, and she pours you one without asking." oninput="setv('scenario',this.value)">${esc(D.scenario)}</textarea>
-    <label>Greeting phrase</label><textarea class="f" placeholder="You're late. Sit down, I'll pour you something." oninput="setv('greet',this.value)">${esc(D.greet)}</textarea>
-    <label>Extra details</label><textarea class="f" placeholder="Hates being called sweetheart. Keeps a lighter she doesn't smoke with." oninput="setv('extra',this.value)">${esc(D.extra)}</textarea>`;
-}
-
-function modalView(){
-  const v = VIS.find(x => x[0] === modalGroup); if(!v) return '';
-  const [g,label,kind,list] = v;
-  const items = kind === 'sw'
-    ? `<div class="scroller">${list.map(([l,h]) => `<button class="sw ${D[g]===l?'on':''}" onclick="pickM('${g}','${l}')"><i style="background:${h}"></i>${l}</button>`).join('')}</div>`
-    : `<div class="opts">${list.map(o => `<button class="opt ${D[g]===o?'on':''}" onclick="pickM('${g}','${o.replace(/'/g,"\\'")}')"><div class="ph">image</div><span>${o}</span></button>`).join('')}</div>`;
-  return `<div class="modal" onclick="closeModal()"><div class="sheet" onclick="event.stopPropagation()">
-    <div class="sheethead"><b>${label}</b><button class="ico" onclick="closeModal()">✕</button></div>
-    ${items}</div></div>`;
-}
-function pickM(g,v){ D[g] = v; modalGroup = null; render(); }
-function closeModal(){ modalGroup = null; render(); }
-
-function createView(){
-  const st = D.stage;
-  const bar = `<div class="steps">${STEPS.map((label,i) =>
-    `<div class="st ${i===st?'now':''}"><i class="${i<=st?'on':''}"></i><span>${label}</span></div>`).join('')}</div>`;
-
-  let inner = '';
-  if(st === 0) inner = `
-    <label>Ethnicity</label>${opts('eth', ETH)}
-    <label>Skin tone</label>${scale('skin', SKIN)}`;
-
-  if(st === 1) inner = `
-    <label>Hair</label>${opts('hairStyle', HAIRS)}
-    <label>Hair colour</label>${scale('hairColor', HAIRC)}
-    <label>Eye colour</label>${scale('eye', EYES)}`;
-
-  if(st === 2) inner = `
-    <label>Figure</label>${bodyRow('figure', FIG)}
-    <label>Breasts</label>${bodyRow('breast', BREAST)}
-    <label>Butt</label>${bodyRow('butt', BUTT)}`;
-
-  if(st === 3) inner = `
-    <label>Name</label><input class="f" value="${esc(D.name)}" placeholder="Rae" oninput="setv('name',this.value)">
-    <label>Age</label><input class="f" value="${esc(D.age)}" placeholder="28" inputmode="numeric" oninput="setv('age',this.value)">
-    <label>Work</label><input class="f" value="${esc(D.work)}" placeholder="Bartender at a late bar" oninput="setv('work',this.value)">
-    <label>Relationship to you</label><input class="f" value="${esc(D.rel)}" placeholder="Roommate" oninput="setv('rel',this.value)">
-    <label>Hobby</label><input class="f" value="${esc(D.hobby)}" placeholder="Restoring old radios" oninput="setv('hobby',this.value)">
-    <label>Fetish</label><input class="f" value="${esc(D.fetish)}" placeholder="Praise, being watched" oninput="setv('fetish',this.value)">
-    <label>Personality</label><textarea class="f tall" placeholder="Speaks in short, dry sentences. Teases before she's kind. Notices small things and mentions them days later. Never asks twice." oninput="setv('persona',this.value)">${esc(D.persona)}</textarea>
-    <label>Physical appearance</label><textarea class="f" placeholder="Freckles across the nose, small scar on the brow, soft belly, chewed nails" oninput="setv('appear',this.value)">${esc(D.appear)}</textarea>
-    <label>Scenario</label><textarea class="f tall" placeholder="It's past two. She's wiping down the bar, the chairs are up, and she pours you one without asking." oninput="setv('scenario',this.value)">${esc(D.scenario)}</textarea>
-    <label>Greeting phrase</label><textarea class="f" placeholder="You're late. Sit down, I'll pour you something." oninput="setv('greet',this.value)">${esc(D.greet)}</textarea>
-    <label>Extra details</label><textarea class="f" placeholder="Hates being called sweetheart. Keeps a lighter she doesn't smoke with." oninput="setv('extra',this.value)">${esc(D.extra)}</textarea>
-    <label>Image</label>
-    <div class="pbox" id="pbox">${draftRef ? `<img data-ref="${draftRef}">` : `<div class="hint">Generate her portrait once the details are in.</div>`}</div>
-    <button class="btn ghost" onclick="genPortrait()">${draftRef ? 'Regenerate portrait' : 'Generate portrait'}</button>`;
-
-  if(st === 4) inner = `
-    <div class="sumimg">${draftRef ? `<img data-ref="${draftRef}">` : `<div class="ph">no image yet</div>`}</div>
-    <div class="seg" data-t="${sumTab}">
-      <div class="ind"></div>
-      <button class="${sumTab==='a'?'on':''}" onclick="sumTab='a';render()">Appearance</button>
-      <button class="${sumTab==='p'?'on':''}" onclick="sumTab='p';render()">Personality</button>
-    </div>
-    ${sumTab === 'a' ? appearancePanel() : personalityPanel()}
-    <button class="btn ghost" onclick="genPortrait()">Regenerate after changes</button>
-    <button class="btn" onclick="saveChar()">Create character</button>`;
-
-  return `<div class="top">
-    ${st > 0 ? `<button class="ico" onclick="stepBack()">‹</button>` : `<button class="ico" onclick="resetDraft();nav('home')">✕</button>`}
-    <div class="brand" style="font-size:15px">Create</div></div>
-    ${bar}
-    <div class="body">${inner}
-    ${st < 4 ? `<button class="btn" onclick="stepNext()">Continue</button>` : ''}
-    </div>
-    ${modalGroup ? modalView() : ''}`;
-}
-
-function stepNext(){
-  if(D.stage === 0 && (!D.eth || !D.skin)) return alert('Pick ethnicity and skin tone.');
-  if(D.stage === 1 && !D.hairStyle) return alert('Pick a hair style.');
-  if(D.stage === 2 && (!D.figure || !D.breast || !D.butt)) return alert('Pick all three body options.');
-  if(D.stage === 3 && !D.name.trim()) return alert('Give her a name.');
-  D.stage = Math.min(4, D.stage + 1); render();
-}
-function stepBack(){ D.stage = Math.max(0, D.stage - 1); modalGroup = null; render(); }
-function resetDraft(){ D = Object.assign({}, BLANK); draftRef = null; sumTab = 'a'; modalGroup = null; }
-
-function personaOf(){
-  return [ D.name && `${D.name}${D.age ? ', ' + D.age + ',' : ''} works as ${D.work || 'something quiet'}.`,
-    D.rel && `Relationship to you: ${D.rel}.`, D.hobby && `Hobby: ${D.hobby}.`, D.fetish && `Fetish: ${D.fetish}.`,
-    D.persona, D.scenario && `Scenario: ${D.scenario}`, D.extra ].filter(Boolean).join(' ');
-}
-
-function saveChar(){
-  const c = { id:'c'+Date.now(), name:D.name.trim(), tag:[D.work, D.rel].filter(Boolean).join(' · ') || 'New character',
-    persona:personaOf() || 'Warm and curious.', look:lookOf() || 'woman, 28, natural light',
-    likes:0, chats:0, created:true, g:'linear-gradient(160deg,#7c3aed,#e0399b)',
-    avatar:draftRef||undefined, refImg:draftRef||undefined, data:JSON.parse(JSON.stringify(D)) };
-  chars = [c, ...chars]; write(K.chars, chars);
-  const greet = D.greet.trim();
-  resetDraft();
-  if(greet) push(c.id, { role:'assistant', content:greet, t:Date.now() });
-  nav('chat', c.id);
-}
-
-/* ---------- edit existing ---------- */
-function editView(){
-  const c = byId(editId); if(!c) return '<div class="body">Gone.</div>';
-  const d = Object.assign({}, BLANK, c.data || {});
-  window.__ed = d;
-  const o = (g,list) => `<div class="scroller">${list.map(x => `<button class="opt ${d[g]===x?'on':''}" onclick="edPick('${g}','${x}')"><div class="ph">image</div><span>${x}</span></button>`).join('')}</div>`;
-  return `
-  <div class="top"><button class="ico" onclick="nav('chat','${c.id}')">‹</button><div class="brand" style="font-size:15px">Edit</div></div>
-  <div class="body">
-    <div class="note">Changes here do not alter her locked image. For a new picture, use the Generate tab.</div>
-    <label>Name</label><input class="f" value="${esc(c.name)}" oninput="__ed.name=this.value">
-    <label>Tagline</label><input class="f" value="${esc(c.tag)}" oninput="__ed.tag=this.value">
-    <label>Personality</label><textarea class="f tall" oninput="__ed.persona=this.value">${esc(d.persona)}</textarea>
-    <label>Physical appearance</label><textarea class="f" oninput="__ed.appear=this.value">${esc(d.appear)}</textarea>
-    <label>Scenario</label><textarea class="f tall" oninput="__ed.scenario=this.value">${esc(d.scenario)}</textarea>
-    <label>Figure</label>${o('figure', FIG)}
-    <label>Breasts</label>${o('breast', BREAST)}
-    <label>Butt</label>${o('butt', BUTT)}
-    <button class="btn" onclick="saveEdit('${c.id}')">Save changes</button>
-  </div>`;
-}
-function edPick(g,v){ window.__ed[g] = window.__ed[g] === v ? '' : v; render(); }
-function saveEdit(id){
-  const c = byId(id); const d = window.__ed;
-  c.name = d.name || c.name; c.tag = d.tag || c.tag; c.data = d;
-  c.persona = personaOfFor(d); c.look = lookOfFor(d);
-  write(K.chars, chars); nav('chat', id);
-}
-const personaOfFor = d => [ d.name && `${d.name}${d.age ? ', ' + d.age + ',' : ''} works as ${d.work || 'something quiet'}.`,
-  d.rel && `Relationship to you: ${d.rel}.`, d.hobby && `Hobby: ${d.hobby}.`, d.fetish && `Fetish: ${d.fetish}.`,
-  d.persona, d.scenario && `Scenario: ${d.scenario}`, d.extra ].filter(Boolean).join(' ');
-const lookOfFor = d => [ d.eth && `${d.eth} woman`, d.skin && `${d.skin} skin`, d.hairColor && `${d.hairColor} hair`,
-  d.hairStyle, d.eye && `${d.eye} eyes`, d.figure && `${d.figure} figure`, d.breast && `${d.breast} breasts`,
-  d.butt && `${d.butt} buttocks`, d.appear ].filter(Boolean).join(', ');
-
-/* ---------- generate ---------- */
-const tileOf = (kind, icon, label, req, value, hasImg) => `
-  <button class="tile ${value ? 'on' : ''}" onclick="tileTap('${kind}')">
-    ${hasImg ? `<img data-ref="${hasImg}">` : ''}
-    ${icon}<b>${label}</b><i>${req ? '(required)' : value ? esc(value) : '(optional)'}</i>
-  </button>`;
-
-function generateView(){
-  const c = byId(G.char);
-  return `
-  <div class="top"><div class="brand">Generate</div></div>
-  <div class="body">
-    <div class="modeseg"><button class="on">Image</button><button>Video</button></div>
-    <div class="linktabs"><button class="linktab on">Create image</button><button class="linktab">Edit image 💗</button></div>
-
-    <div class="labelrow"><b>Presets</b></div>
-    <div class="tiles">
-      ${tileOf('char', ICO.user, 'Character', true, c ? c.name : '', c?.avatar || '')}
-      ${tileOf('pose', ICO.pose, 'Pose', false, G.pose, '')}
-      ${tileOf('outfit', ICO.outfit, 'Outfit', false, G.outfit, '')}
-    </div>
-
-    <label>Custom prompt</label>
-    <textarea class="f" placeholder="Describe the picture — framing, setting, light, mood" oninput="G.prompt=this.value">${esc(G.prompt)}</textarea>
-
-    <div class="row2">
-      <button class="pill" onclick="bumpCount()">${ICO.layers} ${G.count}</button>
-      <button class="pill" onclick="settingsSheet()">${ICO.slider} Settings</button>
-    </div>
-
-    <button class="bigbtn" onclick="genFree()">Generate ✦ ${G.count}</button>
-
-    <div class="sortrow">
-      <button class="circ" onclick="alert('Newest first')">${ICO.slider}</button>
-      <div class="mid">
-        ${['All','Images','Gallery'].map(t => `<button class="sortopt ${sortTab===t?'on':''}" onclick="sortTab='${t}';render()">${t}</button>`).join('')}
-      </div>
-      <button class="circ" onclick="nav('settings')">${ICO.slider}</button>
-    </div>
-
-    ${gallery.length ? `<div class="gal">${gallery.map(k => `<img data-ref="${k}" onclick="G.view='${k}';render()">`).join('')}</div>`
-      : `<div class="empty">Nothing generated yet.</div>`}
-  </div>`;
-}
-
-function lightView(){
-  return `<div class="light" onclick="G.view=null;render()">
-    <div onclick="event.stopPropagation()" style="text-align:center">
-      <img data-ref="${G.view}">
-      <div class="acts">
-        <button class="pill" onclick="sendToChat('${G.view}')">Send to chat</button>
-        <button class="pill" onclick="G.view=null;render()">Close</button>
-      </div>
-    </div>
-  </div>`;
-}
-
-function tileTap(kind){
-  if(kind === 'char'){ showCharSheet(); return; }
-  showListSheet(kind === 'pose' ? 'Pose' : 'Outfit', kind === 'pose' ? POSES : OUTFITS, kind);
-}
-function showListSheet(title, list, kind){
-  const sheet = document.createElement('div');
-  sheet.className = 'modal';
-  sheet.innerHTML = `<div class="sheet"><div class="sheethead"><b>${title}</b>
-    <button class="ico" onclick="this.closest('.modal').remove()">✕</button></div>
-    <div class="chips">${list.map(v => `<button class="chip ${G[kind]===v?'on':''}" onclick="G['${kind}']=G['${kind}']==='${v}'?'':'${v}';this.closest('.modal').remove();render()">${v}</button>`).join('')}</div></div>`;
-  sheet.onclick = e => { if(e.target === sheet) sheet.remove(); };
-  $('app').appendChild(sheet);
-}
-function showCharSheet(){
-  const sheet = document.createElement('div');
-  sheet.className = 'modal';
-  sheet.innerHTML = `<div class="sheet"><div class="sheethead"><b>Character</b>
-    <button class="ico" onclick="this.closest('.modal').remove()">✕</button></div>
-    <div class="grid">${chars.map(c => `<div class="card" onclick="G.char='${c.id}';this.closest('.modal').remove();render()">
-      <div class="thumb" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img class="th" data-ref="${c.avatar}">`:esc(c.name[0])}</div>
-      <div class="meta"><div class="nm">${esc(c.name)}</div></div></div>`).join('')}</div></div>`;
-  sheet.onclick = e => { if(e.target === sheet) sheet.remove(); };
-  $('app').appendChild(sheet);
-  paintRefs(sheet);
-}
-function bumpCount(){ G.count = G.count >= 4 ? 1 : G.count + 1; render(); }
-function settingsSheet(){
-  const sheet = document.createElement('div');
-  sheet.className = 'modal';
-  sheet.innerHTML = `<div class="sheet"><div class="sheethead"><b>Settings</b>
-    <button class="ico" onclick="this.closest('.modal').remove()">✕</button></div>
-    <label>Aspect ratio</label>
-    <div class="chips">${['3:4','1:1','9:16','16:9'].map(r => `<button class="chip ${G.ratio===r?'on':''}" onclick="G.ratio='${r}';this.closest('.modal').remove();render()">${r}</button>`).join('')}</div>
-    <div class="hint">Aspect ratio applies when no character is selected. With a character the edit model keeps her reference framing.</div>
-    </div>`;
-  sheet.onclick = e => { if(e.target === sheet) sheet.remove(); };
-  $('app').appendChild(sheet);
-}
-
-function settingsView(){
-  return `
-  <div class="top"><button class="ico" onclick="nav('home')">‹</button><div class="brand" style="font-size:15px">Settings</div></div>
-  <div class="body">
-    <div class="sec">Models</div>
-    <label>Chat model</label><input class="f" id="cm" value="${esc(cfg.chat)}">
-    <label>Image model</label><input class="f" id="im" value="${esc(cfg.img)}">
-    <label>Edit model (face lock)</label><input class="f" id="em" value="${esc(cfg.edit)}">
-    <label>Style suffix</label><textarea class="f" id="st">${esc(cfg.style)}</textarea>
-    <button class="btn" onclick="saveCfg()">Save settings</button>
-    <div class="sec">Data</div>
-    <button class="btn ghost" onclick="nav('backup')">Backup and restore</button>
-    <button class="btn ghost" onclick="localStorage.removeItem('${K.key}');nav('setup')">Change API key</button>
-  </div>`;
-}
-function backupView(){
-  return `
-  <div class="top"><button class="ico" onclick="nav('settings')">‹</button><div class="brand" style="font-size:15px">Backup</div></div>
-  <div class="body">
-    <div class="note">Backups cover characters, chats and settings. Images stay in the browser's image store.</div>
-    <button class="btn" onclick="exportAll()">Export backup file</button>
-    <label>Restore</label><input class="f" type="file" id="file" accept="application/json">
-    <button class="btn ghost" onclick="importAll()">Load backup</button>
-    <div class="err" id="be"></div>
-  </div>`;
-}
-
-function saveKey(){ const v = $('k').value.trim(); if(!v) return $('e').textContent='Enter a key first.'; localStorage.setItem(K.key, v); nav('home'); }
-function saveCfg(){
-  cfg = { chat:$('cm').value.trim()||CFG0.chat, img:$('im').value.trim()||CFG0.img, edit:$('em').value.trim()||CFG0.edit, style:$('st').value.trim() };
-  write(K.cfg, cfg); nav('home');
-}
-function exportAll(){
-  const blob = new Blob([JSON.stringify({ v:VERSION, chars, msgs, cfg }, null, 2)], { type:'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'dreamline-backup-' + new Date().toISOString().slice(0,10) + '.json';
-  a.click(); URL.revokeObjectURL(a.href);
-}
-async function importAll(){
-  const f = $('file').files[0]; if(!f) return $('be').textContent='Choose a backup file first.';
-  try{
-    const d = JSON.parse(await f.text());
-    if(!Array.isArray(d.chars)) throw new Error('Not a Dreamline backup.');
-    chars = d.chars; msgs = d.msgs||{}; cfg = Object.assign({}, CFG0, d.cfg||{});
-    write(K.chars, chars); write(K.msgs, msgs); write(K.cfg, cfg); nav('home');
-  }catch(e){ $('be').textContent = e.message; }
-}
-function repaint(){
-  const log = $('log'); if(!log) return;
-  log.innerHTML = (msgs[openId]||[]).map(bubble).join(''); paintRefs(log);
-}
-function spinner(t){
-  const el = document.createElement('div'); el.className='typing'; el.textContent=t;
-  $('log').appendChild(el); return el;
-}
-
-async function send(){
-  const inp = $('inp'); const text = inp.value.trim(); if(!text || busy) return;
-  const c = byId(openId); inp.value=''; busy=true;
-  push(c.id, { role:'user', content:text, t:Date.now() }); repaint();
-  spinner(c.name + ' is typing…');
-  try{
-    const hist = (msgs[c.id]||[]).slice(-16).map(m => ({ role:m.role, content:m.content }));
-    const r = await fetch(url('/chat/completions'), {
-      method:'POST', headers: auth(),
-      body: JSON.stringify({ model:cfg.chat, temperature:0.9, max_tokens:500,
-        messages:[{ role:'system', content:`You are ${c.name}. ${c.persona}\n\nStay in character. Write like a real person texting: short paragraphs, no asterisk stage directions unless they add something. Appearance, for reference only: ${c.look}.` }, ...hist] })
-    });
-    if(!r.ok) throw new Error('HTTP ' + r.status + ' — ' + (await r.text()).slice(0,200));
-    const d = await r.json();
-    push(c.id, { role:'assistant', content: d.choices?.[0]?.message?.content?.trim() || '(no reply)', t:Date.now() });
-    c.chats++; write(K.chars, chars);
-  }catch(e){ push(c.id, { role:'assistant', content:'⚠ ' + e.message, t:Date.now() }); }
-  busy=false; repaint();
-}
-
-async function buildPrompt(c){
-  const hist = (msgs[c.id]||[]).slice(-6).map(m => `${m.role==='user'?'User':c.name}: ${m.content}`).join('\n');
-  try{
-    const r = await fetch(url('/chat/completions'), {
-      method:'POST', headers: auth(),
-      body: JSON.stringify({ model:cfg.chat, temperature:0.7, max_tokens:120,
-        messages:[{ role:'system', content:'You write image prompts. Output ONE prompt, no preamble, max 45 words. Describe pose, framing, clothing and light implied by the conversation. Always restate the fixed appearance so identity holds.' },
-        { role:'user', content:`Fixed appearance: ${c.look}\nStyle: ${cfg.style}\n\nConversation:\n${hist || '(none yet)'}\n\nWrite the prompt.` }] })
-    });
-    if(!r.ok) return [c.look, cfg.style].filter(Boolean).join(', ');
-    const d = await r.json();
-    return d.choices?.[0]?.message?.content?.trim() || [c.look, cfg.style].filter(Boolean).join(', ');
-  }catch(e){ return [c.look, cfg.style].filter(Boolean).join(', '); }
-}
-
-async function shoot(prompt, refKey, opts){
-  const o = opts || {};
-  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 150000);
-  try{
-    let r;
-    if(refKey){
-      const ref = await getDataUrl(refKey);
-      r = await fetch(url('/image/edit'), { method:'POST', headers:auth(), signal:ctrl.signal,
-        body: JSON.stringify({ model:cfg.edit, image:ref, prompt, aspect_ratio:'3:4', safe_mode:false, output_format:'webp' }) });
-    } else {
-      r = await fetch(url('/image/generate'), { method:'POST', headers:auth(), signal:ctrl.signal,
-        body: JSON.stringify({ model:cfg.img, prompt, seed:Math.floor(Math.random()*100000),
-          variants: o.count || 1, aspect_ratio: o.ratio || '3:4',
-          negative_prompt:'text, watermark, logo, extra fingers, deformed hands, blurry',
-          steps:16, safe_mode:false, hide_watermark:true, format:'webp' }) });
-    }
-    if(!r.ok) throw new Error('HTTP ' + r.status + ' — ' + (await r.text()).slice(0,180));
-    const keys = [];
-    if(refKey){
-      const key = 'i' + Date.now() + Math.random().toString(36).slice(2,6);
-      await putBlob(key, await r.blob()); keep(key); keys.push(key);
-    } else {
-      const d = await r.json();
-      for(const b64 of (d.images || [])){
-        const key = 'i' + Date.now() + Math.random().toString(36).slice(2,6);
-        await putImg(key, 'data:image/webp;base64,' + b64); keep(key); keys.push(key);
-      }
-      if(!keys.length) throw new Error('No image returned.');
-    }
-    return keys;
-  } finally { clearTimeout(timer); }
-}
-
-async function genImage(){
-  if(busy) return;
-  const c = byId(openId); busy = true; spinner('Taking a picture…');
-  try{
-    const prompt = await buildPrompt(c);
-    const [key] = await shoot(prompt, c.refImg);
-    push(c.id, { role:'assistant', content:'', img:key, t:Date.now() });
-    if(!c.avatar){ c.avatar = key; write(K.chars, chars); }
-  }catch(e){ push(c.id, { role:'assistant', content: e.name==='AbortError' ? '⚠ Timed out.' : '⚠ ' + e.message, t:Date.now() }); }
-  busy=false; repaint();
-}
-
-async function genPortrait(){
-  const look = lookOf() || 'woman, 28, natural light';
-  const box = $('pbox');
-  if(box) box.innerHTML = '<div class="hint">Generating…</div>';
-  try{
-    const [key] = await shoot([look, cfg.style].filter(Boolean).join(', '), null);
-    draftRef = key;
-    if(D.stage === 4) render();
-    else if($('pbox')){ $('pbox').innerHTML = `<img data-ref="${key}">`; paintRefs($('pbox')); }
-  }catch(e){
-    if($('pbox')) $('pbox').innerHTML = '<div class="err">⚠ ' + esc(e.message) + '</div>';
+  tabbar();
+  var a = document.getElementById("app");
+  if (view === "chats") a.innerHTML = viewChats();
+  else if (view === "chat") a.innerHTML = viewChat();
+  else if (view === "create") a.innerHTML = viewCreate();
+  else if (view === "generate") a.innerHTML = viewGenerate();
+  else if (view === "myai") a.innerHTML = viewMyAI();
+  paintImgs();
+  if (view === "chat"){
+    var m = document.getElementById("msgs");
+    if (m && !editing) window.scrollTo(0, document.body.scrollHeight);
+  } else {
+    window.scrollTo(0, 0);
   }
 }
 
+/* ---- chat list ---- */
+function timeAgo(t){
+  var s = (Date.now() - t) / 1000;
+  if (s < 60) return "now";
+  if (s < 3600) return Math.floor(s / 60) + "m";
+  if (s < 86400) return Math.floor(s / 3600) + "h";
+  return Math.floor(s / 86400) + "d";
+}
+function viewChats(){
+  var h = '<div class="hdr"><h1>Chats</h1><button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
+  if (!S.chats.length){
+    h += '<div class="empty"><h2>No chats yet</h2><p>Make a character, then start a conversation.</p><button class="btn" onclick="nav(\'create\')">Create a character</button></div>';
+    return h;
+  }
+  var list = S.chats.slice().sort(function(x,y){ return y.t - x.t; });
+  for (var i = 0; i < list.length; i++){
+    var c = list[i];
+    var ch = S.chars.find(function(x){ return x.id === c.charId; });
+    if (!ch) continue;
+    var last = c.msgs[c.msgs.length - 1];
+    var pv = last ? (last.imgId && !last.text ? "Image" : last.text.slice(0, 70)) : "Say hi";
+    h += '<div class="row" onclick="nav(\'chat\',\'' + c.id + '\')">' +
+      '<div class="av ph ' + (ch.imgId ? "" : "hatch") + '" ' + (ch.imgId ? 'data-img="' + ch.imgId + '"' : "") + '></div>' +
+      '<div class="mid"><div class="nm">' + esc(ch.name) + '</div><div class="pv">' + esc(pv) + '</div></div>' +
+      '<div class="tm">' + timeAgo(c.t) + '</div></div>';
+  }
+  return h;
+}
+
+/* ---- chat ---- */
+function charOf(id){ return S.chars.find(function(c){ return c.id === id; }); }
+function chatOf(id){ return S.chats.find(function(c){ return c.id === id; }); }
+
+function viewChat(){
+  var c = chatOf(curChat);
+  if (!c) return '<div class="empty"><p>Chat not found.</p></div>';
+  var ch = charOf(c.charId);
+  var h = '<div class="hdr"><button class="back" onclick="nav(\'chats\')">' + ICO.back + '</button>' +
+    '<div class="av ph" style="width:34px;height:34px;border-radius:10px" ' + (ch && ch.imgId ? 'data-img="' + ch.imgId + '"' : "") + '></div>' +
+    '<h1 style="font-size:16px">' + esc(ch ? ch.name : "Unknown") + '<div class="sub">' + esc(ch && ch.trait ? ch.trait : "companion") + '</div></h1>' +
+    '<button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
+  h += '<div id="msgs">';
+  for (var i = 0; i < c.msgs.length; i++) h += bubble(c, i);
+  if (busy) h += '<div class="typing">' + esc(ch ? ch.name : "She") + ' is typing…</div>';
+  h += '</div>';
+  h += '<div id="compose"><button class="cbtn" onclick="chatImage()">' + ICO.img + '</button>' +
+    '<textarea id="inp" rows="1" placeholder="Message ' + esc(ch ? ch.name : "") + '…" oninput="grow(this)"></textarea>' +
+    '<button class="cbtn send" onclick="send()">' + ICO.send + '</button></div>';
+  return h;
+}
+function grow(el){
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 110) + "px";
+}
+function bubble(c, i){
+  var m = c.msgs[i];
+  var isEdit = editing && editing.chat === c.id && editing.i === i;
+  if (isEdit){
+    return '<div class="bub ' + m.r + '"><div class="editbox">' +
+      '<textarea id="editTa">' + esc(m.text) + '</textarea>' +
+      '<div class="er"><button onclick="cancelEdit()">Cancel</button>' +
+      '<button class="p" onclick="saveEdit(\'' + c.id + '\',' + i + ')">Save</button></div></div></div>';
+  }
+  var h = '<div class="bub ' + m.r + '">' + esc(m.text);
+  if (m.imgId) h += '<div class="ph" style="aspect-ratio:3/4;margin-top:6px" data-img="' + m.imgId + '"></div>';
+  h += '</div>';
+  h += '<div class="acts ' + m.r + '">';
+  h += '<button class="act" onclick="copyMsg(\'' + c.id + '\',' + i + ')">' + ICO.copy + '</button>';
+  h += '<button class="act" onclick="startEdit(\'' + c.id + '\',' + i + ')">' + ICO.pen + '</button>';
+  if (m.r === "a"){
+    h += '<button class="act" ' + (busy ? "disabled" : "") + ' onclick="regen(\'' + c.id + '\',' + i + ')">' + ICO.re + '</button>';
+    h += '<button class="act" ' + (busy ? "disabled" : "") + ' onclick="genNew(\'' + c.id + '\',' + i + ')">' + ICO.spark + '</button>';
+  }
+  h += '<button class="act del" onclick="delFrom(\'' + c.id + '\',' + i + ')">' + ICO.trash + '</button>';
+  h += '</div>';
+  return h;
+}
+
+/* ---- create wizard ---- */
+var st = 0;
+var D = {};
+var VIS = {
+  eth: ["Nordic","Latina","Asian","Black","Middle Eastern","Mixed","Eastern European","Indian"],
+  skin: ["Porcelain","Fair","Olive","Tan","Bronze","Deep"],
+  hair: ["Blonde","Platinum","Brunette","Auburn","Black","Red","Pastel"],
+  eyes: ["Blue","Green","Hazel","Brown","Grey"],
+  figure: ["Young","Skinny","Athletic","Voluptuous","Curvy"],
+  breasts: ["Flat","Small","Medium","Large","Enormous"],
+  butt: ["Skinny","Small","Medium","Athletic","Large"]
+};
+var SLIDERS = [
+  ["figure","Figure",VIS.figure],
+  ["breasts","Breasts",VIS.breasts],
+  ["butt","Butt",VIS.butt]
+];
+var STAGES = ["Look","Hair & eyes","Body","Character","Summary"];
+
+function viewCreate(){
+  if (!D.eth && st === 0) D = { eth:"", skin:"", hair:"", eyes:"", figure:"Athletic", breasts:"Medium", butt:"Medium", name:"", personality:"", scenario:"", balance:50, imgId:"" };
+  var h = '<div class="hdr"><h1>Create</h1><div class="sub">' + STAGES[st] + '</div></div>';
+  h += '<div class="stages">';
+  for (var i = 0; i < 5; i++) h += '<div class="' + (i <= st ? "on" : "") + '"></div>';
+  h += '</div><div class="wz">';
+  if (st === 0){
+    h += '<h2>Looks</h2><p class="hint">Pick the base of your character.</p>';
+    h += pickerRow("Ethnicity", "eth", VIS.eth);
+    h += pickerRow("Skin", "skin", VIS.skin);
+  } else if (st === 1){
+    h += '<h2>Hair & eyes</h2><p class="hint">Hair colour and eye colour.</p>';
+    h += pickerRow("Hair", "hair", VIS.hair);
+    h += pickerRow("Eyes", "eyes", VIS.eyes);
+  } else if (st === 2){
+    h += '<h2>Body</h2><p class="hint">Slide to shape the figure.</p>';
+    for (var s = 0; s < SLIDERS.length; s++){
+      var k = SLIDERS[s][0], lab = SLIDERS[s][1], arr = SLIDERS[s][2];
+      var idx = Math.max(0, arr.indexOf(D[k]));
+      h += '<div class="seg"><div class="lab"><span>' + lab + '</span><b>' + arr[idx] + '</b></div>' +
+        '<input type="range" min="0" max="' + (arr.length - 1) + '" value="' + idx + '" oninput="setSlide(\'' + k + '\',this.value)">' +
+        '<div class="ends"><span>' + arr[0] + '</span><span>' + arr[arr.length - 1] + '</span></div></div>';
+    }
+  } else if (st === 3){
+    h += '<h2>Character</h2><p class="hint">Name her and set the tone.</p>';
+    h += '<div class="field"><label>Name</label><input id="fname" value="' + esc(D.name) + '" placeholder="e.g. Elena" oninput="D.name=this.value"></div>';
+    h += '<div class="field"><label>Personality</label><textarea placeholder="Warm but teasing. Talks in short sentences. Gets flustered easily…" oninput="D.personality=this.value">' + esc(D.personality) + '</textarea></div>';
+    h += '<div class="field"><label>Scenario</label><textarea placeholder="How you meet. Where you are. What she wants…" oninput="D.scenario=this.value">' + esc(D.scenario) + '</textarea></div>';
+  } else {
+    h += '<h2>Summary</h2><p class="hint">Last check. Generate her portrait when ready.</p>';
+    h += '<div class="field"><label>Portrait</label>';
+    if (D.imgId) h += '<div class="ph" style="aspect-ratio:4/5" data-img="' + D.imgId + '"></div>';
+    else h += '<div class="ph hatch" style="aspect-ratio:4/5;display:grid;place-items:center;color:#4b4b56">No portrait yet</div>';
+    h += '</div>';
+    h += '<div class="seg"><div class="lab"><span>Appearance</span><span>Personality</span></div>' +
+      '<input type="range" min="0" max="100" value="' + D.balance + '" oninput="D.balance=+this.value">' +
+      '<div class="ends"><span>Visual-led</span><span>Character-led</span></div></div>';
+    h += '<div class="field"><label>Prompt preview</label><div style="color:var(--dim);font-size:13px">' + esc(buildPrompt(D)) + '</div></div>';
+  }
+  h += '</div>';
+  h += '<div class="bar">';
+  if (st > 0) h += '<div style="display:flex;gap:9px"><button class="btn ghost" style="flex:0 0 auto;padding:12px 16px" onclick="prevStage()">Back</button>';
+  if (st < 4){
+    h += '<button class="btn" style="flex:1" onclick="nextStage()">Continue</button></div>';
+  } else {
+    h += '<button class="btn" style="flex:1" onclick="makePortrait()">' + (D.imgId ? "Regenerate portrait" : "Generate portrait") + '</button></div>';
+    h += '<button class="btn wide" style="margin-top:8px" onclick="finishChar()">Finish character</button>';
+  }
+  return h;
+}
+function pickerRow(label, key, arr){
+  var h = '<div class="field"><label>' + label + '</label><div class="scroll">';
+  for (var i = 0; i < arr.length; i++){
+    var on = D[key] === arr[i] ? " sel" : "";
+    h += '<div class="tile' + on + '" onclick="D.' + key + '=\'' + arr[i] + '\';render()"><div class="ph hatch"></div><div class="cap">' + arr[i] + '</div></div>';
+  }
+  return h + '</div></div>';
+}
+function setSlide(k, v){
+  var arr = null;
+  for (var i = 0; i < SLIDERS.length; i++) if (SLIDERS[i][0] === k) arr = SLIDERS[i][2];
+  D[k] = arr[+v];
+  render();
+}
+function nextStage(){
+  if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin");
+  if (st === 1 && (!D.hair || !D.eyes)) return toast("Pick hair and eyes");
+  if (st === 3 && !D.name.trim()) return toast("Give her a name");
+  st++; render();
+}
+function prevStage(){ if (st > 0){ st--; render(); } }
+
+function buildPrompt(d){
+  var p = [];
+  p.push(d.eth + " woman");
+  if (d.skin) p.push(d.skin.toLowerCase() + " skin");
+  if (d.hair) p.push(d.hair.toLowerCase() + " hair");
+  if (d.eyes) p.push(d.eyes.toLowerCase() + " eyes");
+  p.push(d.figure.toLowerCase() + " figure");
+  p.push(d.breasts.toLowerCase() + " breasts");
+  p.push(d.butt.toLowerCase() + " butt");
+  p.push("portrait, natural light, shallow depth of field, photorealistic, 4:5");
+  if (d.balance < 40) p.push("striking beauty, editorial");
+  if (d.balance > 60) p.push("expressive, candid, warm personality");
+  return p.join(", ");
+}
+async function makePortrait(){
+  if (busy) return;
+  busy = true;
+  try {
+    var b64 = await apiImage({ prompt: buildPrompt(D), aspect_ratio: "4:5", negative_prompt: "text, watermark, deformed hands" });
+    var id = uid();
+    await putImg(id, b64Blob(b64));
+    D.imgId = id;
+    toast("Portrait ready");
+  } catch(e){
+    toast("Failed: " + e.message);
+  } finally { busy = false; render(); }
+}
+function finishChar(){
+  if (!D.imgId) return toast("Generate a portrait first");
+  if (!D.name.trim()) return toast("Give her a name");
+  var ch = {
+    id: uid(), name: D.name.trim(), eth: D.eth, skin: D.skin, hair: D.hair, eyes: D.eyes,
+    figure: D.figure, breasts: D.breasts, butt: D.butt,
+    personality: D.personality || "Warm, playful, curious.",
+    scenario: D.scenario || "You meet by chance.",
+    imgId: D.imgId, balance: D.balance, trait: D.personality.split(".")[0].slice(0, 26) || "companion"
+  };
+  S.chars.push(ch);
+  var c = { id: uid(), charId: ch.id, t: Date.now(), msgs: [] };
+  c.msgs.push({ r: "a", text: greeting(ch), t: Date.now() });
+  S.chats.push(c);
+  save();
+  st = 0; D = {};
+  nav("chat", c.id);
+  toast("Character created");
+}
+function greeting(ch){
+  var g = "*" + ch.name + " looks up as you come closer.*\n\n";
+  return g + "Oh — hey. I wasn't expecting you.";
+}
+
+/* ---- generate ---- */
+var G = { preset:null, prompt:"", ratio:"3:4", n:1 };
+function viewGenerate(){
+  var h = '<div class="hdr"><h1>Generate</h1><button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
+  h += '<div class="pg" style="padding-bottom:4px">';
+  h += '<div class="sec" style="margin-top:4px">Create image</div></div>';
+  h += '<div class="gtiles">';
+  var presets = [["character","Character",true],["pose","Pose",false],["outfit","Outfit",false]];
+  for (var i = 0; i < presets.length; i++){
+    var on = G.preset === presets[i][0] ? " on" : "";
+    h += '<div class="gtile' + on + (presets[i][2] ? " req" : "") + '" onclick="G.preset=\'' + presets[i][0] + '\';render()">' +
+      (G.preset === presets[i][0] ? '' : '<div class="plus">' + ICO.plus + '</div>') +
+      '<div class="lbl">' + presets[i][1] + '</div></div>';
+  }
+  h += '</div>';
+  h += '<div class="pg"><div class="field"><label>Prompt</label><textarea placeholder="What should she be doing, wearing, where?" oninput="G.prompt=this.value">' + esc(G.prompt) + '</textarea></div>';
+  h += '<div class="field"><label>Character</label><div class="chips">';
+  h += '<div class="chip' + (G.char === undefined || G.char === "" ? " on" : "") + '" onclick="G.char=\'\';render()">None</div>';
+  for (var j = 0; j < S.chars.length; j++){
+    h += '<div class="chip' + (G.char === S.chars[j].id ? " on" : "") + '" onclick="G.char=\'' + S.chars[j].id + '\';render()">' + esc(S.chars[j].name) + '</div>';
+  }
+  h += '</div></div>';
+  h += '<div class="field"><label>Ratio</label><div class="chips">';
+  var rs = ["3:4","2:3","1:1","16:9","9:16"];
+  for (var k = 0; k < rs.length; k++) h += '<div class="chip' + (G.ratio === rs[k] ? " on" : "") + '" onclick="G.ratio=\'' + rs[k] + '\';render()">' + rs[k] + '</div>';
+  h += '</div></div>';
+  h += '<div class="field"><label>Count</label><div class="chips">';
+  for (var n = 1; n <= 4; n++) h += '<div class="chip' + (G.n === n ? " on" : "") + '" onclick="G.n=' + n + ';render()">' + n + '</div>';
+  h += '</div></div>';
+  h += '<button class="btn wide" onclick="genFree()">' + ICO.spark + ' Generate</button>';
+  h += '</div>';
+  h += '<div class="pg"><div class="chips" style="padding:0 0 10px">';
+  var tabs = [["all","All"],["images","Images"],["gallery","Gallery"]];
+  for (var q = 0; q < tabs.length; q++) h += '<div class="chip' + (galleryTab === tabs[q][0] ? " on" : "") + '" onclick="galleryTab=\'' + tabs[q][0] + '\';render()">' + tabs[q][1] + '</div>';
+  h += '</div><div class="gal" id="gal"></div></div>';
+  setTimeout(loadGallery, 30);
+  return h;
+}
+function loadGallery(){
+  allIds().then(function(ids){
+    var g = document.getElementById("gal");
+    if (!g) return;
+    var list = ids.slice().reverse();
+    if (!list.length){ g.innerHTML = '<div style="grid-column:1/-1;color:var(--dim);font-size:13px;padding:10px 8px">Nothing generated yet.</div>'; return; }
+    g.innerHTML = list.map(function(id){
+      return '<div class="ph" data-img="' + id + '" onclick="openImage(\'' + id + '\')"></div>';
+    }).join("");
+    paintImgs();
+  });
+}
+function openImage(id){
+  var w = window.open("", "_blank");
+  imgUrl(id).then(function(u){ if (w && u) w.location = u; });
+}
 async function genFree(){
-  const c = byId(G.char);
-  if(!c && !G.prompt.trim()) return alert('Pick a character or write a prompt.');
-  const parts = [c?.look, G.pose, G.outfit, G.prompt, cfg.style].filter(Boolean);
-  const btn = event.target; btn.disabled = true; btn.textContent = 'Generating…';
-  try{
-    await shoot(parts.join(', '), c?.refImg, { count: G.count, ratio: G.ratio });
-    render();
-  }catch(e){ alert(e.message); }
+  if (busy) return toast("Already generating");
+  if (!G.prompt.trim() && !G.char) return toast("Add a prompt or pick a character");
+  busy = true;
+  var ch = G.char ? charOf(G.char) : null;
+  var prompt = G.prompt.trim() || "portrait";
+  if (ch) prompt = buildPrompt(ch) + ", " + prompt;
+  try {
+    if (ch && ch.imgId && G.preset === "character"){
+      var blob = await getImg(ch.imgId);
+      var du = await blobDataUrl(blob);
+      for (var i = 0; i < G.n; i++){
+        var b = await apiEdit({ image: du, prompt: prompt, aspect_ratio: G.ratio });
+        await putImg(uid(), b64Blob(b));
+      }
+    } else {
+      for (var k = 0; k < G.n; k++){
+        var b2 = await apiImage({ prompt: prompt, aspect_ratio: G.ratio, negative_prompt: "text, watermark, extra fingers" });
+        await putImg(uid(), b64Blob(b2));
+      }
+    }
+    toast("Done");
+  } catch(e){
+    toast("Failed: " + e.message);
+  } finally { busy = false; render(); }
 }
 
-function sendToChat(key){
-  const c = byId(G.char) || chars[0];
-  if(!c) return alert('Pick a character first.');
-  push(c.id, { role:'assistant', content:'', img:key, t:Date.now() });
-  G.view = null;
-  nav('chat', c.id);
+/* ---- my ai ---- */
+function viewMyAI(){
+  var h = '<div class="hdr"><h1>My AI</h1><button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
+  if (!S.chars.length){
+    return h + '<div class="empty"><h2>No characters</h2><p>Characters you create show up here.</p><button class="btn" onclick="nav(\'create\')">Create one</button></div>';
+  }
+  h += '<div class="pg"><div class="grid2">';
+  for (var i = 0; i < S.chars.length; i++){
+    var c = S.chars[i];
+    h += '<div class="card"><div class="ph" data-img="' + c.imgId + '" onclick="startChat(\'' + c.id + '\')"></div>' +
+      '<button class="del" onclick="delChar(\'' + c.id + '\')">' + ICO.x + '</button>' +
+      '<div class="nm" onclick="startChat(\'' + c.id + '\')">' + esc(c.name) + '</div></div>';
+  }
+  h += '</div></div>';
+  return h;
+}
+function startChat(charId){
+  var c = S.chats.find(function(x){ return x.charId === charId; });
+  if (!c){
+    var ch = charOf(charId);
+    c = { id: uid(), charId: charId, t: Date.now(), msgs: [{ r:"a", text: greeting(ch), t: Date.now() }] };
+    S.chats.push(c); save();
+  }
+  nav("chat", c.id);
+}
+function delChar(id){
+  S.chars = S.chars.filter(function(c){ return c.id !== id; });
+  S.chats = S.chats.filter(function(c){ return c.charId !== id; });
+  save(); render(); toast("Deleted");
 }
 
-document.addEventListener('keydown', e => {
-  if(e.key === 'Enter' && $('inp') && document.activeElement === $('inp')) send();
-});
+/* ============ chat actions ============ */
+function send(){
+  var inp = document.getElementById("inp");
+  if (!inp) return;
+  var txt = inp.value.trim();
+  if (!txt || busy) return;
+  inp.value = ""; inp.style.height = "auto";
+  var c = chatOf(curChat);
+  c.msgs.push({ r:"u", text: txt, t: Date.now() });
+  c.t = Date.now();
+  save(); render();
+  reply(c);
+}
+async function reply(c){
+  busy = true; render();
+  try {
+    var ch = charOf(c.charId);
+    var sys = "You are " + ch.name + ". " + (ch.personality || "") + "\nScenario: " + (ch.scenario || "") +
+      "\nAppearance: " + buildPrompt(ch) +
+      "\nWrite in first person as " + ch.name + ". Roleplay with *asterisks* for actions. 2-4 sentences. No preamble.";
+    var msgs = [{ role:"system", content: sys }];
+    var slice = c.msgs.slice(-16);
+    for (var i = 0; i < slice.length; i++) msgs.push({ role: slice[i].r === "u" ? "user" : "assistant", content: slice[i].text || "(image)" });
+    var out = await apiChat(msgs);
+    c.msgs.push({ r:"a", text: out.trim() || "…", t: Date.now() });
+    c.t = Date.now();
+    save();
+  } catch(e){
+    c.msgs.push({ r:"a", text: "⚠ " + e.message, t: Date.now() });
+    save();
+  } finally { busy = false; render(); }
+}
+function copyMsg(cid, i){
+  var c = chatOf(cid), m = c && c.msgs[i];
+  if (!m) return;
+  navigator.clipboard.writeText(m.text || "").then(function(){ toast("Copied"); }).catch(function(){ toast("Copy failed"); });
+}
+function startEdit(cid, i){
+  editing = { chat: cid, i: i };
+  render();
+  setTimeout(function(){
+    var t = document.getElementById("editTa");
+    if (t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+  }, 40);
+}
+function cancelEdit(){ editing = null; render(); }
+function saveEdit(cid, i){
+  var c = chatOf(cid), t = document.getElementById("editTa");
+  if (!c || !t) return;
+  c.msgs[i].text = t.value;
+  editing = null; save(); render(); toast("Saved");
+}
+async function regen(cid, i){
+  if (busy) return;
+  var c = chatOf(cid);
+  if (!c) return;
+  var before = c.msgs.slice(0, i);
+  busy = true; render();
+  try {
+    var out = await askFor(c, before);
+    c.msgs[i] = { r:"a", text: out, t: Date.now() };
+    save();
+  } catch(e){ toast("Failed: " + e.message); }
+  finally { busy = false; render(); }
+}
+async function genNew(cid, i){
+  if (busy) return;
+  var c = chatOf(cid);
+  if (!c) return;
+  var before = c.msgs.slice(0, i + 1);
+  busy = true; render();
+  try {
+    var out = await askFor(c, before);
+    c.msgs.splice(i + 1, 0, { r:"a", text: out, t: Date.now() });
+    save();
+  } catch(e){ toast("Failed: " + e.message); }
+  finally { busy = false; render(); }
+}
+async function askFor(c, msgsSlice){
+  var ch = charOf(c.charId);
+  var sys = "You are " + ch.name + ". " + (ch.personality || "") + "\nScenario: " + (ch.scenario || "") +
+    "\nAppearance: " + buildPrompt(ch) +
+    "\nWrite in first person as " + ch.name + ". Roleplay with *asterisks* for actions. 2-4 sentences. No preamble.";
+  var msgs = [{ role:"system", content: sys }];
+  var slice = msgsSlice.slice(-16);
+  for (var i = 0; i < slice.length; i++) msgs.push({ role: slice[i].r === "u" ? "user" : "assistant", content: slice[i].text || "(image)" });
+  var out = await apiChat(msgs, 0.95);
+  return out.trim() || "…";
+}
+function delFrom(cid, i){
+  var c = chatOf(cid);
+  if (!c) return;
+  var n = c.msgs.length - i;
+  c.msgs = c.msgs.slice(0, i);
+  save(); render();
+  toast(n > 1 ? "Deleted " + n + " messages" : "Message deleted");
+}
+async function chatImage(){
+  if (busy) return;
+  var c = chatOf(curChat);
+  if (!c) return;
+  var ch = charOf(c.charId);
+  busy = true; render();
+  try {
+    var recent = c.msgs.slice(-4).map(function(m){ return m.text; }).join(" ").slice(-300);
+    var prompt = buildPrompt(ch) + ", " + (recent || "standing, looking at camera");
+    var b64;
+    if (ch.imgId){
+      var blob = await getImg(ch.imgId);
+      b64 = await apiEdit({ image: await blobDataUrl(blob), prompt: prompt, aspect_ratio: "3:4" });
+    } else {
+      b64 = await apiImage({ prompt: prompt, aspect_ratio: "3:4" });
+    }
+    var id = uid();
+    await putImg(id, b64Blob(b64));
+    c.msgs.push({ r:"a", text:"", imgId: id, t: Date.now() });
+    c.t = Date.now();
+    save();
+  } catch(e){
+    c.msgs.push({ r:"a", text:"⚠ " + e.message, t: Date.now() });
+    save();
+  } finally { busy = false; render(); }
+}
 
+/* ============ settings ============ */
+function openSettings(){
+  var s = document.getElementById("sheet");
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Settings</h3>' +
+    '<div class="field"><label>Venice API key</label><input id="sKey" value="' + esc(S.key) + '" placeholder="sk-…" autocomplete="off"></div>' +
+    '<div class="field"><label>Chat model</label><input id="sChat" value="' + esc(S.chatModel) + '"></div>' +
+    '<div class="field"><label>Image model</label><input id="sImg" value="' + esc(S.imgModel) + '"></div>' +
+    '<button class="btn wide" onclick="saveSettings()">Save</button>' +
+    '<div style="margin-top:10px"><button class="btn ghost wide" onclick="wipe()">Clear all data</button></div>' +
+    '<div style="color:var(--dim2);font-size:11.5px;margin-top:14px;text-align:center">v' + VERSION + '</div></div>';
+  s.classList.add("on");
+}
+function closeSheet(){ document.getElementById("sheet").classList.remove("on"); }
+function saveSettings(){
+  S.key = document.getElementById("sKey").value.trim();
+  S.chatModel = document.getElementById("sChat").value.trim() || "venice-uncensored-1-2";
+  S.imgModel = document.getElementById("sImg").value.trim() || "venice-sd35";
+  save(); closeSheet(); toast("Saved");
+}
+function wipe(){
+  if (!confirm("Delete all characters, chats and images?")) return;
+  localStorage.removeItem(LS);
+  idb().then(function(d){ d.transaction("imgs","readwrite").objectStore("imgs").clear(); });
+  S = blank(); closeSheet(); nav("chats"); toast("Cleared");
+}
+
+/* ============ boot ============ */
 render();
-migrateImages().then(render).catch(()=>{});
+if (!S.key) setTimeout(openSettings, 400);
+window.addEventListener("resize", function(){ if (view === "chat") window.scrollTo(0, document.body.scrollHeight); });
 </script>
 </body>
 </html>
