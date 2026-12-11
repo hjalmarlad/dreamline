@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#08080a;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;overscroll-behavior-y:none}
-:root{--bg:#08080a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff4d6d;--acc2:#b06cf0;--ok:#3ddc97;--red:#ff4d5e;--nar:#c9a4b8}
+:root{--bg:#08080a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff4d6d;--acc2:#b06cf0;--red:#ff4d5e;--nar:#c9a4b8}
 #app{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea{font-family:inherit;font-size:16px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;width:100%}
@@ -74,34 +74,48 @@ textarea{resize:none}
 .editbox .er button.p{background:var(--acc);color:#fff}
 .pg{padding:14px}
 .sec{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:18px 0 9px}
-.scroll{display:flex;gap:9px;overflow-x:auto;padding:0 14px 4px;margin:0 -14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.scroll::-webkit-scrollbar{display:none}
-.tile{flex:none;width:104px;position:relative}
-.tile .ph{width:104px;height:130px;border-radius:12px}
-.tile .cap{font-size:11.5px;color:var(--dim);margin-top:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.sel .ph{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,77,109,.35)}
-.stages{display:flex;gap:5px;padding:12px 14px 0}
-.stages div{flex:1;height:3px;border-radius:2px;background:#22222a}
-.stages div.on{background:var(--acc)}
-.stages-lbl{display:flex;gap:5px;padding:7px 14px 0}
-.stages-lbl div{flex:1;font-size:9.5px;text-align:center;color:var(--dim2);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stages-lbl div.on{color:var(--acc);font-weight:700}
-.wz{padding:6px 14px 170px}
-.wz h2{font-size:21px;margin:14px 0 4px;letter-spacing:-.4px}
-.wz .hint{color:var(--dim);font-size:13px;margin:0 0 16px}
-.field{margin:0 0 16px}
+/* ---- wizard ---- */
+.stripwrap{position:sticky;top:0;z-index:25;background:#08080a;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.strip{display:flex;align-items:center;justify-content:center}
+.strip .sp{flex:1;height:1px;background:#2b2b34;max-width:30px}
+.strip .sp.on{background:var(--acc)}
+.strip .stp{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;color:var(--dim2);flex:none}
+.strip .stp.done{color:var(--acc)}
+.strip .stp.on{background:#2a1218;border:1.5px solid var(--acc);color:var(--acc)}
+.ctitle{text-align:center;font-size:15px;font-weight:750;margin:18px 0 11px;letter-spacing:-.1px}
+.egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 10px}
+.ecard{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;border:2px solid transparent;transition:border-color .12s}
+.ecard.on{border-color:var(--acc)}
+.ecard .lb{position:absolute;left:0;right:0;bottom:0;padding:22px 4px 7px;font-size:9.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;text-align:center;background:linear-gradient(to top,rgba(0,0,0,.9),transparent)}
+.ecard .ck{position:absolute;top:6px;right:6px;width:21px;height:21px;border-radius:50%;background:var(--acc);display:none;place-items:center;color:#fff}
+.ecard .ck .ico{width:12px;height:12px;stroke-width:3}
+.ecard.on .ck{display:grid}
+.swrow{display:flex;justify-content:space-between;gap:4px;padding:0 16px}
+.swrow button{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px}
+.swrow .dot{width:100%;max-width:46px;aspect-ratio:1;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.swrow.on .dot{border-color:var(--acc)}
+.swrow .nm{font-size:9.5px;color:var(--dim);text-align:center;line-height:1.2}
+.swrow button.on .dot{border-color:var(--acc)}
+.swrow button.on .nm{color:var(--txt);font-weight:700}
+.wz{padding:0 0 210px}
+.wz .hint{color:var(--dim);font-size:13px;margin:0 14px 16px;text-align:center}
+.field{margin:0 14px 16px}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
 .field textarea{min-height:96px}
 .field input::placeholder,.field textarea::placeholder{color:#55555f}
-.seg{margin:14px 0 20px}
+.seg{margin:0 14px 22px}
 .seg .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:9px}
 .seg .lab b{color:var(--txt);font-weight:650}
 input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:none;border:0;padding:0}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#2b2b34}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-9px;border:3px solid var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .seg .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--dim2);margin-top:2px}
-.bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:38;padding:10px 14px;background:rgba(8,8,10,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:38;padding:10px 16px;background:rgba(8,8,10,.97);backdrop-filter:blur(14px)}
+.nextbtn{width:100%;height:54px;border-radius:27px;background:linear-gradient(90deg,#ff4d8d,#ff2e63);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 22px rgba(255,45,99,.3)}
+.nextbtn:active{opacity:.9}
 .bar .btns{display:flex;gap:9px}
+.ghostbtn{height:54px;padding:0 20px;border-radius:27px;background:var(--card2);color:var(--txt);font-weight:700;font-size:14.5px;display:flex;align-items:center}
+/* ---- generate ---- */
 .gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px}
 .gtile{position:relative;aspect-ratio:4/5;border-radius:13px;overflow:hidden;background:#101014;border:1px solid var(--line)}
 .gtile .lbl{position:absolute;left:0;right:0;bottom:0;padding:7px 8px;font-size:11.5px;font-weight:650;background:linear-gradient(to top,rgba(0,0,0,.85),transparent)}
@@ -139,7 +153,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.9.5";
+var VERSION = "1.9.6";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -165,8 +179,15 @@ var ICO = {
   trash: I('M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5'),
   x:     I('M18 6L6 18M6 6l12 12'),
   img:   I('M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6'),
-  send:  I('M12 19V5M5 12l7-7 7 7')
+  send:  I('M12 19V5M5 12l7-7 7 7'),
+  check: I('M20 6L9 17l-5-5'),
+  arrow: I('M5 12h14M13 6l6 6-6 6'),
+  pal:   I('M12 3a9 9 0 1 0 0 18h1.6a1.9 1.9 0 0 0 0-3.8H13a2 2 0 0 1 0-4h4.2A3.8 3.8 0 0 0 21 9.4C21 5.9 17 3 12 3zM7.5 9.5h.01M7.5 13.5h.01M11 7.5h.01M15 7.5h.01'),
+  body:  I('M12 4.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM12 8.5v6M8.5 11l3.5-2 3.5 2M9 20.5l3-6 3 6'),
+  doc:   I('M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6'),
+  photo: I('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 8.5h.01')
 };
+var STEPI = [ICO.user, ICO.pal, ICO.body, ICO.doc, ICO.photo];
 
 /* ============ storage ============ */
 var LS      = "dreamline.v3";
@@ -196,7 +217,6 @@ function loadState(){
 var S = loadState();
 try { S.key = localStorage.getItem(KEYLS) || S.key || ""; } catch(e){ S.key = S.key || ""; }
 
-/* IndexedDB: images + a full mirror of characters and chats */
 var _db = null;
 function idb(){
   return new Promise(function(res, rej){
@@ -222,7 +242,6 @@ function tx(store, mode, fn){
     });
   }).catch(function(){ return false; });
 }
-
 function mirror(){ return tx("meta", "readwrite", function(s){ s.put({chars:S.chars, chats:S.chats, t:Date.now()}, "state"); }); }
 function readMirror(){
   return idb().then(function(d){
@@ -233,7 +252,6 @@ function readMirror(){
     });
   }).catch(function(){ return null; });
 }
-
 function save(){
   var ok = true;
   try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats})); }
@@ -242,11 +260,9 @@ function save(){
   mirror();
   if (!ok) toast("Text store full — mirror saved");
 }
-
-/* merge anything found in the mirror that is missing in memory */
 async function mergeMirror(){
   var m = await readMirror();
-  if (!m) return false;
+  if (!m) return 0;
   var seen = {}, added = 0;
   S.chars.forEach(function(c){ seen[c.id] = 1; });
   S.chats.forEach(function(c){ seen[c.id] = 1; });
@@ -254,9 +270,8 @@ async function mergeMirror(){
   (m.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chats.push(c); seen[c.id] = 1; } });
   if (added){
     try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats})); } catch(e){}
-    return added;
   }
-  return 0;
+  return added;
 }
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -426,7 +441,6 @@ function tabbar(){
   }
   document.getElementById("tabs").innerHTML = h;
 }
-
 function render(){
   tabbar();
   var a = document.getElementById("app");
@@ -442,6 +456,11 @@ function render(){
   } else {
     window.scrollTo(0, 0);
   }
+}
+function renderKeep(){
+  var y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
 }
 
 function timeAgo(t){
@@ -524,18 +543,21 @@ function bubble(c, i){
   return h;
 }
 
-/* ---- create ---- */
+/* ============ create ============ */
 var st = 0;
 var D = {};
 var VIS = {
-  eth: ["Nordic","Latina","Asian","Black","Middle Eastern","Mixed","Eastern European","Indian"],
-  skin: ["Porcelain","Fair","Olive","Tan","Bronze","Deep"],
-  hair: ["Blonde","Platinum","Brunette","Auburn","Black","Red","Pastel"],
+  eth: ["Asian","Black","Blonde","Latina","Arab","Indian","Japanese","Alpine","Elven","Demon","Angel","Custom"],
+  skin: ["Porcelain","Fair","Light","Tan","Bronze","Deep"],
+  hair: ["Platinum","Blonde","Brunette","Auburn","Black","Red","Pastel"],
   eyes: ["Blue","Green","Hazel","Brown","Grey"],
   figure: ["Young","Skinny","Athletic","Voluptuous","Curvy"],
   breasts: ["Flat","Small","Medium","Large","Enormous"],
   butt: ["Skinny","Small","Medium","Athletic","Large"]
 };
+var SKINHEX = ["#f6e4d8","#efd2ba","#e2b995","#c9946a","#a36b45","#6b432a"];
+var HAIRHEX = ["#e8e0d4","#e0c079","#6b4a30","#8c3f22","#241f1e","#b5382a","#d3a6d6"];
+var EYEHEX  = ["#4a7fb5","#4e8a5c","#9a7a3c","#6b4527","#8c8c96"];
 var SLIDERS = [
   ["figure","Figure",VIS.figure],
   ["breasts","Breasts",VIS.breasts],
@@ -545,22 +567,21 @@ var STAGES = ["Look","Hair & eyes","Body","Character","Summary"];
 
 function viewCreate(){
   if (!D.__init){ D = { __init:1, eth:"", skin:"", hair:"", eyes:"", figure:"Athletic", breasts:"Medium", butt:"Medium", name:"", personality:"", scenario:"", balance:50, imgId:"" }; }
-  var h = '<div class="hdr"><div class="grow"><h1>Create</h1><div class="sub">' + STAGES[st] + '</div></div></div>';
-  h += '<div class="stages">';
-  for (var i = 0; i < 5; i++) h += '<div class="' + (i <= st ? "on" : "") + '"></div>';
-  h += '</div><div class="stages-lbl">';
-  for (var j = 0; j < 5; j++) h += '<div class="' + (j === st ? "on" : "") + '">' + STAGES[j] + '</div>';
-  h += '</div><div class="wz">';
+  var h = '<div class="stripwrap"><div class="strip">';
+  for (var i = 0; i < 5; i++){
+    if (i) h += '<div class="sp' + (i <= st ? " on" : "") + '"></div>';
+    h += '<div class="stp' + (i === st ? " on" : (i < st ? " done" : "")) + '">' + STEPI[i] + '</div>';
+  }
+  h += '</div></div><div class="wz">';
+
   if (st === 0){
-    h += '<h2>Looks</h2><p class="hint">Pick the base of your character.</p>';
-    h += pickerRow("Ethnicity", "eth", VIS.eth);
-    h += pickerRow("Skin", "skin", VIS.skin);
+    h += '<div class="ctitle">Ethnicity</div>' + cardGrid("eth", VIS.eth);
+    h += '<div class="ctitle" style="margin-top:22px">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
   } else if (st === 1){
-    h += '<h2>Hair & eyes</h2><p class="hint">Hair colour and eye colour.</p>';
-    h += pickerRow("Hair", "hair", VIS.hair);
-    h += pickerRow("Eyes", "eyes", VIS.eyes);
+    h += '<div class="ctitle">Hair</div>' + cardGrid("hair", VIS.hair);
+    h += '<div class="ctitle" style="margin-top:22px">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
   } else if (st === 2){
-    h += '<h2>Body</h2><p class="hint">Slide to shape the figure.</p>';
+    h += '<div class="ctitle">Body</div><p class="hint">Slide to shape the figure.</p>';
     for (var s = 0; s < SLIDERS.length; s++){
       var k = SLIDERS[s][0], lab = SLIDERS[s][1], arr = SLIDERS[s][2];
       var idx = Math.max(0, arr.indexOf(D[k]));
@@ -569,12 +590,12 @@ function viewCreate(){
         '<div class="ends"><span>' + arr[0] + '</span><span>' + arr[arr.length - 1] + '</span></div></div>';
     }
   } else if (st === 3){
-    h += '<h2>Character</h2><p class="hint">Name her and set the tone.</p>';
+    h += '<div class="ctitle">Character</div><p class="hint">Name her and set the tone.</p>';
     h += '<div class="field"><label>Name</label><input id="fname" value="' + esc(D.name) + '" placeholder="e.g. Elena" oninput="D.name=this.value"></div>';
     h += '<div class="field"><label>Personality</label><textarea placeholder="Warm but teasing. Talks in short sentences. Gets flustered easily…" oninput="D.personality=this.value">' + esc(D.personality) + '</textarea></div>';
     h += '<div class="field"><label>Scenario</label><textarea placeholder="How you meet. Where you are. What she wants…" oninput="D.scenario=this.value">' + esc(D.scenario) + '</textarea></div>';
   } else {
-    h += '<h2>Summary</h2><p class="hint">Last check. Generate her portrait when ready.</p>';
+    h += '<div class="ctitle">Summary</div><p class="hint">Last check. Generate her portrait when ready.</p>';
     h += '<div class="field"><label>Portrait</label>';
     if (D.imgId) h += '<div class="ph" style="aspect-ratio:4/5" data-img="' + D.imgId + '"></div>';
     else h += '<div class="ph hatch" style="aspect-ratio:4/5;display:grid;place-items:center;color:#4b4b56">No portrait yet</div>';
@@ -585,36 +606,50 @@ function viewCreate(){
     h += '<div class="field"><label>Prompt preview</label><div style="color:var(--dim);font-size:13px">' + esc(buildPrompt(D)) + '</div></div>';
   }
   h += '</div>';
+
   h += '<div class="bar">';
   if (st === 0){
-    h += '<button class="btn wide" onclick="nextStage()">Continue</button>';
+    h += '<button class="nextbtn" onclick="nextStage()">Next ' + ICO.arrow + '</button>';
   } else if (st < 4){
-    h += '<div class="btns"><button class="btn ghost" style="flex:0 0 auto;padding:12px 18px" onclick="prevStage()">Back</button>' +
-         '<button class="btn" style="flex:1" onclick="nextStage()">Continue</button></div>';
+    h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
+         '<button class="nextbtn" style="flex:1" onclick="nextStage()">Next ' + ICO.arrow + '</button></div>';
   } else {
-    h += '<div class="btns"><button class="btn ghost" style="flex:0 0 auto;padding:12px 18px" onclick="prevStage()">Back</button>' +
-         '<button class="btn" style="flex:1" onclick="makePortrait()">' + (D.imgId ? "Redo portrait" : "Generate portrait") + '</button></div>';
-    h += '<button class="btn wide" style="margin-top:8px" onclick="finishChar()">Finish character</button>';
+    h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
+         '<button class="nextbtn" style="flex:1" onclick="makePortrait()">' + (D.imgId ? "Redo portrait" : "Portrait") + '</button></div>';
+    h += '<button class="nextbtn" style="margin-top:8px" onclick="finishChar()">Finish ' + ICO.check + '</button>';
   }
   h += '</div>';
   return h;
 }
-function pickerRow(label, key, arr){
-  var h = '<div class="field"><label>' + label + '</label><div class="scroll">';
+function cardGrid(key, arr){
+  var h = '<div class="egrid">';
   for (var i = 0; i < arr.length; i++){
-    var on = D[key] === arr[i] ? " sel" : "";
-    h += '<div class="tile' + on + '" onclick="D.' + key + '=\'' + arr[i] + '\';render()"><div class="ph hatch"></div><div class="cap">' + arr[i] + '</div></div>';
+    var on = D[key] === arr[i] ? " on" : "";
+    var hue = (188 + i * 27) % 360;
+    h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + arr[i] + '\')" ' +
+      'style="background:linear-gradient(168deg,hsl(' + hue + ' 40% 36%),hsl(' + hue + ' 26% 13%))">' +
+      '<div class="ck">' + ICO.check + '</div><div class="lb">' + arr[i] + '</div></div>';
   }
-  return h + '</div></div>';
+  return h + '</div>';
 }
+function swatchRow(key, arr, hex){
+  var h = '<div class="swrow">';
+  for (var i = 0; i < arr.length; i++){
+    var on = D[key] === arr[i] ? " on" : "";
+    h += '<button class="' + (on ? "on" : "") + '" onclick="pick(\'' + key + '\',\'' + arr[i] + '\')">' +
+      '<span class="dot" style="background:' + hex[i] + '"></span><span class="nm">' + arr[i] + '</span></button>';
+  }
+  return h + '</div>';
+}
+function pick(k, v){ D[k] = v; renderKeep(); }
 function setSlide(k, v){
   var arr = null;
   for (var i = 0; i < SLIDERS.length; i++) if (SLIDERS[i][0] === k) arr = SLIDERS[i][2];
   D[k] = arr[+v];
-  render();
+  renderKeep();
 }
 function nextStage(){
-  if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin");
+  if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin tone");
   if (st === 1 && (!D.hair || !D.eyes)) return toast("Pick hair and eyes");
   if (st === 3 && !D.name.trim()) return toast("Give her a name");
   st++; render();
@@ -671,7 +706,7 @@ function greeting(ch){
   return "*" + ch.name + " looks up as you come closer.*\n\nOh — hey. I wasn't expecting you.";
 }
 
-/* ---- generate ---- */
+/* ============ generate ============ */
 var G = { preset:null, prompt:"", ratio:"3:4", n:1 };
 function viewGenerate(){
   var h = '<div class="hdr"><div class="grow"><h1>Generate</h1></div><button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
@@ -752,7 +787,7 @@ async function genFree(){
   } finally { busy = false; render(); }
 }
 
-/* ---- my ai ---- */
+/* ============ my ai ============ */
 function viewMyAI(){
   var h = '<div class="hdr"><div class="grow"><h1>My AI</h1><div class="sub">' + S.chars.length + ' saved</div></div>' +
     '<button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
@@ -944,14 +979,13 @@ function closeSheet(){ document.getElementById("sheet").classList.remove("on"); 
 function storageStatus(){
   var el = document.getElementById("stStatus");
   if (!el) return;
-  var lines = [];
-  lines.push("Characters: " + S.chars.length + " · Chats: " + S.chats.length);
+  var lines = "Characters: " + S.chars.length + " · Chats: " + S.chats.length;
   if (navigator.storage && navigator.storage.persisted){
     navigator.storage.persisted().then(function(p){
-      el.textContent = lines.join("\n") + "\nStorage marked persistent: " + (p ? "yes" : "no");
-    }).catch(function(){ el.textContent = lines.join("\n"); });
+      el.textContent = lines + "\nStorage marked persistent: " + (p ? "yes" : "no");
+    }).catch(function(){ el.textContent = lines; });
   } else {
-    el.textContent = lines.join("\n");
+    el.textContent = lines;
   }
 }
 function saveSettings(){
