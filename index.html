@@ -177,7 +177,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.10.5";
+var VERSION = "1.10.6";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -610,7 +610,8 @@ function viewCreate(){
     h += '<div class="ctitle">Ethnicity</div>' + cardGrid("eth", VIS.eth);
     h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
   } else if (st === 1){
-    h += '<div class="ctitle">Hair</div>' + cardGrid("hair", VIS.hair, HAIRHEX);
+    h += '<div class="ctitle">Hair</div>' + cardGrid("style", VIS.style);
+    h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
     h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
   } else if (st === 2){
     h += '<div class="ctitle">Body</div><p class="hint">Pick one from each row.</p>';
