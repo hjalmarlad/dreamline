@@ -110,7 +110,7 @@ textarea{resize:none}
 .egrid.c3{grid-template-columns:repeat(3,1fr)}
 .egrid.c4{grid-template-columns:repeat(4,1fr)}
 .ecard{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1.5px solid transparent;background:#101014}
-.ecard .ph{position:absolute;inset:0;border:0;border-radius:0}
+.ecard .ph{position:absolute;inset:0;border:0;border-radius:0;background-size:cover;background-position:center top}
 .ecard .lb{position:absolute;left:0;right:0;bottom:0;padding:14px 5px 5px;font-size:10.5px;font-weight:700;text-align:center;background:linear-gradient(transparent,rgba(6,6,8,.92));text-transform:uppercase;letter-spacing:.2px}
 .ecard.on{border-color:var(--acc)}
 .ecard .ck{position:absolute;top:5px;right:5px;width:19px;height:19px;border-radius:50%;background:var(--acc);color:#fff;display:none;place-items:center}
@@ -176,10 +176,13 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.11.3";
+var VERSION = "1.11.4";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
+var DEFAULT_IMG = "chroma";
 function U(p){ return (PROXY || API) + p; }
+
+var NEG = "cartoon, illustration, digital painting, 3d render, cgi, plastic skin, waxy skin, airbrushed, oversharpened, hdr, text, watermark, extra limbs, deformed hands";
 
 window.addEventListener("error", function(e){
   var b = document.getElementById("errbar");
@@ -217,7 +220,7 @@ var KEYLS   = "dreamline.apikey";
 var CHARSBK = "dreamline.charsbackup";
 var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
 
-function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:"venice-sd35", chars:[], chats:[], gen:[] }; }
+function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:DEFAULT_IMG, chars:[], chats:[], gen:[] }; }
 
 function loadState(){
   var b = blank(), seen = {};
@@ -233,8 +236,9 @@ function loadState(){
     (o.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chats.push(c); } });
     (o.gen || []).forEach(function(g){ if (g && !seen[g]){ seen[g] = 1; b.gen.push(g); } });
     if (o.chatModel && b.chatModel === "venice-uncensored-1-2") b.chatModel = o.chatModel;
-    if (o.imgModel && b.imgModel === "venice-sd35") b.imgModel = o.imgModel;
+    if (o.imgModel) b.imgModel = o.imgModel;
   }
+  if (b.imgModel === "venice-sd35") b.imgModel = DEFAULT_IMG;
   try {
     var bk = localStorage.getItem(CHARSBK);
     if (bk){ (JSON.parse(bk) || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } }); }
@@ -409,22 +413,26 @@ async function toPngDataUrl(blob){
 
 async function genImage(prompt, neg){
   if (!S.key) throw new Error("No API key in Settings");
+  var body = {
+    model: S.imgModel,
+    prompt: prompt,
+    negative_prompt: neg || NEG,
+    aspect_ratio: "3:4",
+    steps: 45, cfg_scale: 7,
+    safe_mode: false, hide_watermark: true,
+    format: "webp", variants: 1,
+    seed: Math.floor(Math.random() * 1000000000)
+  };
+  if (S.imgModel.indexOf("qwen-image") !== 0){
+    body.width = 832;
+    body.height = 1216;
+  }
   var ctl = new AbortController();
   var to = setTimeout(function(){ ctl.abort(); }, 150000);
   try{
     var r = await fetch(U("/image/generate"), {
       method:"POST", headers: hdr(), signal: ctl.signal,
-      body: JSON.stringify({
-        model: S.imgModel,
-        prompt: prompt,
-        negative_prompt: neg || "cartoon, illustration, text, watermark, extra limbs, deformed hands",
-        width: 768, height: 1024,
-        aspect_ratio: "3:4",
-        steps: 30, cfg_scale: 7,
-        safe_mode: false, hide_watermark: true,
-        format: "webp", variants: 1,
-        seed: Math.floor(Math.random() * 1000000000)
-      })
+      body: JSON.stringify(body)
     });
     if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,160));
     var j = await r.json();
@@ -739,9 +747,10 @@ function cardGrid(key, arr, hex, cols, imgs){
   var h = '<div class="egrid c' + (cols || 3) + '">';
   arr.forEach(function(v){
     var on = D[key] === v ? " on" : "";
-    var bg = hex && hex[v] ? 'style="background:' + hex[v] + '"' : '';
+    var hasImg = !!(imgs && imgs[v]);
+    var bg = (!hasImg && hex && hex[v]) ? 'style="background-color:' + hex[v] + '"' : '';
     h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + v + '\')">';
-    h += '<div class="ph' + (imgs && imgs[v] ? '' : ' hatch') + '" ' + (imgs && imgs[v] ? 'data-src="' + imgs[v] + '"' : '') + ' ' + bg + '></div>';
+    h += '<div class="ph' + (hasImg ? '' : ' hatch') + '" ' + (hasImg ? 'data-src="' + imgs[v] + '"' : '') + ' ' + bg + '></div>';
     h += '<div class="lb">' + v + '</div><div class="ck">' + ICO.check + '</div></div>';
   });
   return h + '</div>';
@@ -751,7 +760,7 @@ function swatchRow(key, arr, hex){
   var h = '<div class="swrow">';
   arr.forEach(function(v){
     var on = D[key] === v ? " on" : "";
-    h += '<button class="sw' + on + '" style="background:' + (hex[v] || "#222") + '" onclick="pick(\'' + key + '\',\'' + v + '\')">' +
+    h += '<button class="sw' + on + '" style="background-color:' + (hex[v] || "#222") + '" onclick="pick(\'' + key + '\',\'' + v + '\')">' +
       (D[key] === v ? ICO.check : "") + '</button>';
   });
   return h + '</div>';
@@ -1037,7 +1046,7 @@ function buildPrompt(d){
   if (d.piercings) p.push("piercings: " + d.piercings);
   if (d.marks) p.push("distinguishing marks: " + d.marks);
   if (d.extra) p.push(d.extra);
-  p.push("photorealistic portrait, natural light, sharp focus, three quarter view");
+  p.push("35mm photograph, shallow depth of field, soft window light, visible skin texture and pores, natural colour, sharp focus, three quarter view");
   return p.join(", ");
 }
 
@@ -1144,7 +1153,7 @@ function viewSet(){
 function saveKey(){ S.key = document.getElementById("k").value.trim(); save(); toast("Key saved"); }
 function saveModels(){
   S.chatModel = document.getElementById("cm").value.trim() || "venice-uncensored-1-2";
-  S.imgModel = document.getElementById("im").value.trim() || "venice-sd35";
+  S.imgModel = document.getElementById("im").value.trim() || DEFAULT_IMG;
   save(); toast("Models saved");
 }
 function backup(){
