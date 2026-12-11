@@ -10,8 +10,8 @@
 <title>Dreamline</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:#0a0a0a;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;overscroll-behavior-y:none}
-:root{--bg:#0a0a0a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff2d78;--red:#ff4d5e;--nar:#c9a4b8}
+html,body{margin:0;padding:0;background:#08080a;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;overscroll-behavior-y:none}
+:root{--bg:#08080a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff4d6d;--acc2:#b06cf0;--ok:#3ddc97;--red:#ff4d5e}
 #app{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea{font-family:inherit;font-size:16px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;width:100%}
@@ -21,20 +21,20 @@ textarea{resize:none}
 .ph.hatch{background-image:repeating-linear-gradient(135deg,#131318 0 8px,#0d0d11 8px 16px)}
 .ico{width:20px;height:20px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ico.sm{width:16px;height:16px}
-.nar{font-style:italic;color:var(--nar);transform:skewX(-6deg);display:inline-block;opacity:.95;font-weight:350;letter-spacing:.1px}
-.bub.u .nar{color:#e2b6c8}
-#errbar{position:fixed;top:0;left:0;right:0;z-index:99;display:none;background:#4a1020;color:#ffd7de;font-size:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;white-space:pre-wrap;word-break:break-word}
-.hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(10,10,10,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.hdr h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.3px}
+#errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:90;background:#3a1017;color:#ffc2cb;font-size:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;border-bottom:1px solid #5a2029}
+/* header */
+.hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(8,8,10,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hdr h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.3px;flex:1}
 .hdr .sub{font-size:12px;color:var(--dim);font-weight:400}
-.hdr .grow{flex:1;min-width:0}
 .back{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--dim)}
 .back:active{background:var(--card2)}
 .gear{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--dim)}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(12,12,14,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+/* tabs */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(10,10,13,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;color:var(--dim2);font-size:10.5px;font-weight:600;letter-spacing:.2px}
 #tabs button.on{color:var(--txt)}
 #tabs button.on .ico{stroke:var(--acc)}
+/* list rows */
 .row{display:flex;gap:12px;padding:12px 14px;align-items:center;border-bottom:1px solid #131318}
 .row:active{background:#0e0e12}
 .row .av{width:52px;height:52px;border-radius:14px;flex:none}
@@ -50,11 +50,13 @@ textarea{resize:none}
 .btn.ghost{background:var(--card2);color:var(--txt)}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.45}
+/* chat */
 #msgs{padding:14px 12px 8px;display:flex;flex-direction:column;gap:14px}
 .bub{max-width:84%;border-radius:16px;padding:11px 13px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
 .bub.u{align-self:flex-end;background:#2a1d24;border:1px solid #3d2932;border-bottom-right-radius:6px}
 .bub.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
-.bub img{display:block;width:100%;border-radius:11px;margin:2px 0}
+.bub .nar{display:inline-block;transform:skewX(-8deg);color:#c3a6ee;font-style:italic;opacity:.9}
+.bub img,.bub .ph{display:block;width:100%;border-radius:11px;margin:2px 0}
 .acts{display:flex;gap:4px;align-self:flex-start;margin-top:-6px;padding-left:2px}
 .acts.u{align-self:flex-end;padding-right:2px}
 .act{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:var(--dim2)}
@@ -63,7 +65,7 @@ textarea{resize:none}
 .act:disabled{opacity:.35}
 .typing{color:var(--dim);font-size:13px;padding:4px 6px;font-style:italic}
 .err{align-self:flex-start;color:#ff9aa6;background:#2a1218;border:1px solid #4a2029;border-radius:12px;padding:10px 12px;font-size:13px;max-width:88%;white-space:pre-wrap}
-#compose{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;display:flex;gap:8px;align-items:flex-end;padding:8px 12px;background:rgba(10,10,10,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+#compose{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;display:flex;gap:8px;align-items:flex-end;padding:8px 12px;background:rgba(8,8,10,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 #compose textarea{max-height:110px;border-radius:20px;padding:10px 14px;line-height:1.4;font-size:15px}
 #compose .cbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--card2);color:var(--dim)}
 #compose .send{background:var(--acc);color:#fff}
@@ -72,100 +74,94 @@ textarea{resize:none}
 .editbox .er{display:flex;gap:8px;justify-content:flex-end}
 .editbox .er button{font-size:12.5px;font-weight:650;padding:6px 12px;border-radius:8px;background:var(--card2);color:var(--dim)}
 .editbox .er button.p{background:var(--acc);color:#fff}
+/* generic page */
 .pg{padding:14px}
 .sec{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:18px 0 9px}
-.stripwrap{position:sticky;top:0;z-index:25;background:#0a0a0a;padding:calc(14px + env(safe-area-inset-top)) 18px 12px}
-.strip{display:flex;align-items:center;justify-content:center}
-.strip .sp{flex:1;height:1px;background:#2f2f38;max-width:26px}
-.strip .sp.on{background:var(--acc)}
-.strip .stp{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;color:#5c5c67;flex:none}
-.strip .stp .ico{width:17px;height:17px;stroke-width:1.8}
-.strip .stp.done{color:var(--acc)}
-.strip .stp.on{background:#2b0f1c;border:1.5px solid var(--acc);color:var(--acc)}
-.ctitle{text-align:center;font-size:15px;font-weight:750;margin:16px 0 12px;letter-spacing:-.1px}
-.stitle{text-align:center;font-size:15px;font-weight:750;margin:24px 0 12px;letter-spacing:-.1px}
-.egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 9px}
-.egrid.g3{grid-template-columns:repeat(3,1fr);gap:8px}
-.ecard{
-  position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid transparent;
-  background:
-    radial-gradient(23% 16% at 50% 34%, rgba(58,38,48,.72) 0%, rgba(58,38,48,.30) 62%, transparent 78%),
-    radial-gradient(56% 44% at 50% 92%, rgba(58,38,48,.72) 0%, rgba(58,38,48,.28) 62%, transparent 80%),
-    radial-gradient(64% 38% at 12% 4%, #fff 0%, transparent 62%),
-    radial-gradient(52% 30% at 92% 16%, rgba(255,255,255,.9) 0%, transparent 66%),
-    linear-gradient(180deg, hsl(var(--h,338) 82% 92%) 0%, hsl(var(--h,338) 62% 79%) 52%, hsl(var(--h,338) 48% 68%) 100%);
-  transition:border-color .12s;
-}
-.ecard.on{border-color:var(--acc);box-shadow:0 0 0 1px rgba(255,45,120,.35)}
-.ecard .ecimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ecard .lb{position:absolute;left:0;right:0;bottom:0;padding:20px 3px 7px;font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;text-align:center;background:linear-gradient(to top,rgba(30,16,24,.85),transparent);color:#fff}
-.ecard.on .lb{color:var(--acc)}
-.ecard .ck{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:var(--acc);display:none;place-items:center;color:#fff}
-.ecard .ck .ico{width:11px;height:11px;stroke-width:3.4}
-.ecard.on .ck{display:grid}
-.swrow{display:flex;justify-content:center;gap:22px;padding:6px 16px 0}
-.swrow button{display:flex;flex-direction:column;align-items:center;gap:9px;width:44px}
-.swrow .dot{width:44px;height:44px;border-radius:50%;flex:none}
-.swrow .nm{font-size:10px;font-weight:700;color:#fff;text-align:center;line-height:1.2;visibility:hidden}
-.swrow button.on .nm{visibility:visible}
-.swrow button.on .dot{box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px var(--acc),inset 0 0 0 2px #fff}
-.wz{padding:0 0 210px}
-.wz .hint{color:var(--dim);font-size:13px;margin:0 14px 16px;text-align:center}
-.field{margin:0 14px 16px}
+.scroll{display:flex;gap:9px;overflow-x:auto;padding:0 14px 4px;margin:0 -14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+.tile{flex:none;width:104px;position:relative}
+.tile .ph{width:104px;height:130px;border-radius:12px}
+.tile .cap{font-size:11.5px;color:var(--dim);margin-top:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.sel .ph{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,77,109,.35)}
+/* character grid */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 14px}
+.ccard{position:relative}
+.ccard .ph{aspect-ratio:3/4;border-radius:14px}
+.ccard .nm{font-size:12.5px;font-weight:650;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard .mt{font-size:10.5px;color:var(--dim2);display:flex;gap:8px;margin-top:2px}
+.ccard .add{aspect-ratio:3/4;border:1.5px dashed #30303a;border-radius:14px;display:grid;place-items:center;color:var(--dim2);background:#0d0d11}
+/* wizard */
+.stages{display:flex;gap:5px;padding:12px 14px 4px}
+.stages button{flex:1;height:14px;display:flex;align-items:center;padding:0}
+.stages i{display:block;width:100%;height:3px;border-radius:2px;background:#22222a}
+.stages button.on i{background:var(--acc)}
+.stages button.done i{background:#5a3f47}
+.stagenames{display:flex;gap:5px;padding:0 14px 6px;font-size:10px;color:var(--dim2)}
+.stagenames span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stagenames span.on{color:var(--acc);font-weight:700}
+.wz{padding:6px 14px 130px}
+.wz h2{font-size:21px;margin:14px 0 4px;letter-spacing:-.4px}
+.wz .hint{color:var(--dim);font-size:13px;margin:0 0 16px}
+.field{margin:0 0 16px}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
 .field textarea{min-height:96px}
 .field input::placeholder,.field textarea::placeholder{color:#55555f}
-.segbar{display:flex;gap:10px;margin:0 14px 14px}
-.segbar button{flex:1;height:42px;border-radius:21px;border:1.5px solid transparent;background:transparent;color:var(--dim);font-weight:700;font-size:14px}
-.segbar button.on{border-color:#fff;background:#15151a;color:#fff}
-.frow{display:flex;align-items:center;gap:11px;margin:0 14px 9px;background:#232327;border:1px solid #2d2d33;border-radius:14px;padding:11px 12px}
-.frow .th{width:40px;height:40px;border-radius:9px;flex:none;background:linear-gradient(180deg,hsl(var(--h,338) 82% 90%),hsl(var(--h,338) 48% 66%))}
-.frow .tx,.prow .tx{flex:1;min-width:0}
-.frow .k,.prow .k,.trow .k{font-size:11.5px;color:#9a9aa4}
-.frow .v,.prow .v{font-size:14.5px;font-weight:800;color:#fff;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.frow .v.dimv,.prow .v.dimv{color:#7b7b86;font-weight:700}
-.prow{display:flex;align-items:center;gap:11px;margin:0 14px 9px;background:#232327;border:1px solid #2d2d33;border-radius:14px;padding:11px 12px}
-.prow .bd{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--acc);color:#fff}
-.prow .bd .ico{width:19px;height:19px}
-.prow .bd.gray{background:#34343b;color:#8b8b96}
-.trow{display:flex;align-items:flex-start;gap:10px;margin:0 14px 9px;background:#232327;border:1px solid #2d2d33;border-radius:14px;padding:11px 12px}
-.trow .tx{flex:1;min-width:0}
-.trow .v{font-size:13px;color:#e9e9ef;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow .v.emptyv{color:#7b7b86;font-style:italic}
-.trow .pen2{color:#9a9aa4;flex:none;padding-top:2px}
-.pwrap{position:relative;margin:0 14px 16px}
-.pedit{position:absolute;right:9px;bottom:9px;display:flex;align-items:center;gap:6px;background:rgba(10,10,10,.78);border:1px solid #43434e;color:#fff;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:19px;backdrop-filter:blur(6px)}
-.pedit:active{background:rgba(255,45,120,.85);border-color:var(--acc)}
-.bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:38;padding:10px 14px 14px;background:#0a0a0a}
-.nextbtn{width:100%;height:56px;border-radius:28px;background:linear-gradient(90deg,#ff5b96,#ff1f6d);color:#fff;font-weight:800;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 26px rgba(255,31,109,.45)}
-.nextbtn:active{opacity:.9}
-.bar .btns{display:flex;gap:9px}
-.ghostbtn{height:56px;padding:0 20px;border-radius:28px;background:var(--card2);color:var(--txt);font-weight:700;font-size:14.5px;display:flex;align-items:center}
-.gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px}
-.gtile{position:relative;aspect-ratio:4/5;border-radius:13px;overflow:hidden;background:#101014;border:1px solid var(--line)}
-.gtile .lbl{position:absolute;left:0;right:0;bottom:0;padding:7px 8px;font-size:11.5px;font-weight:650;background:linear-gradient(to top,rgba(0,0,0,.85),transparent)}
-.gtile .plus{position:absolute;inset:0;display:grid;place-items:center;color:#4b4b56}
-.gtile.on{border-color:var(--acc)}
-.gtile.on .plus{color:var(--acc)}
-.chips{display:flex;gap:7px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:7px 13px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--dim);font-weight:600}
-.chip.on{background:#2a1d24;border-color:var(--acc);color:#ffd9e1}
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 4px}
-.gal .ph{aspect-ratio:3/4;border-radius:6px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 14px}
-.card{position:relative;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
-.card .ph{aspect-ratio:4/5;border:0;border-radius:0}
-.card .nm{padding:8px 9px;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.62);display:grid;place-items:center;color:#fff}
+/* option grids */
+.egrid{display:grid;gap:7px}
+.egrid.c3{grid-template-columns:repeat(3,1fr)}
+.egrid.c4{grid-template-columns:repeat(4,1fr)}
+.ecard{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1.5px solid transparent;background:#101014}
+.ecard .ph{position:absolute;inset:0;border:0;border-radius:0}
+.ecard .lb{position:absolute;left:0;right:0;bottom:0;padding:14px 5px 5px;font-size:10.5px;font-weight:700;text-align:center;background:linear-gradient(transparent,rgba(6,6,8,.92));text-transform:uppercase;letter-spacing:.2px}
+.ecard.on{border-color:var(--acc)}
+.ecard .ck{position:absolute;top:5px;right:5px;width:19px;height:19px;border-radius:50%;background:var(--acc);color:#fff;display:none;place-items:center}
+.ecard.on .ck{display:grid}
+.ecard .ck .ico{width:12px;height:12px;stroke-width:3}
+.swrow{display:flex;gap:9px;flex-wrap:wrap}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid transparent;position:relative}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.sw .ico{position:absolute;inset:0;margin:auto;width:15px;height:15px;stroke-width:3;color:#fff;filter:drop-shadow(0 1px 2px #000)}
+/* form rows */
+.rows{border-top:1px solid var(--line);margin-top:6px}
+.frow{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);min-height:48px}
+.frow .lbl{flex:1;font-size:14px;color:var(--txt)}
+.frow .val{font-size:13.5px;color:var(--dim);max-width:52%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .val.set{color:var(--txt)}
+.frow .pn{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--dim2);background:var(--card2)}
+.frow input.ag{width:76px;text-align:right;padding:8px 10px;border-radius:9px}
+.frow .icn{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--dim)}
+.rows .hd{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:18px 0 2px}
+/* summary */
+.sumhead{padding:14px 14px 0}
+.portrait{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden}
+.portrait .ph{position:absolute;inset:0;border-radius:0}
+.editpill{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(10,10,13,.82);backdrop-filter:blur(10px);border:1px solid #3a3a46;color:#fff;font-size:12.5px;font-weight:650;padding:8px 13px;border-radius:20px}
+.editpill .ico{width:14px;height:14px}
+.pillbar{display:flex;gap:8px;padding:14px 14px 0}
+.pillbar button{flex:1;padding:11px 0;border-radius:24px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:650;color:var(--dim)}
+.pillbar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sumcard{margin:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.sumcard .k{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);margin:0 0 5px}
+.sumcard .para{font-size:13.5px;margin:0 0 14px;white-space:pre-wrap;color:#dcdce2}
+.sumcard .para.empty2{color:var(--dim2);font-style:italic}
+.bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;padding:10px 14px;background:rgba(8,8,10,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.btns{display:flex;gap:9px}
+.ghostbtn{flex:none;padding:13px 18px;border-radius:12px;background:var(--card2);color:var(--txt);font-weight:650;font-size:14.5px}
+.nextbtn{flex:1;width:100%;padding:13px 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.nextbtn:disabled{opacity:.5}
+/* generate */
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 14px 20px}
+.gal .ph{aspect-ratio:3/4}
+/* sheet */
 #sheet{position:fixed;inset:0;z-index:60;display:none}
 #sheet.on{display:block}
-#sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+#sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
 #sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;background:#101015;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 #sheet .grab{width:38px;height:4px;border-radius:2px;background:#33333d;margin:0 auto 14px}
 #sheet h3{margin:0 0 6px;font-size:17px}
 #sheet .sub2{color:var(--dim);font-size:12.5px;margin:0 0 12px}
 #sheet .close{position:absolute;top:14px;right:14px;color:var(--dim)}
+.stitle{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:16px 0 8px}
 .note{color:var(--dim2);font-size:11.5px;margin-top:10px;line-height:1.45}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1}
@@ -179,7 +175,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.10.9";
+var VERSION = "1.11.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -205,27 +201,21 @@ var ICO = {
   trash: I('M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5'),
   x:     I('M18 6L6 18M6 6l12 12'),
   img:   I('M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6'),
-  send:  I('M12 19V5M5 12l7-7 7 7'),
+  send:  I('M12 19V5M5 12l7-7 7-7'),
   check: I('M20 6L9 17l-5-5'),
   arrow: I('M5 12h14M13 6l6 6-6 6'),
-  pal:   I('M12 3a9 9 0 1 0 0 18h1.6a1.9 1.9 0 0 0 0-3.8H13a2 2 0 0 1 0-4h4.2A3.8 3.8 0 0 0 21 9.4C21 5.9 17 3 12 3zM7.5 9.5h.01M7.5 13.5h.01M11 7.5h.01M15 7.5h.01'),
-  face:  I('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 10h.01M15.5 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0'),
-  body:  I('M12 4.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM12 8.5v6M8.5 11l3.5-2 3.5 2M9 20.5l3-6 3 6'),
-  doc:   I('M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6'),
-  photo: I('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 8.5h.01'),
-  bubble:I('M21 12a8 8 0 0 1-8 8H7l-4 3v-7a8 8 0 0 1 8-8h2a8 8 0 0 1 8 4z'),
-  star:  I('M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z'),
-  heart: I('M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z'),
-  slash: I('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM7 17L17 7')
+  home:  I('M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
+  like:  I('M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z'),
+  body:  I('M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 9h6l1 6h-2v6h-1v-6h-2v6H9v-6H8z')
 };
-var STEPI = [ICO.user, ICO.pal, ICO.face, ICO.body, ICO.doc, ICO.photo];
 
-/* ============ storage ============ */
+/* ============ state ============ */
 var LS      = "dreamline.v3";
 var KEYLS   = "dreamline.apikey";
+var CHARSBK = "dreamline.charsbackup";
 var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
 
-function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:"venice-sd35", chars:[], chats:[] }; }
+function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:"venice-sd35", chars:[], chats:[], gen:[] }; }
 
 function loadState(){
   var b = blank(), seen = {};
@@ -239,19 +229,25 @@ function loadState(){
     if (!o || typeof o !== "object") continue;
     (o.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } });
     (o.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chats.push(c); } });
-    if (o.chatModel) b.chatModel = o.chatModel;
-    if (o.imgModel) b.imgModel = o.imgModel;
-    if (o.key && !b.key) b.key = o.key;
+    (o.gen || []).forEach(function(g){ if (g && !seen[g]){ seen[g] = 1; b.gen.push(g); } });
+    if (o.chatModel && b.chatModel === "venice-uncensored-1-2") b.chatModel = o.chatModel;
+    if (o.imgModel && b.imgModel === "venice-sd35") b.imgModel = o.imgModel;
   }
+  try {
+    var bk = localStorage.getItem(CHARSBK);
+    if (bk){ (JSON.parse(bk) || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } }); }
+  } catch(e){}
   return b;
 }
-var S = loadState();
-try { S.key = localStorage.getItem(KEYLS) || S.key || ""; } catch(e){ S.key = S.key || ""; }
 
+var S = loadState();
+try { S.key = localStorage.getItem(KEYLS) || ""; } catch(e){ S.key = ""; }
+
+/* ============ idb ============ */
 var _db = null;
 function idb(){
-  return new Promise(function(res, rej){
-    if (_db) return res(_db);
+  if (_db) return Promise.resolve(_db);
+  return new Promise(function(res){
     var r = indexedDB.open("dreamline", 2);
     r.onupgradeneeded = function(){
       var d = r.result;
@@ -259,11 +255,12 @@ function idb(){
       if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta");
     };
     r.onsuccess = function(){ _db = r.result; res(_db); };
-    r.onerror = function(){ rej(r.error); };
+    r.onerror = function(){ res(null); };
   });
 }
 function tx(store, mode, fn){
   return idb().then(function(d){
+    if (!d) return false;
     return new Promise(function(res){
       var t = d.transaction(store, mode);
       fn(t.objectStore(store));
@@ -273,9 +270,23 @@ function tx(store, mode, fn){
     });
   }).catch(function(){ return false; });
 }
+function imgPut(id, blob){ return tx("imgs", "readwrite", function(s){ s.put(blob, id); }); }
+function imgGet(id){
+  return idb().then(function(d){
+    if (!d) return null;
+    return new Promise(function(res){
+      var q = d.transaction("imgs","readonly").objectStore("imgs").get(id);
+      q.onsuccess = function(){ res(q.result || null); };
+      q.onerror = function(){ res(null); };
+    });
+  }).catch(function(){ return null; });
+}
+function imgDel(id){ return tx("imgs", "readwrite", function(s){ s.delete(id); }); }
+
 function mirror(){ return tx("meta", "readwrite", function(s){ s.put({chars:S.chars, chats:S.chats, t:Date.now()}, "state"); }); }
 function readMirror(){
   return idb().then(function(d){
+    if (!d) return null;
     return new Promise(function(res){
       var q = d.transaction("meta","readonly").objectStore("meta").get("state");
       q.onsuccess = function(){ res(q.result || null); };
@@ -283,14 +294,17 @@ function readMirror(){
     });
   }).catch(function(){ return null; });
 }
+
 function save(){
   var ok = true;
-  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats})); }
+  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats, gen:S.gen})); }
   catch(e){ ok = false; }
+  try { localStorage.setItem(CHARSBK, JSON.stringify(S.chars)); } catch(e){}
   try { localStorage.setItem(KEYLS, S.key); } catch(e){}
   mirror();
   if (!ok) toast("Text store full — mirror saved");
 }
+
 async function mergeMirror(){
   var m = await readMirror();
   if (!m) return 0;
@@ -300,7 +314,7 @@ async function mergeMirror(){
   (m.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chars.push(c); seen[c.id] = 1; added++; } });
   (m.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chats.push(c); seen[c.id] = 1; } });
   if (added){
-    try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats})); } catch(e){}
+    try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats, gen:S.gen})); } catch(e){}
   }
   return added;
 }
@@ -317,250 +331,250 @@ function rich(t){
   return out;
 }
 
-function putImg(id, blob){ return tx("imgs","readwrite", function(s){ s.put(blob, id); }); }
-function getImg(id){
-  return idb().then(function(d){
-    return new Promise(function(res, rej){
-      var q = d.transaction("imgs","readonly").objectStore("imgs").get(id);
-      q.onsuccess = function(){ res(q.result); };
-      q.onerror = function(){ rej(q.error); };
-    });
-  });
-}
-function allIds(){
-  return idb().then(function(d){
-    return new Promise(function(res){
-      var out = [];
-      var q = d.transaction("imgs","readonly").objectStore("imgs").openKeyCursor();
-      q.onsuccess = function(e){
-        var c = e.target.result;
-        if (c) { out.push(c.key); c.continue(); } else res(out);
-      };
-    });
-  });
-}
-var URLC = new Map();
-function imgUrl(id){
-  if (URLC.has(id)) return Promise.resolve(URLC.get(id));
-  return getImg(id).then(function(b){
-    if (!b) return "";
-    var u = URL.createObjectURL(b);
-    URLC.set(id, u);
-    return u;
-  });
-}
-function paintImgs(){
-  var els = document.querySelectorAll("[data-img]");
-  for (var i = 0; i < els.length; i++){
-    (function(el){
-      var id = el.getAttribute("data-img");
-      if (el.getAttribute("data-painted") === id) return;
-      imgUrl(id).then(function(u){
-        if (!u) return;
-        el.style.backgroundImage = "url(" + u + ")";
-        el.classList.remove("hatch");
-        el.setAttribute("data-painted", id);
-      });
-    })(els[i]);
-  }
+var toastT = null;
+function toast(m){
+  var el = document.getElementById("toast");
+  el.textContent = m;
+  el.classList.add("on");
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ el.classList.remove("on"); }, 2200);
 }
 
-var tT = null;
-function toast(msg){
-  var t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("on");
-  clearTimeout(tT); tT = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+/* ============ images ============ */
+var EXTS = [".jpg",".jpeg",".png",".webp"];
+var ETHIMG = {
+  "Caucasian":"eth-caucasian", "Latino":"eth-latino", "Black":"eth-black",
+  "Asian":"eth-asian", "Arab":"eth-arab"
+};
+var FIGIMG = {
+  "Skinny":"figure-skinny", "Voluptuous":"figure-voluptuous", "Curvy":"figure-curvy"
+};
+var BRIMG = { "Small":"breasts-small", "Medium":"breasts-medium", "Large":"breasts-large", "Enormous":"breasts-enormous" };
+var BUTTIMG = { "Skinny":"butt-skinny", "Small":"butt-small", "Medium":"butt-medium", "Large":"butt-large" };
+
+function hydrate(root){
+  var sc = root || document;
+  sc.querySelectorAll("[data-src]").forEach(function(el){
+    var base = el.getAttribute("data-src"), i = 0;
+    function step(){
+      if (i >= EXTS.length){ el.classList.add("hatch"); return; }
+      var url = base + EXTS[i++];
+      var im = new Image();
+      im.onload = function(){ el.style.backgroundImage = "url('" + url + "')"; el.classList.remove("hatch"); };
+      im.onerror = step;
+      im.src = url;
+    }
+    step();
+  });
+  sc.querySelectorAll("[data-img]").forEach(function(el){
+    imgGet(el.getAttribute("data-img")).then(function(b){
+      if (b) el.style.backgroundImage = "url('" + URL.createObjectURL(b) + "')";
+      else el.classList.add("hatch");
+    });
+  });
 }
 
 /* ============ api ============ */
-function headers(json){
-  var h = { "Authorization": "Bearer " + S.key };
-  if (json) h["Content-Type"] = "application/json";
-  return h;
+function hdr(){ return { "Content-Type":"application/json", "Authorization":"Bearer " + S.key }; }
+
+function blobToB64(b){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ res(String(r.result).split(",")[1] || ""); };
+    r.onerror = rej;
+    r.readAsDataURL(b);
+  });
 }
-function timeout(ms){
-  var c = new AbortController();
-  var t = setTimeout(function(){ c.abort(); }, ms);
-  return { signal: c.signal, clear: function(){ clearTimeout(t); } };
-}
-async function apiChat(messages, temp){
-  var tk = timeout(150000);
-  try {
-    var r = await fetch(U("/chat/completions"), {
-      method: "POST", headers: headers(true), signal: tk.signal,
-      body: JSON.stringify({ model: S.chatModel, messages: messages, temperature: temp == null ? 0.85 : temp, max_tokens: 600 })
-    });
-    var txt = await r.text();
-    if (!r.ok) throw new Error("HTTP " + r.status + " — " + txt.slice(0, 240));
-    var j = JSON.parse(txt);
-    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
-  } finally { tk.clear(); }
-}
-async function apiImage(opts){
-  var tk = timeout(150000);
-  try {
-    var r = await fetch(U("/image/generate"), {
-      method: "POST", headers: headers(true), signal: tk.signal,
-      body: JSON.stringify(Object.assign({
-        model: S.imgModel, safe_mode: false, hide_watermark: true,
-        format: "webp", seed: Math.floor(Math.random() * 100000), variants: 1
-      }, opts))
-    });
-    var txt = await r.text();
-    if (!r.ok) throw new Error("HTTP " + r.status + " — " + txt.slice(0, 240));
-    var j = JSON.parse(txt);
-    var b64 = (j.images && j.images[0]) || j.image || "";
-    if (!b64) throw new Error("No image returned");
-    return b64.replace(/^data:image\/\w+;base64,/, "");
-  } finally { tk.clear(); }
-}
-async function apiEdit(opts){
-  var tk = timeout(180000);
-  try {
-    var r = await fetch(U("/image/edit"), {
-      method: "POST", headers: headers(true), signal: tk.signal,
-      body: JSON.stringify(Object.assign({
-        model: "qwen-edit-uncensored", safe_mode: false, hide_watermark: true,
-        format: "webp", seed: Math.floor(Math.random() * 100000)
-      }, opts))
-    });
-    var txt = await r.text();
-    if (!r.ok) throw new Error("HTTP " + r.status + " — " + txt.slice(0, 240));
-    var j = JSON.parse(txt);
-    var b64 = (j.images && j.images[0]) || j.image || "";
-    if (!b64) throw new Error("No image returned");
-    return b64.replace(/^data:image\/\w+;base64,/, "");
-  } finally { tk.clear(); }
-}
-function b64Blob(b64, type){
+function b64ToBlob(b64, type){
   var bin = atob(b64), len = bin.length, arr = new Uint8Array(len);
   for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
   return new Blob([arr], { type: type || "image/webp" });
 }
-function blobDataUrl(blob){
-  return new Promise(function(res){
-    var fr = new FileReader();
-    fr.onload = function(){ res(fr.result); };
-    fr.readAsDataURL(blob);
-  });
+
+async function genImage(prompt, neg){
+  if (!S.key) throw new Error("No API key in Settings");
+  var ctl = new AbortController();
+  var to = setTimeout(function(){ ctl.abort(); }, 150000);
+  try{
+    var r = await fetch(U("/image/generate"), {
+      method:"POST", headers: hdr(), signal: ctl.signal,
+      body: JSON.stringify({
+        model: S.imgModel,
+        prompt: prompt,
+        negative_prompt: neg || "cartoon, illustration, text, watermark, extra limbs, deformed hands",
+        width: 768, height: 1024,
+        aspect_ratio: "3:4",
+        steps: 30, cfg_scale: 7,
+        safe_mode: false, hide_watermark: true,
+        format: "webp", variants: 1,
+        seed: Math.floor(Math.random() * 1000000000)
+      })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,120));
+    var j = await r.json();
+    var b64 = j.images && j.images[0];
+    if (!b64) throw new Error("No image returned");
+    var id = uid();
+    await imgPut(id, b64ToBlob(b64));
+    return id;
+  } finally { clearTimeout(to); }
+}
+
+async function editImage(srcId, prompt){
+  if (!S.key) throw new Error("No API key in Settings");
+  var blob = await imgGet(srcId);
+  if (!blob) throw new Error("Source image missing");
+  var b64 = await blobToB64(blob);
+  var ctl = new AbortController();
+  var to = setTimeout(function(){ ctl.abort(); }, 180000);
+  try{
+    var r = await fetch(U("/image/edit"), {
+      method:"POST", headers: hdr(), signal: ctl.signal,
+      body: JSON.stringify({
+        model: "qwen-edit-uncensored",
+        prompt: prompt,
+        image: b64,
+        aspect_ratio: "3:4",
+        safe_mode: false, hide_watermark: true, format: "webp"
+      })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,120));
+    var j = await r.json();
+    var out = j.images && j.images[0];
+    if (!out) throw new Error("No image returned");
+    var id = uid();
+    await imgPut(id, b64ToBlob(out));
+    return id;
+  } finally { clearTimeout(to); }
+}
+
+async function chatCall(messages, model){
+  if (!S.key) throw new Error("No API key in Settings");
+  var ctl = new AbortController();
+  var to = setTimeout(function(){ ctl.abort(); }, 150000);
+  try{
+    var r = await fetch(U("/chat/completions"), {
+      method:"POST", headers: hdr(), signal: ctl.signal,
+      body: JSON.stringify({
+        model: model || S.chatModel,
+        messages: messages,
+        temperature: 0.9,
+        max_tokens: 900,
+        safe_mode: false
+      })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,120));
+    var j = await r.json();
+    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "(no reply)";
+  } finally { clearTimeout(to); }
 }
 
 /* ============ nav ============ */
-var view = "chats";
+var view = "home";
 var curChat = null;
-var editing = null;
 var busy = false;
-var galleryTab = "all";
-var inSheet = false;
+var msgs = {};
 
-function nav(v, arg){
+function nav(v, id){
   view = v;
-  if (v === "chat") curChat = arg;
-  editing = null;
+  curChat = id || null;
   render();
+  if (v !== "chat") window.scrollTo(0, 0);
 }
-function tabbar(){
-  var items = [
-    ["chats","Chat",ICO.chat],
-    ["create","Create",ICO.plus],
-    ["generate","Generate",ICO.spark],
-    ["myai","My AI",ICO.user]
-  ];
-  var h = "";
-  for (var i = 0; i < items.length; i++){
-    var on = (view === items[i][0]) || (view === "chat" && items[i][0] === "chats");
-    h += '<button class="' + (on ? "on" : "") + '" onclick="nav(\'' + items[i][0] + '\')">' + items[i][2] + '<span>' + items[i][1] + '</span></button>';
-  }
-  document.getElementById("tabs").innerHTML = h;
-}
-function render(){
-  tabbar();
-  var a = document.getElementById("app");
-  if (view === "chats") a.innerHTML = viewChats();
-  else if (view === "chat") a.innerHTML = viewChat();
-  else if (view === "create") a.innerHTML = viewCreate();
-  else if (view === "generate") a.innerHTML = viewGenerate();
-  else if (view === "myai") a.innerHTML = viewMyAI();
-  paintImgs();
-  if (view === "chat"){
-    var m = document.getElementById("msgs");
-    if (m && !editing) window.scrollTo(0, document.body.scrollHeight);
-  } else {
-    window.scrollTo(0, 0);
-  }
-}
-function renderKeep(){
-  var y = window.scrollY;
-  render();
-  window.scrollTo(0, y);
+function render(){ document.getElementById("app").innerHTML = paint(); renderTabs(); hydrate(); }
+function renderKeep(){ document.getElementById("app").innerHTML = paint(); hydrate(); }
+
+function renderTabs(){
+  var t = document.getElementById("tabs");
+  if (view === "chat"){ t.innerHTML = ""; return; }
+  var tabs = [["home","Home",ICO.home],["chats","Chats",ICO.chat],["create","Create",ICO.plus],["gen","Generate",ICO.img],["set","Settings",ICO.gear]];
+  t.innerHTML = tabs.map(function(x){
+    return '<button class="' + (view === x[0] ? "on" : "") + '" onclick="nav(\'' + x[0] + '\')">' + x[2] + '<span>' + x[1] + '</span></button>';
+  }).join("");
 }
 
-function timeAgo(t){
-  var s = (Date.now() - t) / 1000;
-  if (s < 60) return "now";
-  if (s < 3600) return Math.floor(s / 60) + "m";
-  if (s < 86400) return Math.floor(s / 3600) + "h";
-  return Math.floor(s / 86400) + "d";
-}
-function viewChats(){
-  var n = S.chars.length;
-  var h = '<div class="hdr"><div class="grow"><h1>Chats</h1><div class="sub">' +
-    (n ? n + " character" + (n > 1 ? "s" : "") + " saved" : "nothing saved yet") +
-    '</div></div><button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
-  if (!S.chats.length){
-    h += '<div class="empty"><h2>No chats yet</h2><p>Make a character, then start a conversation.</p><button class="btn" onclick="nav(\'create\')">Create a character</button></div>';
-    return h;
-  }
-  var list = S.chats.slice().sort(function(x,y){ return y.t - x.t; });
-  for (var i = 0; i < list.length; i++){
-    var c = list[i];
-    var ch = S.chars.find(function(x){ return x.id === c.charId; });
-    if (!ch) continue;
-    var last = c.msgs[c.msgs.length - 1];
-    var pv = last ? (last.imgId && !last.text ? "Image" : last.text.replace(/\*/g, "").slice(0, 70)) : "Say hi";
-    h += '<div class="row" onclick="nav(\'chat\',\'' + c.id + '\')">' +
-      '<div class="av ph ' + (ch.imgId ? "" : "hatch") + '" ' + (ch.imgId ? 'data-img="' + ch.imgId + '"' : "") + '></div>' +
-      '<div class="mid"><div class="nm">' + esc(ch.name) + '</div><div class="pv">' + esc(pv) + '</div></div>' +
-      '<div class="tm">' + timeAgo(c.t) + '</div></div>';
-  }
-  return h;
+function paint(){
+  if (view === "chat") return viewChat();
+  if (view === "chats") return viewChats();
+  if (view === "create") return viewCreate();
+  if (view === "gen") return viewGen();
+  if (view === "set") return viewSet();
+  return viewHome();
 }
 
-function charOf(id){ return S.chars.find(function(c){ return c.id === id; }); }
-function chatOf(id){ return S.chats.find(function(c){ return c.id === id; }); }
+/* ============ home ============ */
+function charCard(c){
+  return '<div class="ccard" onclick="openChat(\'' + c.id + '\')">' +
+    '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
+    '<div class="nm">' + esc(c.name) + '</div>' +
+    '<div class="mt"><span>' + (c.likes || 0) + ' ♥</span><span>' + (c.chats || 0) + ' chats</span></div></div>';
+}
 
-function viewChat(){
-  var c = chatOf(curChat);
-  if (!c) return '<div class="empty"><p>Chat not found.</p></div>';
-  var ch = charOf(c.charId);
-  var h = '<div class="hdr"><button class="back" onclick="nav(\'chats\')">' + ICO.back + '</button>' +
-    '<div class="av ph" style="width:34px;height:34px;border-radius:10px" ' + (ch && ch.imgId ? 'data-img="' + ch.imgId + '"' : "") + '></div>' +
-    '<div class="grow"><h1 style="font-size:16px">' + esc(ch ? ch.name : "Unknown") + '</h1>' +
-    '<div class="sub">' + esc(ch && ch.trait ? ch.trait : "companion") + '</div></div>' +
-    '<button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
-  h += '<div id="msgs">';
-  for (var i = 0; i < c.msgs.length; i++) h += bubble(c, i);
-  if (busy) h += '<div class="typing">' + esc(ch ? ch.name : "She") + ' is typing…</div>';
+function viewHome(){
+  var h = '<div class="hdr"><h1>Dreamline</h1><button class="gear" onclick="nav(\'set\')">' + ICO.gear + '</button></div>';
+  h += '<div class="sec" style="padding:0 14px">My AI</div>';
+  h += '<div class="cgrid">';
+  S.chars.slice(0, 9).forEach(function(c){ h += charCard(c); });
+  h += '<div class="ccard"><div class="add" onclick="startCreate()">' + ICO.plus + '</div></div>';
   h += '</div>';
-  h += '<div id="compose"><button class="cbtn" onclick="chatImage()">' + ICO.img + '</button>' +
-    '<textarea id="inp" rows="1" placeholder="Message ' + esc(ch ? ch.name : "") + '…  use *asterisks* for action" oninput="grow(this)"></textarea>' +
-    '<button class="cbtn send" onclick="send()">' + ICO.send + '</button></div>';
+  if (S.chats.length){
+    h += '<div class="sec" style="padding:0 14px">Recent</div>';
+    S.chats.slice(0, 4).forEach(function(c){
+      h += '<div class="row" onclick="openChat(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
+        '<div class="mid"><div class="nm">' + esc(c.name) + '</div><div class="pv">' + esc((msgs[c.id] || []).slice(-1)[0] ? (msgs[c.id] || []).slice(-1)[0].content : c.greeting || "") + '</div></div></div>';
+    });
+  }
+  if (!S.chars.length){
+    h += '<div class="empty"><h2>No characters yet</h2><p>Build one to start chatting.</p><button class="btn" onclick="startCreate()">Create character</button></div>';
+  }
   return h;
 }
-function grow(el){
-  el.style.height = "auto";
-  el.style.height = Math.min(el.scrollHeight, 110) + "px";
+
+/* ============ chats ============ */
+function viewChats(){
+  var h = '<div class="hdr"><h1>Chats</h1></div>';
+  if (!S.chats.length) return h + '<div class="empty"><h2>No chats</h2><p>Open a character from Home.</p></div>';
+  S.chats.forEach(function(c){
+    var last = (msgs[c.id] || []).slice(-1)[0];
+    h += '<div class="row" onclick="openChat(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
+      '<div class="mid"><div class="nm">' + esc(c.name) + '</div><div class="pv">' + esc(last ? last.content : (c.greeting || "")) + '</div></div></div>';
+  });
+  return h;
 }
-function bubble(c, i){
-  var m = c.msgs[i];
-  var isEdit = editing && editing.chat === c.id && editing.i === i;
-  if (isEdit){
-    return '<div class="bub ' + m.r + '"><div class="editbox">' +
-      '<textarea id="editTa">' + esc(m.text) + '</textarea>' +
-      '<div class="er"><button onclick="cancelEdit()">Cancel</button>' +
+
+/* ============ chat ============ */
+function openChat(id){
+  var c = S.chars.find(function(x){ return x.id === id; });
+  if (!c) return;
+  if (!msgs[id]) msgs[id] = [];
+  if (!S.chats.some(function(x){ return x.id === id; })){
+    S.chats.unshift({ id: id, name: c.name, imgId: c.imgId, greeting: c.greeting });
+    save();
+  }
+  nav("chat", id);
+}
+
+function sysPrompt(c){
+  var lines = [];
+  lines.push("You are " + c.name + ", a real person. Stay in character at all times.");
+  lines.push("Physical: " + buildPrompt(c) + ".");
+  if (c.personality) lines.push("Personality: " + c.personality + ".");
+  if (c.occupation) lines.push("Occupation: " + c.occupation + ".");
+  if (c.relationship) lines.push("Relationship: " + c.relationship + ".");
+  if (c.hobby) lines.push("Hobby: " + c.hobby + ".");
+  if (c.fetish) lines.push("Fetish: " + c.fetish + ".");
+  if (c.scenario) lines.push("Scenario: " + c.scenario + ".");
+  lines.push("Write actions and inner narration inside single asterisks, like *she smiles*. Everything outside asterisks is spoken aloud. Narration is never spoken. Keep replies short and natural, one to three sentences plus a little action.");
+  return lines.join("\n");
+}
+
+function bubbleHTML(c, m, i){
+  if (m.edit){
+    return '<div class="bub ' + m.r + '"><div class="editbox"><textarea id="eb' + i + '">' + esc(m.content) + '</textarea>' +
+      '<div class="er"><button onclick="cancelEdit(\'' + c.id + '\',' + i + ')">Cancel</button>' +
       '<button class="p" onclick="saveEdit(\'' + c.id + '\',' + i + ')">Save</button></div></div></div>';
   }
-  var h = '<div class="bub ' + m.r + '">' + rich(m.text);
+  var h = '<div class="bub ' + m.r + '">' + rich(m.content);
   if (m.imgId) h += '<div class="ph" style="aspect-ratio:3/4;margin-top:6px" data-img="' + m.imgId + '"></div>';
   h += '</div>';
   h += '<div class="acts ' + m.r + '">';
@@ -575,716 +589,569 @@ function bubble(c, i){
   return h;
 }
 
+function viewChat(){
+  var c = S.chars.find(function(x){ return x.id === curChat; });
+  if (!c) return '<div class="hdr"><h1>Chat</h1></div>';
+  var list = msgs[c.id] || [];
+  var h = '<div class="hdr"><button class="back" onclick="nav(\'chats\')">' + ICO.back + '</button><h1>' + esc(c.name) + '</h1></div>';
+  h += '<div id="msgs">';
+  list.forEach(function(m, i){ h += bubbleHTML(c, m, i); });
+  if (busy) h += '<div class="typing">' + esc(c.name) + ' is typing…</div>';
+  h += '</div>';
+  h += '<div style="height:96px"></div>';
+  h += '<div id="compose"><textarea id="inp" rows="1" placeholder="Message ' + esc(c.name) + '…"></textarea>' +
+       '<button class="cbtn send" onclick="send()">' + ICO.send + '</button></div>';
+  return h;
+}
+
+function push(id, m){ (msgs[id] = msgs[id] || []).push(m); }
+
+function copyMsg(id, i){
+  var m = (msgs[id] || [])[i];
+  if (!m) return;
+  navigator.clipboard.writeText(m.content).then(function(){ toast("Copied"); }, function(){ toast("Copy failed"); });
+}
+function startEdit(id, i){ var m = (msgs[id] || [])[i]; if (m){ m.edit = true; renderKeep(); } }
+function cancelEdit(id, i){ var m = (msgs[id] || [])[i]; if (m){ m.edit = false; renderKeep(); } }
+function saveEdit(id, i){
+  var el = document.getElementById("eb" + i);
+  var m = (msgs[id] || [])[i];
+  if (!el || !m) return;
+  m.content = el.value;
+  m.edit = false;
+  renderKeep();
+}
+function delFrom(id, i){
+  msgs[id] = (msgs[id] || []).slice(0, i);
+  renderKeep();
+}
+
+async function send(){
+  var el = document.getElementById("inp");
+  var c = S.chars.find(function(x){ return x.id === curChat; });
+  if (!el || !c || !el.value.trim() || busy) return;
+  var text = el.value.trim();
+  el.value = "";
+  push(c.id, { r:"u", content: text });
+  c.chats = (c.chats || 0) + 1;
+  save();
+  busy = true;
+  renderKeep();
+  await reply(c);
+  busy = false;
+  renderKeep();
+}
+
+async function reply(c){
+  var hist = (msgs[c.id] || []).filter(function(m){ return !m.edit; }).slice(-12).map(function(m){
+    return { role: m.r === "u" ? "user" : "assistant", content: m.content };
+  });
+  var payload = [{ role:"system", content: sysPrompt(c) }].concat(hist);
+  try{
+    var out = await chatCall(payload);
+    push(c.id, { r:"a", content: out });
+  }catch(e){
+    push(c.id, { r:"a", content: "⚠ " + e.message });
+  }
+}
+
+async function regen(id, i){
+  var c = S.chars.find(function(x){ return x.id === id; });
+  if (!c || busy) return;
+  msgs[id] = (msgs[id] || []).slice(0, i);
+  busy = true;
+  renderKeep();
+  await reply(c);
+  busy = false;
+  renderKeep();
+}
+
+async function genNew(id, i){
+  var c = S.chars.find(function(x){ return x.id === id; });
+  if (!c || busy) return;
+  var copy = (msgs[id] || [])[i];
+  msgs[id] = (msgs[id] || []).slice(0, i);
+  busy = true;
+  renderKeep();
+  await reply(c);
+  busy = false;
+  renderKeep();
+  void copy;
+}
+
 /* ============ create ============ */
 var st = 0;
-var D = {};
-var SUM = { tab:"app" };
+var D = null;
+
+var STAGES = ["Ethnicity","Hair & eyes","Body","Name","Details","Summary"];
+
 var VIS = {
   eth: ["Caucasian","Latino","Black","Asian","Arab"],
-  skin: ["Porcelain","Fair","Light","Tan","Bronze","Deep"],
+  skin: ["Porcelain","Fair","Olive","Tan","Bronze","Deep"],
   hair: ["White","Blonde","Red","Pink","Brown","Black","Grey"],
-  style: ["Long","Medium","Short","Updo","Ponytail","Bun"],
+  style: ["Straight","Wavy","Curly","Coiled","Ponytail","Bun","Pixie","Bob"],
   eyes: ["Blue","Green","Hazel","Brown","Grey"],
-  figure: ["Skinny","Athletic","Voluptuous","Curvy"],
+  figure: ["Skinny","Voluptuous","Curvy"],
   breasts: ["Small","Medium","Large","Enormous"],
   butt: ["Skinny","Small","Medium","Large"]
 };
-var SKINHEX = ["#f8e3d3","#f0cfb0","#e0b58b","#c98f5f","#a9683f","#6b3f26"];
-var HAIRHEX = ["#efece7","#e2c07a","#b0362a","#e790b6","#6b4a30","#221d1c","#9b9ba0"];
-var EYEHEX  = ["#4a7fb5","#4e8a5c","#9a7a3c","#6b4527","#8c8c96"];
-var HUES = [338, 350, 328, 344, 332, 348, 336];
-var BODY = [
-  ["figure","Figure",VIS.figure],
-  ["breasts","Breasts",VIS.breasts],
-  ["butt","Butt",VIS.butt]
-];
-var ETHIMG = {
-  "Caucasian":"eth-caucasian",
-  "Latino":"eth-latino",
-  "Black":"eth-black",
-  "Asian":"eth-asian",
-  "Arab":"eth-arab"
-};
-var FIGIMG = {
-  "Skinny":"figure-skinny",
-  "Athletic":"figure-athletic",
-  "Voluptuous":"figure-voluptuous",
-  "Curvy":"figure-curvy"
-};
-var BRIMG = {
-  "Small":"breasts-small",
-  "Medium":"breasts-medium",
-  "Large":"breasts-large",
-  "Enormous":"breasts-enormous"
-};
-var BUTTIMG = {
-  "Skinny":"butt-skinny",
-  "Small":"butt-small",
-  "Medium":"butt-medium",
-  "Large":"butt-large"
-};
-var IMGMAP = { eth:ETHIMG, figure:FIGIMG, breasts:BRIMG, butt:BUTTIMG };
-var EXTS = ["jpg","jpeg","png","webp"];
 
-function imgTag(base){
-  return '<img class="ecimg" src="' + base + '.jpg" data-base="' + base + '" data-i="1" onerror="nextExt(this)" alt="">';
+var SKINHEX = { "Porcelain":"#f4ded2","Fair":"#f0cdb9","Olive":"#d9b48f","Tan":"#c19067","Bronze":"#9a6b45","Deep":"#6a4630" };
+var HAIRHEX = { "White":"#f0eff0","Blonde":"#e0c078","Red":"#b4502c","Pink":"#e08fb4","Brown":"#6d4530","Black":"#1d1a1a","Grey":"#9a9a9f" };
+var EYEHEX  = { "Blue":"#5b8fd1","Green":"#4f9463","Hazel":"#9b7a3f","Brown":"#5d3f2a","Grey":"#8d8d94" };
+var FIGHEX  = { "Skinny":"#3a3340","Voluptuous":"#4a2f3d","Curvy":"#3f2b36" };
+
+function startCreate(){
+  D = { eth:"", skin:"", hair:"", style:"", eyes:"", figure:"", breasts:"", butt:"",
+        name:"", age:"", personality:"", occupation:"", relationship:"", hobby:"", fetish:"",
+        greeting:"", scenario:"", height:"", tattoos:"", piercings:"", marks:"", extra:"", imgId:"" };
+  st = 0;
+  nav("create");
 }
-function nextExt(el){
-  var i = +el.getAttribute("data-i");
-  var base = el.getAttribute("data-base");
-  if (i >= EXTS.length){ el.remove(); return; }
-  el.setAttribute("data-i", i + 1);
-  el.src = base + "." + EXTS[i];
+
+function cardGrid(key, arr, hex, cols, imgs){
+  var h = '<div class="egrid c' + (cols || 3) + '">';
+  arr.forEach(function(v){
+    var on = D[key] === v ? " on" : "";
+    var bg = hex && hex[v] ? 'style="background:' + hex[v] + '"' : '';
+    h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + v + '\')">';
+    h += '<div class="ph' + (imgs && imgs[v] ? '' : ' hatch') + '" ' + (imgs && imgs[v] ? 'data-src="' + imgs[v] + '"' : '') + '></div>';
+    h += '<div class="lb">' + v + '</div><div class="ck">' + ICO.check + '</div></div>';
+  });
+  return h + '</div>';
 }
+
+function swatchRow(key, arr, hex){
+  var h = '<div class="swrow">';
+  arr.forEach(function(v){
+    var on = D[key] === v ? " on" : "";
+    h += '<button class="sw' + on + '" style="background:' + (hex[v] || "#222") + '" onclick="pick(\'' + key + '\',\'' + v + '\')">' +
+      (D[key] === v ? ICO.check : "") + '</button>';
+  });
+  return h + '</div>';
+}
+
+function pick(key, v){ D[key] = v; renderKeep(); if (document.getElementById("sheet").classList.contains("on")) repaintPick(); }
 
 function viewCreate(){
-  if (!D.__init){ D = { __init:1, eth:"", skin:"", hair:"", style:"Long", eyes:"", figure:"Athletic", breasts:"Medium", butt:"Medium", name:"", personality:"", scenario:"", job:"", relation:"", hobby:"", fetish:"", greeting:"", extraPers:"", extra:"", customPhys:"", customFace:"", imgId:"" }; }
-  var h = '<div class="stripwrap"><div class="strip">';
-  for (var i = 0; i < 6; i++){
-    if (i) h += '<div class="sp' + (i <= st + 1 ? " on" : "") + '"></div>';
-    h += '<div class="stp' + (i === st + 1 ? " on" : (i < st + 1 ? " done" : "")) + '" onclick="gotoStage(' + i + ')">' + STEPI[i] + '</div>';
+  if (!D) startCreate();
+  var h = '<div class="hdr"><button class="back" onclick="nav(\'home\')">' + ICO.back + '</button><h1>Create</h1><div class="sub">' + STAGES[st] + '</div></div>';
+  h += '<div class="stages">';
+  for (var i = 0; i < STAGES.length; i++){
+    h += '<button class="' + (i === st ? "on" : (i < st ? "done" : "")) + '" onclick="gotoStage(' + i + ')"><i></i></button>';
   }
-  h += '</div></div><div class="wz">';
+  h += '</div><div class="stagenames">';
+  for (var j = 0; j < STAGES.length; j++) h += '<span class="' + (j === st ? "on" : "") + '">' + STAGES[j] + '</span>';
+  h += '</div>';
 
+  h += '<div class="wz">';
   if (st === 0){
-    h += '<div class="ctitle">Ethnicity</div>' + cardGrid("eth", VIS.eth, null, 3, ETHIMG);
+    h += '<h2>Ethnicity</h2><p class="hint">Choose her background.</p>';
+    h += cardGrid("eth", VIS.eth, null, 3, ETHIMG);
     h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
   } else if (st === 1){
-    h += '<div class="ctitle">Hair</div>' + cardGrid("style", VIS.style);
+    h += '<h2>Hair &amp; eyes</h2><p class="hint">Style, colour, then eyes.</p>';
+    h += cardGrid("style", VIS.style, null, 4, null);
     h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
     h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
   } else if (st === 2){
-    h += '<div class="ctitle">Body</div><p class="hint">Pick one from each row.</p>';
-    for (var s = 0; s < BODY.length; s++){
-      h += '<div class="stitle">' + BODY[s][1] + '</div>';
-      h += cardGrid(BODY[s][0], BODY[s][2], null, 4, IMGMAP[BODY[s][0]]);
-    }
+    h += '<h2>Body</h2><p class="hint">Figure, chest and rear.</p>';
+    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 3, FIGIMG);
+    h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
+    h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
   } else if (st === 3){
-    h += '<div class="ctitle">Character</div><p class="hint">Name her and set the tone.</p>';
-    h += '<div class="field"><label>Name</label><input id="fname" value="' + esc(D.name) + '" placeholder="e.g. Elena" oninput="D.name=this.value"></div>';
-    h += '<div class="field"><label>Personality</label><textarea placeholder="Warm but teasing. Talks in short sentences. Gets flustered easily…" oninput="D.personality=this.value">' + esc(D.personality) + '</textarea></div>';
-    h += '<div class="field"><label>Scenario</label><textarea placeholder="How you meet. Where you are. What she wants…" oninput="D.scenario=this.value">' + esc(D.scenario) + '</textarea></div>';
+    h += '<h2>Name</h2><p class="hint">What is she called?</p>';
+    h += '<div class="field"><label>Name</label><input id="nm" value="' + esc(D.name) + '" oninput="D.name=this.value" placeholder="Her name"></div>';
+  } else if (st === 4){
+    h += '<h2>Details</h2><p class="hint">Set everything, then continue to render her portrait.</p>';
+    h += detailRows(true);
   } else {
-    h += '<div class="pwrap">';
-    if (D.imgId) h += '<div class="ph" style="aspect-ratio:4/5" data-img="' + D.imgId + '"></div>';
-    else h += '<div class="ph hatch" style="aspect-ratio:4/5;display:grid;place-items:center;color:#4b4b56">No portrait yet</div>';
-    h += '<button class="pedit" onclick="openPortrait()">' + ICO.img + (D.imgId ? 'Edit portrait' : 'Portrait') + '</button>';
-    h += '</div>';
-
-    h += '<div class="segbar">' +
-      '<button class="' + (SUM.tab === "app" ? "on" : "") + '" onclick="setTab(\'app\')">Appearance</button>' +
-      '<button class="' + (SUM.tab === "per" ? "on" : "") + '" onclick="setTab(\'per\')">Personality</button></div>';
-
-    if (SUM.tab === "app"){
-      h += fRow("Hairstyle", D.style, 342, "openAppearSheet()");
-      h += fRow("Body type", D.figure, 336, "openAppearSheet()");
-      h += fRow("Ethnicity", D.eth, 330, "openAppearSheet()");
-      h += fRow("Breast size", D.breasts, 344, "openAppearSheet()");
-      h += fRow("Butt size", D.butt, 348, "openAppearSheet()");
-      h += fRow("Skin tone", D.skin, 0, "openAppearSheet()", SKINHEX[VIS.skin.indexOf(D.skin)]);
-      h += fRow("Eye colour", D.eyes, 0, "openAppearSheet()", EYEHEX[VIS.eyes.indexOf(D.eyes)]);
-      h += fRow("Hair colour", D.hair, 0, "openAppearSheet()", HAIRHEX[VIS.hair.indexOf(D.hair)]);
-      h += tRow("Custom physical details", D.customPhys, "No custom physical details set", "openAppearSheet()");
-      h += tRow("Custom face details", D.customFace, "No custom face details set", "openAppearSheet()");
-    } else {
-      h += pRow("Personality", D.personality, "Sweet", ICO.bubble, false, "openPersSheet()");
-      h += pRow("Occupation", D.job, "Porn star", ICO.star, false, "openPersSheet()");
-      h += pRow("Relationship", D.relation, "In love", ICO.heart, false, "openPersSheet()");
-      h += pRow("Hobby", D.hobby, "None", ICO.slash, true, "openPersSheet()");
-      h += pRow("Fetish", D.fetish, "None", ICO.slash, true, "openPersSheet()");
-      h += tRow("Greeting", D.greeting, "Not set", "openPersSheet()");
-      h += tRow("Scenario", D.scenario, "Not set", "openPersSheet()");
-      h += tRow("Additional personality details", D.extraPers, "No additional personality details set", "openPersSheet()");
-      h += tRow("Extra details", D.extra, "Not set", "openPersSheet()");
-    }
-
-    h += '<div class="field" style="margin-top:20px"><label>Prompt preview</label><div style="color:var(--dim);font-size:13px">' + esc(buildPrompt(D)) + '</div></div>';
+    h += summary();
   }
   h += '</div>';
-
   h += '<div class="bar">';
   if (st === 0){
     h += '<button class="nextbtn" onclick="nextStage()">Next ' + ICO.arrow + '</button>';
-  } else if (st < 4){
+  } else if (st < STAGES.length - 1){
     h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
-         '<button class="nextbtn" style="flex:1" onclick="nextStage()">Next ' + ICO.arrow + '</button></div>';
+         '<button class="nextbtn" onclick="nextStage()">' + (st === 4 ? "Continue &amp; render" : "Next " + ICO.arrow) + '</button></div>';
   } else {
-    h += '<button class="nextbtn" onclick="finishChar()">Create character</button>';
+    h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
+         '<button class="nextbtn" onclick="finishChar()">Create character ' + ICO.check + '</button></div>';
   }
   h += '</div>';
   return h;
 }
-function gotoStage(i){
-  var t = i - 1;
-  if (t < 0) t = 0;
-  if (t > 4) t = 4;
-  st = t; render();
-}
-function fRow(label, val, hue, act, solid){
-  var th = solid ? 'style="background:' + solid + '"' : 'style="--h:' + hue + '"';
-  return '<div class="frow" onclick="' + act + '"><span class="th" ' + th + '></span>' +
-    '<div class="tx"><div class="k">' + label + '</div>' +
-    '<div class="v' + (val ? "" : " dimv") + '">' + esc(val || "Not set") + '</div></div></div>';
-}
-function pRow(label, val, fallback, icon, grayWhenEmpty, act){
-  var empty = !val;
-  return '<div class="prow" onclick="' + act + '">' +
-    '<span class="bd' + (empty && grayWhenEmpty ? " gray" : "") + '">' + icon + '</span>' +
-    '<div class="tx"><div class="k">' + label + '</div>' +
-    '<div class="v' + (empty ? " dimv" : "") + '">' + esc(empty ? fallback : val) + '</div></div></div>';
-}
-function tRow(label, val, empty, act){
-  return '<div class="trow" onclick="' + act + '"><div class="tx"><div class="k">' + label + '</div>' +
-    '<div class="v' + (val ? "" : " emptyv") + '">' + esc(val || empty) + '</div></div>' +
-    '<span class="pen2">' + ICO.pen + '</span></div>';
-}
-function cardGrid(key, arr, hex, cols, imgs){
-  var h = '<div class="egrid' + (cols === 3 ? " g3" : "") + '">';
-  for (var i = 0; i < arr.length; i++){
-    var on = D[key] === arr[i] ? " on" : "";
-    var bg = hex ? 'linear-gradient(168deg,' + hex[i] + ' 0%,#2a1a20 96%)' : '';
-    var ib = imgs ? imgs[arr[i]] : "";
-    h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + arr[i] + '\')" ' +
-      (bg ? 'style="background:' + bg + '"' : 'style="--h:' + HUES[i % HUES.length] + '"') + '>' +
-      (ib ? imgTag(ib) : '') +
-      '<div class="ck">' + ICO.check + '</div><div class="lb">' + arr[i] + '</div></div>';
-  }
-  return h + '</div>';
-}
-function swatchRow(key, arr, hex){
-  var h = '<div class="swrow">';
-  for (var i = 0; i < arr.length; i++){
-    var on = D[key] === arr[i] ? " on" : "";
-    h += '<button class="' + (on ? "on" : "") + '" onclick="pick(\'' + key + '\',\'' + arr[i] + '\')">' +
-      '<span class="dot" style="background:' + hex[i] + '"></span><span class="nm">' + arr[i] + '</span></button>';
-  }
-  return h + '</div>';
-}
-function pick(k, v){
-  D[k] = v;
-  if (inSheet){
-    var p = document.getElementById("apan") || document.querySelector("#sheet .pan");
-    var y = p ? p.scrollTop : 0;
-    renderKeep(); paintAppear();
-    var p2 = document.getElementById("apan") || document.querySelector("#sheet .pan");
-    if (p2) p2.scrollTop = y;
-  } else {
-    renderKeep();
-  }
-}
-function setTab(k){ SUM.tab = k; renderKeep(); }
 
-/* portrait sheet */
-function openPortrait(){
+function detailRows(withPhysical){
+  var h = '<div class="rows">';
+  h += rowAge();
+  if (withPhysical){
+    h += '<div class="hd">Appearance</div>';
+    h += rowPick("Ethnicity", "eth", D.eth);
+    h += rowPick("Skin tone", "skin", D.skin);
+    h += rowPick("Hair colour", "hair", D.hair);
+    h += rowPick("Hairstyle", "style", D.style);
+    h += rowPick("Eyes", "eyes", D.eyes);
+    h += rowPick("Figure", "figure", D.figure);
+    h += rowPick("Breasts", "breasts", D.breasts);
+    h += rowPick("Butt", "butt", D.butt);
+  }
+  h += '<div class="hd">Physical details</div>';
+  h += rowText("Height", "height", "e.g. 170 cm");
+  h += rowText("Tattoos", "tattoos", "Where and what");
+  h += rowText("Piercings", "piercings", "Where and what");
+  h += rowText("Distinguishing marks", "marks", "Scars, freckles, birthmarks");
+  h += rowText("Other details", "extra", "Anything else about her body");
+  h += '</div>';
+  return h;
+}
+
+function rowAge(){
+  return '<div class="frow"><span class="lbl">Age</span>' +
+    '<input class="ag" type="number" inputmode="numeric" min="18" max="80" value="' + esc(D.age) + '" oninput="D.age=this.value">' +
+    '<span class="pn">' + ICO.pen + '</span></div>';
+}
+
+function rowPick(label, key, val){
+  return '<div class="frow" onclick="openPick(\'' + key + '\')"><span class="lbl">' + label + '</span>' +
+    '<span class="val' + (val ? " set" : "") + '">' + (val ? esc(val) : "Not set") + '</span>' +
+    '<span class="pn">' + ICO.pen + '</span></div>';
+}
+
+function rowText(label, key, ph){
+  return '<div class="frow" onclick="openText(\'' + key + '\',\'' + label + '\')"><span class="lbl">' + label + '</span>' +
+    '<span class="val' + (D[key] ? " set" : "") + '">' + (D[key] ? esc(D[key]) : ph) + '</span>' +
+    '<span class="pn">' + ICO.pen + '</span></div>';
+}
+
+/* ---- picker sheet ---- */
+var pickKey = null;
+function openPick(key){
+  pickKey = key;
   var s = document.getElementById("sheet");
-  inSheet = true;
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan" id="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3 id="ptitle"></h3><div id="pbody"></div></div>';
+  s.classList.add("on");
+  repaintPick();
+}
+function repaintPick(){
+  var t = document.getElementById("ptitle"), b = document.getElementById("pbody");
+  if (!t || !b || !pickKey) return;
+  var titles = { eth:"Ethnicity", skin:"Skin tone", hair:"Hair colour", style:"Hairstyle", eyes:"Eyes", figure:"Figure", breasts:"Breasts", butt:"Butt" };
+  t.textContent = titles[pickKey] || "Choose";
+  if (pickKey === "eth") b.innerHTML = cardGrid("eth", VIS.eth, null, 3, ETHIMG);
+  else if (pickKey === "skin") b.innerHTML = swatchRow("skin", VIS.skin, SKINHEX);
+  else if (pickKey === "hair") b.innerHTML = swatchRow("hair", VIS.hair, HAIRHEX);
+  else if (pickKey === "eyes") b.innerHTML = swatchRow("eyes", VIS.eyes, EYEHEX);
+  else if (pickKey === "style") b.innerHTML = cardGrid("style", VIS.style, null, 4, null);
+  else if (pickKey === "figure") b.innerHTML = cardGrid("figure", VIS.figure, FIGHEX, 3, FIGIMG);
+  else if (pickKey === "breasts") b.innerHTML = cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
+  else if (pickKey === "butt") b.innerHTML = cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
+  hydrate(b);
+}
+
+function openText(key, label){
+  var s = document.getElementById("sheet");
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Portrait</h3><div class="sub2">Add to the image. Redo as many times as you like.</div>' +
-    (D.imgId ? '<div class="ph" id="pPrev" style="aspect-ratio:4/5;margin-bottom:14px" data-img="' + D.imgId + '"></div>'
-             : '<div class="ph hatch" id="pPrev" style="aspect-ratio:4/5;margin-bottom:14px"></div>') +
-    '<div class="field" style="margin:0 0 12px"><label>Add to image</label>' +
-    '<textarea id="pAdd" style="min-height:88px" placeholder="e.g. wearing a white shirt, soft smile, window light"></textarea></div>' +
-    '<button class="btn wide" id="pGo" onclick="editPortrait()">Generate</button></div>';
+    '<h3>' + esc(label) + '</h3><div class="sub2">Shown on the character and sent to the image prompt.</div>' +
+    '<div class="field"><textarea id="tx" rows="3">' + esc(D[key] || "") + '</textarea></div>' +
+    '<button class="btn wide" onclick="saveText(\'' + key + '\')">Done</button></div>';
   s.classList.add("on");
-  paintImgs();
+  setTimeout(function(){ var el = document.getElementById("tx"); if (el) el.focus(); }, 60);
 }
-async function editPortrait(){
-  var ta = document.getElementById("pAdd");
-  var add = ta ? ta.value.trim() : "";
-  if (!add && D.imgId) return toast("Add something first");
-  var btn = document.getElementById("pGo");
-  if (btn) btn.disabled = true;
-  busy = true;
-  try {
-    var b64;
-    if (D.imgId){
-      var blob = await getImg(D.imgId);
-      b64 = await apiEdit({ image: await blobDataUrl(blob), prompt: buildPrompt(D) + ", " + add, aspect_ratio: "4/5" });
-    } else {
-      b64 = await apiImage({ prompt: buildPrompt(D) + (add ? ", " + add : ""), aspect_ratio: "4/5", negative_prompt: "text, watermark, deformed hands" });
-    }
-    var id = uid();
-    await putImg(id, b64Blob(b64));
-    D.imgId = id;
-    if (ta) ta.value = "";
-    var prev = document.getElementById("pPrev");
-    if (prev){
-      var u = await imgUrl(id);
-      prev.style.backgroundImage = "url(" + u + ")";
-      prev.classList.remove("hatch");
-    }
-  } catch(e){
-    toast("Failed: " + e.message);
-  } finally {
-    busy = false;
-    if (btn) btn.disabled = false;
+function saveText(key){
+  var el = document.getElementById("tx");
+  if (el) D[key] = el.value.trim();
+  closeSheet();
+  renderKeep();
+}
+
+function closeSheet(){
+  var s = document.getElementById("sheet");
+  s.classList.remove("on");
+  s.innerHTML = "";
+  pickKey = null;
+}
+
+/* ---- summary ---- */
+var SUMTAB = "appear";
+function setSumTab(t){ SUMTAB = t; renderKeep(); }
+
+function summary(){
+  var h = '<h2>' + esc(D.name || "Her") + (D.age ? ", " + esc(D.age) : "") + '</h2>';
+  h += '<p class="hint">Tap the portrait to adjust it. Continue editing details below.</p>';
+  h += '<div class="portrait"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '></div>' +
+       '<button class="editpill" onclick="openPortrait()">' + ICO.pen + 'Edit portrait</button></div>';
+  h += '<div class="pillbar"><button class="' + (SUMTAB === "appear" ? "on" : "") + '" onclick="setSumTab(\'appear\')">Appearance</button>' +
+       '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
+  if (SUMTAB === "appear"){
+    h += '<div class="sumcard">';
+    h += '<p class="k">Ethnicity</p><p class="para">' + esc(D.eth || "—") + '</p>';
+    h += '<p class="k">Skin / hair / eyes</p><p class="para">' + esc([D.skin, D.hair, D.style, D.eyes].filter(Boolean).join(", ") || "—") + '</p>';
+    h += '<p class="k">Body</p><p class="para">' + esc([D.figure, D.breasts, D.butt].filter(Boolean).join(", ") || "—") + '</p>';
+    h += '<div class="rows" style="border-top:0">';
+    h += rowText("Height", "height", "Not set");
+    h += rowText("Tattoos", "tattoos", "Not set");
+    h += rowText("Piercings", "piercings", "Not set");
+    h += rowText("Distinguishing marks", "marks", "Not set");
+    h += rowText("Other details", "extra", "Not set");
+    h += '</div>';
+    h += '<button class="btn ghost wide" style="margin-top:12px" onclick="openAppearSheet()">Change appearance</button>';
+    h += '</div>';
+  } else {
+    h += '<div class="sumcard">';
+    h += '<p class="k">Personality</p><p class="para' + (D.personality ? "" : " empty2") + '">' + esc(D.personality || "Not set") + '</p>';
+    h += '<p class="k">Occupation</p><p class="para' + (D.occupation ? "" : " empty2") + '">' + esc(D.occupation || "Not set") + '</p>';
+    h += '<p class="k">Relationship</p><p class="para' + (D.relationship ? "" : " empty2") + '">' + esc(D.relationship || "Not set") + '</p>';
+    h += '<p class="k">Hobby</p><p class="para' + (D.hobby ? "" : " empty2") + '">' + esc(D.hobby || "Not set") + '</p>';
+    h += '<p class="k">Fetish</p><p class="para' + (D.fetish ? "" : " empty2") + '">' + esc(D.fetish || "Not set") + '</p>';
+    h += '<p class="k">Greeting</p><p class="para' + (D.greeting ? "" : " empty2") + '">' + esc(D.greeting || "Not set") + '</p>';
+    h += '<p class="k">Scenario</p><p class="para' + (D.scenario ? "" : " empty2") + '">' + esc(D.scenario || "Not set") + '</p>';
+    h += '<button class="btn ghost wide" onclick="openPersSheet()">Edit personality</button>';
+    h += '</div>';
   }
+  return h;
 }
 
 function openAppearSheet(){
   var s = document.getElementById("sheet");
-  inSheet = true;
-  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan" id="apan"><div class="grab"></div>' +
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Appearance</h3><div class="sub2">Changes apply to the prompt and portrait.</div>' +
-    '<div id="abody"></div>' +
-    '<button class="btn wide" style="margin-top:16px" onclick="closeSheet()">Done</button></div>';
-  s.classList.add("on");
-  paintAppear();
-}
-function paintAppear(){
-  var el = document.getElementById("abody");
-  if (!el) return;
-  el.innerHTML =
-    '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style) +
+    '<h3>Appearance</h3><div class="sub2">Changes apply to the next render.</div>' +
     '<div class="stitle">Ethnicity</div>' + cardGrid("eth", VIS.eth, null, 3, ETHIMG) +
     '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX) +
-    '<div class="stitle">Hair</div>' + cardGrid("hair", VIS.hair, HAIRHEX) +
+    '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX) +
+    '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, null) +
     '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX) +
-    '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, null, 4, FIGIMG) +
+    '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 3, FIGIMG) +
     '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG) +
     '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG) +
-    '<div class="field" style="margin:20px 0 0"><label>Custom physical details</label><textarea id="aPhys" style="min-height:80px" placeholder="Scars, tattoos, freckles…">' + esc(D.customPhys) + '</textarea></div>' +
-    '<div class="field" style="margin-top:12px"><label>Custom face details</label><textarea id="aFace" style="min-height:80px" placeholder="Jawline, nose, brows…">' + esc(D.customFace) + '</textarea></div>';
+    '<button class="btn wide" style="margin-top:14px" onclick="closeSheet()">Done</button></div>';
+  s.classList.add("on");
+  hydrate(s);
 }
 
 function openPersSheet(){
+  var f = [["personality","Personality",4],["occupation","Occupation",2],["relationship","Relationship",2],["hobby","Hobby",2],["fetish","Fetish",2],["greeting","Greeting",3],["scenario","Scenario",4]];
   var s = document.getElementById("sheet");
-  inSheet = true;
+  var body = f.map(function(x){
+    return '<div class="field"><label>' + x[1] + '</label><textarea id="ps-' + x[0] + '" rows="' + x[2] + '">' + esc(D[x[0]] || "") + '</textarea></div>';
+  }).join("");
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Personality</h3><div class="sub2">How she thinks and how you meet.</div>' +
-    '<div class="field"><label>Personality</label><textarea id="pP" style="min-height:96px" placeholder="Warm but teasing. Talks in short sentences. Gets flustered easily…">' + esc(D.personality) + '</textarea></div>' +
-    '<div class="field"><label>Occupation</label><input id="pJob" value="' + esc(D.job) + '" placeholder="e.g. Porn star"></div>' +
-    '<div class="field"><label>Relationship</label><input id="pRel" value="' + esc(D.relation) + '" placeholder="e.g. In love"></div>' +
-    '<div class="field"><label>Hobby</label><input id="pHob" value="' + esc(D.hobby) + '" placeholder="e.g. None"></div>' +
-    '<div class="field"><label>Fetish</label><input id="pFet" value="' + esc(D.fetish) + '" placeholder="e.g. None"></div>' +
-    '<div class="field"><label>Greeting</label><textarea id="pGreet" style="min-height:80px" placeholder="Her opening line">' + esc(D.greeting) + '</textarea></div>' +
-    '<div class="field"><label>Scenario</label><textarea id="pS" style="min-height:96px" placeholder="How you meet. Where you are. What she wants…">' + esc(D.scenario) + '</textarea></div>' +
-    '<div class="field"><label>Additional personality details</label><textarea id="pExtraP" style="min-height:80px" placeholder="Quirks, habits, speech pattern…">' + esc(D.extraPers) + '</textarea></div>' +
-    '<div class="field"><label>Extra details</label><textarea id="pExtra" style="min-height:80px" placeholder="Anything else">' + esc(D.extra) + '</textarea></div>' +
-    '<button class="btn wide" onclick="savePers()">Save</button></div>';
+    '<h3>Personality</h3><div class="sub2">How she talks and behaves.</div>' + body +
+    '<button class="btn wide" onclick="savePers()">Done</button></div>';
   s.classList.add("on");
 }
 function savePers(){
-  D.personality = document.getElementById("pP").value;
-  D.job = document.getElementById("pJob").value;
-  D.relation = document.getElementById("pRel").value;
-  D.hobby = document.getElementById("pHob").value;
-  D.fetish = document.getElementById("pFet").value;
-  D.greeting = document.getElementById("pGreet").value;
-  D.scenario = document.getElementById("pS").value;
-  D.extraPers = document.getElementById("pExtraP").value;
-  D.extra = document.getElementById("pExtra").value;
-  closeSheet(); renderKeep(); toast("Saved");
+  ["personality","occupation","relationship","hobby","fetish","greeting","scenario"].forEach(function(k){
+    var el = document.getElementById("ps-" + k);
+    if (el) D[k] = el.value.trim();
+  });
+  closeSheet();
+  renderKeep();
 }
 
-function nextStage(){
-  if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin tone");
-  if (st === 1 && (!D.hair || !D.eyes)) return toast("Pick hair and eyes");
-  if (st === 3 && !D.name.trim()) return toast("Give her a name");
-  st++; render();
+function openPortrait(){
+  var s = document.getElementById("sheet");
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Edit portrait</h3><div class="sub2">Describe the change. The current image is the base.</div>' +
+    '<div class="field"><textarea id="pp" rows="3" placeholder="e.g. smiling, hair down, warmer light"></textarea></div>' +
+    '<button class="btn wide" id="ppb" onclick="doPortraitEdit()">Apply</button>' +
+    '<div class="note">Repeat as often as you like. Each apply builds on the last.</div></div>';
+  s.classList.add("on");
+  setTimeout(function(){ var el = document.getElementById("pp"); if (el) el.focus(); }, 60);
 }
-function prevStage(){ if (st > 0){ st--; render(); } }
 
+async function doPortraitEdit(){
+  var el = document.getElementById("pp");
+  var btn = document.getElementById("ppb");
+  if (!el || !el.value.trim() || !D.imgId) return;
+  btn.disabled = true;
+  btn.textContent = "Working…";
+  try{
+    var id = await editImage(D.imgId, el.value.trim() + ", keep the same person and framing");
+    D.imgId = id;
+    if (curChat){
+      var c = S.chars.find(function(x){ return x.id === curChat; });
+      if (c) c.imgId = id;
+    }
+    closeSheet();
+    renderKeep();
+  }catch(e){
+    toast("⚠ " + e.message);
+    btn.disabled = false;
+    btn.textContent = "Apply";
+  }
+}
+
+/* ---- prompt ---- */
 function buildPrompt(d){
-  var p = [];
-  if (d.eth) p.push(d.eth + " woman");
+  var head = [];
+  if (d.age) head.push(d.age + " year old");
+  head.push((d.eth || "woman").toLowerCase());
+  head.push("woman");
+  var p = [head.join(" ")];
   if (d.skin) p.push(d.skin.toLowerCase() + " skin");
   if (d.hair) p.push(d.hair.toLowerCase() + " hair");
-  if (d.style) p.push(d.style.toLowerCase() + " hair");
+  if (d.style) p.push(d.style.toLowerCase() + " hairstyle");
   if (d.eyes) p.push(d.eyes.toLowerCase() + " eyes");
   if (d.figure) p.push(d.figure.toLowerCase() + " figure");
   if (d.breasts) p.push(d.breasts.toLowerCase() + " breasts");
-  if (d.butt) p.push(d.butt.toLowerCase() + " butt");
-  p.push("portrait, natural light, shallow depth of field, photorealistic, 4:5");
+  if (d.butt) p.push(d.butt.toLowerCase() + " rear");
+  if (d.height) p.push("height " + d.height);
+  if (d.tattoos) p.push("tattoos: " + d.tattoos);
+  if (d.piercings) p.push("piercings: " + d.piercings);
+  if (d.marks) p.push("distinguishing marks: " + d.marks);
+  if (d.extra) p.push(d.extra);
+  p.push("photorealistic portrait, natural light, sharp focus, three quarter view");
   return p.join(", ");
 }
+
+/* ---- flow ---- */
+function gotoStage(i){
+  if (i > 4 && !D.imgId) return toast("Continue from Details to render first");
+  st = i;
+  render();
+}
+
+function nextStage(){
+  if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin");
+  if (st === 1 && (!D.style || !D.hair || !D.eyes)) return toast("Pick hairstyle, hair colour and eyes");
+  if (st === 3 && !D.name.trim()) return toast("Give her a name");
+  if (st === 4 && !D.age) return toast("Enter an age");
+  if (st === 4){
+    st = 5;
+    render();
+    makePortrait();
+    return;
+  }
+  st++;
+  render();
+}
+function prevStage(){ if (st > 0){ st--; render(); } }
+
 async function makePortrait(){
-  if (busy) return;
-  busy = true;
-  try {
-    var b64 = await apiImage({ prompt: buildPrompt(D), aspect_ratio: "4:5", negative_prompt: "text, watermark, deformed hands" });
-    var id = uid();
-    await putImg(id, b64Blob(b64));
-    D.imgId = id;
-    toast("Portrait ready");
-  } catch(e){
-    toast("Failed: " + e.message);
-  } finally { busy = false; render(); }
+  var btn = document.querySelector(".nextbtn");
+  if (btn){ btn.disabled = true; btn.textContent = "Rendering…"; }
+  try{
+    D.imgId = await genImage(buildPrompt(D));
+    render();
+  }catch(e){
+    toast("⚠ " + e.message);
+    render();
+  }
 }
+
 function finishChar(){
-  if (!D.imgId) return toast("Generate a portrait first");
-  if (!D.name.trim()) return toast("Give her a name");
-  var ch = {
-    id: uid(), name: D.name.trim(), eth: D.eth, skin: D.skin, hair: D.hair, style: D.style, eyes: D.eyes,
-    figure: D.figure, breasts: D.breasts, butt: D.butt,
-    personality: D.personality || "Warm, playful, curious.",
-    scenario: D.scenario || "You meet by chance.",
-    job: D.job, relation: D.relation, hobby: D.hobby, fetish: D.fetish,
-    greeting: D.greeting, extraPers: D.extraPers, extra: D.extra,
-    customPhys: D.customPhys, customFace: D.customFace,
-    imgId: D.imgId, trait: (D.personality || "").split(".")[0].slice(0, 26) || "companion"
-  };
-  S.chars.push(ch);
-  var c = { id: uid(), charId: ch.id, t: Date.now(), msgs: [] };
-  c.msgs.push({ r: "a", text: greeting(ch), t: Date.now() });
-  S.chats.push(c);
+  if (!D.imgId) return toast("No portrait yet");
+  var c = JSON.parse(JSON.stringify(D));
+  c.id = uid();
+  c.chats = 0;
+  c.likes = 0;
+  c.created = Date.now();
+  S.chars.unshift(c);
   save();
-  st = 0; D = {}; SUM = { tab:"app" };
-  nav("chat", c.id);
-  toast("Character created and saved");
-}
-function greeting(ch){
-  return "*" + ch.name + " looks up as you come closer.*\n\nOh — hey. I wasn't expecting you.";
+  D = null;
+  st = 0;
+  openChat(c.id);
 }
 
 /* ============ generate ============ */
-var G = { preset:null, prompt:"", ratio:"3:4", n:1 };
-function viewGenerate(){
-  var h = '<div class="hdr"><div class="grow"><h1>Generate</h1></div><button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
-  h += '<div class="pg" style="padding-bottom:4px">';
-  h += '<div class="sec" style="margin-top:4px">Create image</div></div>';
-  h += '<div class="gtiles">';
-  var presets = [["character","Character",true],["pose","Pose",false],["outfit","Outfit",false]];
-  for (var i = 0; i < presets.length; i++){
-    var on = G.preset === presets[i][0] ? " on" : "";
-    h += '<div class="gtile' + on + (presets[i][2] ? " req" : "") + '" onclick="G.preset=\'' + presets[i][0] + '\';render()">' +
-      (G.preset === presets[i][0] ? '' : '<div class="plus">' + ICO.plus + '</div>') +
-      '<div class="lbl">' + presets[i][1] + '</div></div>';
-  }
+var GP = "";
+function viewGen(){
+  var h = '<div class="hdr"><h1>Generate</h1></div>';
+  h += '<div class="pg">';
+  h += '<div class="field"><label>Prompt</label><textarea id="gp" rows="4" placeholder="Describe the image">' + esc(GP) + '</textarea></div>';
+  h += '<button class="btn wide" id="gb" onclick="genFree()">Generate</button>';
   h += '</div>';
-  h += '<div class="pg"><div class="field"><label>Prompt</label><textarea placeholder="What should she be doing, wearing, where?" oninput="G.prompt=this.value">' + esc(G.prompt) + '</textarea></div>';
-  h += '<div class="field"><label>Character</label><div class="chips">';
-  h += '<div class="chip' + (!G.char ? " on" : "") + '" onclick="G.char=\'\';render()">None</div>';
-  for (var j = 0; j < S.chars.length; j++){
-    h += '<div class="chip' + (G.char === S.chars[j].id ? " on" : "") + '" onclick="G.char=\'' + S.chars[j].id + '\';render()">' + esc(S.chars[j].name) + '</div>';
+  if (S.gen.length){
+    h += '<div class="sec" style="padding:0 14px">Gallery</div><div class="gal">';
+    S.gen.forEach(function(id){ h += '<div class="ph" data-img="' + id + '"></div>'; });
+    h += '</div>';
   }
-  h += '</div></div>';
-  h += '<div class="field"><label>Ratio</label><div class="chips">';
-  var rs = ["3:4","2:3","1:1","16:9","9:16"];
-  for (var k = 0; k < rs.length; k++) h += '<div class="chip' + (G.ratio === rs[k] ? " on" : "") + '" onclick="G.ratio=\'' + rs[k] + '\';render()">' + rs[k] + '</div>';
-  h += '</div></div>';
-  h += '<div class="field"><label>Count</label><div class="chips">';
-  for (var n = 1; n <= 4; n++) h += '<div class="chip' + (G.n === n ? " on" : "") + '" onclick="G.n=' + n + ';render()">' + n + '</div>';
-  h += '</div></div>';
-  h += '<button class="btn wide" onclick="genFree()">' + ICO.spark + ' Generate</button>';
-  h += '</div>';
-  h += '<div class="pg"><div class="chips" style="padding:0 0 10px">';
-  var tabs = [["all","All"],["images","Images"],["gallery","Gallery"]];
-  for (var q = 0; q < tabs.length; q++) h += '<div class="chip' + (galleryTab === tabs[q][0] ? " on" : "") + '" onclick="galleryTab=\'' + tabs[q][0] + '\';render()">' + tabs[q][1] + '</div>';
-  h += '</div><div class="gal" id="gal"></div></div>';
-  setTimeout(loadGallery, 30);
   return h;
 }
-function loadGallery(){
-  allIds().then(function(ids){
-    var g = document.getElementById("gal");
-    if (!g) return;
-    var list = ids.slice().reverse();
-    if (!list.length){ g.innerHTML = '<div style="grid-column:1/-1;color:var(--dim);font-size:13px;padding:10px 8px">Nothing generated yet.</div>'; return; }
-    g.innerHTML = list.map(function(id){
-      return '<div class="ph" data-img="' + id + '" onclick="openImage(\'' + id + '\')"></div>';
-    }).join("");
-    paintImgs();
-  });
-}
-function openImage(id){
-  var w = window.open("", "_blank");
-  imgUrl(id).then(function(u){ if (w && u) w.location = u; });
-}
+
 async function genFree(){
-  if (busy) return toast("Already generating");
-  if (!G.prompt.trim() && !G.char) return toast("Add a prompt or pick a character");
-  busy = true;
-  var ch = G.char ? charOf(G.char) : null;
-  var prompt = G.prompt.trim() || "portrait";
-  if (ch) prompt = buildPrompt(ch) + ", " + prompt;
-  try {
-    if (ch && ch.imgId && G.preset === "character"){
-      var blob = await getImg(ch.imgId);
-      var du = await blobDataUrl(blob);
-      for (var i = 0; i < G.n; i++){
-        var b = await apiEdit({ image: du, prompt: prompt, aspect_ratio: G.ratio });
-        await putImg(uid(), b64Blob(b));
-      }
-    } else {
-      for (var k = 0; k < G.n; k++){
-        var b2 = await apiImage({ prompt: prompt, aspect_ratio: G.ratio, negative_prompt: "text, watermark, extra fingers" });
-        await putImg(uid(), b64Blob(b2));
-      }
-    }
-    toast("Done");
-  } catch(e){
-    toast("Failed: " + e.message);
-  } finally { busy = false; render(); }
-}
-
-/* ============ my ai ============ */
-function viewMyAI(){
-  var h = '<div class="hdr"><div class="grow"><h1>My AI</h1><div class="sub">' + S.chars.length + ' saved</div></div>' +
-    '<button class="gear" onclick="openSettings()">' + ICO.gear + '</button></div>';
-  if (!S.chars.length){
-    return h + '<div class="empty"><h2>No characters</h2><p>Characters you create show up here.</p><button class="btn" onclick="nav(\'create\')">Create one</button></div>';
+  var el = document.getElementById("gp");
+  var btn = document.getElementById("gb");
+  if (!el || !el.value.trim()) return toast("Write a prompt");
+  GP = el.value;
+  btn.disabled = true;
+  btn.textContent = "Working…";
+  try{
+    var id = await genImage(GP);
+    S.gen.unshift(id);
+    save();
+    render();
+  }catch(e){
+    toast("⚠ " + e.message);
+    render();
   }
-  h += '<div class="pg"><div class="grid2">';
-  for (var i = 0; i < S.chars.length; i++){
-    var c = S.chars[i];
-    h += '<div class="card"><div class="ph" data-img="' + c.imgId + '" onclick="startChat(\'' + c.id + '\')"></div>' +
-      '<button class="del" onclick="delChar(\'' + c.id + '\')">' + ICO.x + '</button>' +
-      '<div class="nm" onclick="startChat(\'' + c.id + '\')">' + esc(c.name) + '</div></div>';
-  }
-  h += '</div></div>';
-  return h;
-}
-function startChat(charId){
-  var c = S.chats.find(function(x){ return x.charId === charId; });
-  if (!c){
-    var ch = charOf(charId);
-    c = { id: uid(), charId: charId, t: Date.now(), msgs: [{ r:"a", text: greeting(ch), t: Date.now() }] };
-    S.chats.push(c); save();
-  }
-  nav("chat", c.id);
-}
-function delChar(id){
-  S.chars = S.chars.filter(function(c){ return c.id !== id; });
-  S.chats = S.chats.filter(function(c){ return c.charId !== id; });
-  save(); render(); toast("Deleted");
-}
-
-/* ============ chat actions ============ */
-function send(){
-  var inp = document.getElementById("inp");
-  if (!inp) return;
-  var txt = inp.value.trim();
-  if (!txt || busy) return;
-  inp.value = ""; inp.style.height = "auto";
-  var c = chatOf(curChat);
-  c.msgs.push({ r:"u", text: txt, t: Date.now() });
-  c.t = Date.now();
-  save(); render();
-  reply(c);
-}
-
-var RULES =
-  "\nHOW THE CHAT WORKS:\n" +
-  "Text between *asterisks* is silent narration: an action, expression, physical detail or inner state. It is NOT spoken aloud. " +
-  "The other person perceives what happens but never hears the words inside asterisks, and cannot quote or argue with them.\n" +
-  "Only text outside asterisks is spoken dialogue.\n" +
-  "So if the user writes: Hello! *she walks up to me and smells my perfume. She loves it* — " +
-  "you may step closer or react physically, but you must not answer the narration as if it were said out loud " +
-  "(do not reply \"I don't love it, it smells okay\" just because the narration claimed it).\n" +
-  "Use *asterisks* for your own actions too. Write in first person as the character. 2-4 sentences. No preamble.";
-
-function sysFor(ch){
-  return "You are " + ch.name + ". " + (ch.personality || "") +
-    "\nScenario: " + (ch.scenario || "") +
-    "\nAppearance: " + buildPrompt(ch) + RULES;
-}
-async function reply(c){
-  busy = true; render();
-  try {
-    var ch = charOf(c.charId);
-    var msgs = [{ role:"system", content: sysFor(ch) }];
-    var slice = c.msgs.slice(-16);
-    for (var i = 0; i < slice.length; i++) msgs.push({ role: slice[i].r === "u" ? "user" : "assistant", content: slice[i].text || "(image)" });
-    var out = await apiChat(msgs);
-    c.msgs.push({ r:"a", text: out.trim() || "…", t: Date.now() });
-    c.t = Date.now();
-    save();
-  } catch(e){
-    c.msgs.push({ r:"a", text: "⚠ " + e.message, t: Date.now() });
-    save();
-  } finally { busy = false; render(); }
-}
-function copyMsg(cid, i){
-  var c = chatOf(cid), m = c && c.msgs[i];
-  if (!m) return;
-  navigator.clipboard.writeText(m.text || "").then(function(){ toast("Copied"); }).catch(function(){ toast("Copy failed"); });
-}
-function startEdit(cid, i){
-  editing = { chat: cid, i: i };
-  render();
-  setTimeout(function(){
-    var t = document.getElementById("editTa");
-    if (t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
-  }, 40);
-}
-function cancelEdit(){ editing = null; render(); }
-function saveEdit(cid, i){
-  var c = chatOf(cid), t = document.getElementById("editTa");
-  if (!c || !t) return;
-  c.msgs[i].text = t.value;
-  editing = null; save(); render(); toast("Saved");
-}
-async function regen(cid, i){
-  if (busy) return;
-  var c = chatOf(cid);
-  if (!c) return;
-  var before = c.msgs.slice(0, i);
-  busy = true; render();
-  try {
-    var out = await askFor(c, before);
-    c.msgs[i] = { r:"a", text: out, t: Date.now() };
-    save();
-  } catch(e){ toast("Failed: " + e.message); }
-  finally { busy = false; render(); }
-}
-async function genNew(cid, i){
-  if (busy) return;
-  var c = chatOf(cid);
-  if (!c) return;
-  var before = c.msgs.slice(0, i + 1);
-  busy = true; render();
-  try {
-    var out = await askFor(c, before);
-    c.msgs.splice(i + 1, 0, { r:"a", text: out, t: Date.now() });
-    save();
-  } catch(e){ toast("Failed: " + e.message); }
-  finally { busy = false; render(); }
-}
-async function askFor(c, msgsSlice){
-  var ch = charOf(c.charId);
-  var msgs = [{ role:"system", content: sysFor(ch) }];
-  var slice = msgsSlice.slice(-16);
-  for (var i = 0; i < slice.length; i++) msgs.push({ role: slice[i].r === "u" ? "user" : "assistant", content: slice[i].text || "(image)" });
-  var out = await apiChat(msgs, 0.95);
-  return out.trim() || "…";
-}
-function delFrom(cid, i){
-  var c = chatOf(cid);
-  if (!c) return;
-  var n = c.msgs.length - i;
-  c.msgs = c.msgs.slice(0, i);
-  save(); render();
-  toast(n > 1 ? "Deleted " + n + " messages" : "Message deleted");
-}
-async function chatImage(){
-  if (busy) return;
-  var c = chatOf(curChat);
-  if (!c) return;
-  var ch = charOf(c.charId);
-  busy = true; render();
-  try {
-    var recent = c.msgs.slice(-4).map(function(m){ return m.text; }).join(" ").slice(-300);
-    var prompt = buildPrompt(ch) + ", " + (recent || "standing, looking at camera");
-    var b64;
-    if (ch.imgId){
-      var blob = await getImg(ch.imgId);
-      b64 = await apiEdit({ image: await blobDataUrl(blob), prompt: prompt, aspect_ratio: "3:4" });
-    } else {
-      b64 = await apiImage({ prompt: prompt, aspect_ratio: "3:4" });
-    }
-    var id = uid();
-    await putImg(id, b64Blob(b64));
-    c.msgs.push({ r:"a", text:"", imgId: id, t: Date.now() });
-    c.t = Date.now();
-    save();
-  } catch(e){
-    c.msgs.push({ r:"a", text:"⚠ " + e.message, t: Date.now() });
-    save();
-  } finally { busy = false; render(); }
 }
 
 /* ============ settings ============ */
-function openSettings(){
-  var s = document.getElementById("sheet");
-  inSheet = true;
-  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
-    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Settings</h3>' +
-    '<div class="field"><label>Venice API key</label><input id="sKey" value="' + esc(S.key) + '" placeholder="sk-…" autocomplete="off"></div>' +
-    '<div class="field"><label>Chat model</label><input id="sChat" value="' + esc(S.chatModel) + '"></div>' +
-    '<div class="field"><label>Image model</label><input id="sImg" value="' + esc(S.imgModel) + '"></div>' +
-    '<button class="btn wide" onclick="saveSettings()">Save</button>' +
-    '<div style="display:flex;gap:9px;margin-top:10px">' +
-      '<button class="btn ghost" style="flex:1" onclick="backupChars()">Back up</button>' +
-      '<button class="btn ghost" style="flex:1" onclick="document.getElementById(\'restoreFile\').click()">Restore</button>' +
-    '</div>' +
-    '<input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreChars(this)">' +
-    '<div class="note">Stored twice: once as text, once in the database. If the text copy is ever cleared, the database copy puts it back on launch.</div>' +
-    '<div class="note" id="stStatus"></div>' +
-    '<div style="margin-top:12px"><button class="btn ghost wide" onclick="wipe()">Clear all data</button></div>' +
-    '<div style="color:var(--dim2);font-size:11.5px;margin-top:14px;text-align:center">v' + VERSION + ' · ' + S.chars.length + ' characters</div></div>';
-  s.classList.add("on");
-  storageStatus();
+function viewSet(){
+  var h = '<div class="hdr"><h1>Settings</h1></div><div class="pg">';
+  h += '<div class="field"><label>Venice API key</label><input id="k" type="password" value="' + esc(S.key) + '" placeholder="sk-…"></div>';
+  h += '<button class="btn wide" onclick="saveKey()">Save key</button>';
+  h += '<div class="field" style="margin-top:18px"><label>Chat model</label><input id="cm" value="' + esc(S.chatModel) + '"></div>';
+  h += '<div class="field"><label>Image model</label><input id="im" value="' + esc(S.imgModel) + '"></div>';
+  h += '<button class="btn ghost wide" onclick="saveModels()">Save models</button>';
+  h += '<div class="sec">Data</div>';
+  h += '<button class="btn ghost wide" onclick="backup()">Download backup</button>';
+  h += '<button class="btn ghost wide" style="margin-top:8px" onclick="document.getElementById(\'rf\').click()">Restore backup</button>';
+  h += '<input id="rf" type="file" accept="application/json" style="display:none" onchange="restore(this)">';
+  h += '<div class="note">Version ' + VERSION + '. Characters: ' + S.chars.length + '. Chats: ' + S.chats.length + '.</div>';
+  h += '</div>';
+  return h;
 }
-function closeSheet(){
-  document.getElementById("sheet").classList.remove("on");
-  inSheet = false;
-  if (view === "create"){
-    var ph = document.getElementById("aPhys"), fc = document.getElementById("aFace");
-    if (ph) D.customPhys = ph.value;
-    if (fc) D.customFace = fc.value;
-    renderKeep();
-  }
+function saveKey(){ S.key = document.getElementById("k").value.trim(); save(); toast("Key saved"); }
+function saveModels(){
+  S.chatModel = document.getElementById("cm").value.trim() || "venice-uncensored-1-2";
+  S.imgModel = document.getElementById("im").value.trim() || "venice-sd35";
+  save(); toast("Models saved");
 }
-function storageStatus(){
-  var el = document.getElementById("stStatus");
-  if (!el) return;
-  var lines = "Characters: " + S.chars.length + " · Chats: " + S.chats.length;
-  if (navigator.storage && navigator.storage.persisted){
-    navigator.storage.persisted().then(function(p){
-      el.textContent = lines + "\nStorage marked persistent: " + (p ? "yes" : "no");
-    }).catch(function(){ el.textContent = lines; });
-  } else {
-    el.textContent = lines;
-  }
-}
-function saveSettings(){
-  S.key = document.getElementById("sKey").value.trim();
-  S.chatModel = document.getElementById("sChat").value.trim() || "venice-uncensored-1-2";
-  S.imgModel = document.getElementById("sImg").value.trim() || "venice-sd35";
-  save(); closeSheet(); toast("Saved");
-}
-function backupChars(){
-  var blob = new Blob([JSON.stringify({ v: VERSION, chars: S.chars, chats: S.chats })], { type: "application/json" });
+function backup(){
+  var data = { chars:S.chars, chats:S.chats, chatModel:S.chatModel, imgModel:S.imgModel, v:VERSION };
+  var b = new Blob([JSON.stringify(data)], { type:"application/json" });
   var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "dreamline-backup.json";
-  document.body.appendChild(a); a.click(); a.remove();
-  toast("Backup file made");
+  a.href = URL.createObjectURL(b);
+  a.download = "dreamline-" + Date.now() + ".json";
+  a.click();
 }
-function restoreChars(input){
-  var f = input.files && input.files[0];
+function restore(inp){
+  var f = inp.files && inp.files[0];
   if (!f) return;
-  var fr = new FileReader();
-  fr.onload = function(){
-    try {
-      var o = JSON.parse(fr.result);
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var o = JSON.parse(r.result);
       var seen = {};
       S.chars.forEach(function(c){ seen[c.id] = 1; });
-      (o.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chars.push(c); seen[c.id] = 1; } });
       S.chats.forEach(function(c){ seen[c.id] = 1; });
-      (o.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chats.push(c); } });
-      save(); closeSheet(); render(); toast("Restored " + (o.chars || []).length + " characters");
-    } catch(e){ toast("Bad backup file"); }
+      (o.chars || []).forEach(function(c){ if (c.id && !seen[c.id]) S.chars.push(c); });
+      (o.chats || []).forEach(function(c){ if (c.id && !seen[c.id]) S.chats.push(c); });
+      save(); render(); toast("Restored");
+    }catch(e){ toast("Bad file"); }
   };
-  fr.readAsText(f);
-  input.value = "";
-}
-function wipe(){
-  if (!confirm("Delete all characters, chats and images?")) return;
-  localStorage.removeItem(LS);
-  idb().then(function(d){
-    d.transaction("imgs","readwrite").objectStore("imgs").clear();
-    d.transaction("meta","readwrite").objectStore("meta").clear();
-  });
-  S = blank(); closeSheet(); nav("chats"); toast("Cleared — key kept");
+  r.readAsText(f);
 }
 
 /* ============ boot ============ */
-render();
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
-mergeMirror().then(function(added){
-  if (added){ render(); toast("Restored " + added + " character" + (added > 1 ? "s" : "")); }
-});
-if (!S.key) setTimeout(openSettings, 400);
-document.addEventListener("visibilitychange", function(){
-  if (document.visibilityState === "hidden"){ try { save(); } catch(e){} }
-});
-window.addEventListener("resize", function(){ if (view === "chat") window.scrollTo(0, document.body.scrollHeight); });
+document.addEventListener("visibilitychange", function(){ if (document.hidden) save(); });
+window.addEventListener("pagehide", save);
+
+(async function boot(){
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(e){}
+  await mergeMirror();
+  render();
+})();
 </script>
 </body>
 </html>
