@@ -131,6 +131,9 @@ textarea{resize:none}
 .trow .v{font-size:13px;color:#e9e9ef;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow .v.emptyv{color:#7b7b86;font-style:italic}
 .trow .pen2{color:#9a9aa4;flex:none;padding-top:2px}
+.pwrap{position:relative;margin:0 14px 16px}
+.pedit{position:absolute;right:9px;bottom:9px;display:flex;align-items:center;gap:6px;background:rgba(10,10,10,.78);border:1px solid #43434e;color:#fff;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:19px;backdrop-filter:blur(6px)}
+.pedit:active{background:rgba(255,45,120,.85);border-color:var(--acc)}
 .bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:38;padding:10px 14px 14px;background:#0a0a0a}
 .nextbtn{width:100%;height:56px;border-radius:28px;background:linear-gradient(90deg,#ff5b96,#ff1f6d);color:#fff;font-weight:800;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 26px rgba(255,31,109,.45)}
 .nextbtn:active{opacity:.9}
@@ -174,7 +177,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.10.4";
+var VERSION = "1.10.5";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -599,7 +602,7 @@ function viewCreate(){
   var h = '<div class="stripwrap"><div class="strip">';
   for (var i = 0; i < 6; i++){
     if (i) h += '<div class="sp' + (i <= st + 1 ? " on" : "") + '"></div>';
-    h += '<div class="stp' + (i === st + 1 ? " on" : (i < st + 1 ? " done" : "")) + '">' + STEPI[i] + '</div>';
+    h += '<div class="stp' + (i === st + 1 ? " on" : (i < st + 1 ? " done" : "")) + '" onclick="gotoStage(' + i + ')">' + STEPI[i] + '</div>';
   }
   h += '</div></div><div class="wz">';
 
@@ -621,9 +624,10 @@ function viewCreate(){
     h += '<div class="field"><label>Personality</label><textarea placeholder="Warm but teasing. Talks in short sentences. Gets flustered easily…" oninput="D.personality=this.value">' + esc(D.personality) + '</textarea></div>';
     h += '<div class="field"><label>Scenario</label><textarea placeholder="How you meet. Where you are. What she wants…" oninput="D.scenario=this.value">' + esc(D.scenario) + '</textarea></div>';
   } else {
-    h += '<div class="field"><label>Portrait</label>';
+    h += '<div class="pwrap">';
     if (D.imgId) h += '<div class="ph" style="aspect-ratio:4/5" data-img="' + D.imgId + '"></div>';
     else h += '<div class="ph hatch" style="aspect-ratio:4/5;display:grid;place-items:center;color:#4b4b56">No portrait yet</div>';
+    h += '<button class="pedit" onclick="openPortrait()">' + ICO.img + (D.imgId ? 'Edit portrait' : 'Portrait') + '</button>';
     h += '</div>';
 
     h += '<div class="segbar">' +
@@ -664,12 +668,16 @@ function viewCreate(){
     h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
          '<button class="nextbtn" style="flex:1" onclick="nextStage()">Next ' + ICO.arrow + '</button></div>';
   } else {
-    h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
-         '<button class="nextbtn" style="flex:1" onclick="makePortrait()">' + (D.imgId ? "Redo portrait" : "Portrait") + '</button></div>';
-    h += '<button class="nextbtn" style="margin-top:8px" onclick="finishChar()">Finish ' + ICO.check + '</button>';
+    h += '<button class="nextbtn" onclick="finishChar()">Create character</button>';
   }
   h += '</div>';
   return h;
+}
+function gotoStage(i){
+  var t = i - 1;
+  if (t < 0) t = 0;
+  if (t > 4) t = 4;
+  st = t; render();
 }
 function fRow(label, val, hue, act, solid){
   var th = solid ? 'style="background:' + solid + '"' : 'style="--h:' + hue + '"';
@@ -722,6 +730,54 @@ function pick(k, v){
   }
 }
 function setTab(k){ SUM.tab = k; renderKeep(); }
+
+/* portrait sheet */
+function openPortrait(){
+  var s = document.getElementById("sheet");
+  inSheet = true;
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Portrait</h3><div class="sub2">Add to the image. Redo as many times as you like.</div>' +
+    (D.imgId ? '<div class="ph" id="pPrev" style="aspect-ratio:4/5;margin-bottom:14px" data-img="' + D.imgId + '"></div>'
+             : '<div class="ph hatch" id="pPrev" style="aspect-ratio:4/5;margin-bottom:14px"></div>') +
+    '<div class="field" style="margin:0 0 12px"><label>Add to image</label>' +
+    '<textarea id="pAdd" style="min-height:88px" placeholder="e.g. wearing a white shirt, soft smile, window light"></textarea></div>' +
+    '<button class="btn wide" id="pGo" onclick="editPortrait()">Generate</button></div>';
+  s.classList.add("on");
+  paintImgs();
+}
+async function editPortrait(){
+  var ta = document.getElementById("pAdd");
+  var add = ta ? ta.value.trim() : "";
+  if (!add && D.imgId) return toast("Add something first");
+  var btn = document.getElementById("pGo");
+  if (btn) btn.disabled = true;
+  busy = true;
+  try {
+    var b64;
+    if (D.imgId){
+      var blob = await getImg(D.imgId);
+      b64 = await apiEdit({ image: await blobDataUrl(blob), prompt: buildPrompt(D) + ", " + add, aspect_ratio: "4/5" });
+    } else {
+      b64 = await apiImage({ prompt: buildPrompt(D) + (add ? ", " + add : ""), aspect_ratio: "4/5", negative_prompt: "text, watermark, deformed hands" });
+    }
+    var id = uid();
+    await putImg(id, b64Blob(b64));
+    D.imgId = id;
+    if (ta) ta.value = "";
+    var prev = document.getElementById("pPrev");
+    if (prev){
+      var u = await imgUrl(id);
+      prev.style.backgroundImage = "url(" + u + ")";
+      prev.classList.remove("hatch");
+    }
+  } catch(e){
+    toast("Failed: " + e.message);
+  } finally {
+    busy = false;
+    if (btn) btn.disabled = false;
+  }
+}
 
 function openAppearSheet(){
   var s = document.getElementById("sheet");
