@@ -74,7 +74,6 @@ textarea{resize:none}
 .editbox .er button.p{background:var(--acc);color:#fff}
 .pg{padding:14px}
 .sec{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:18px 0 9px}
-/* wizard */
 .stripwrap{position:sticky;top:0;z-index:25;background:#08080a;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 .strip{display:flex;align-items:center;justify-content:center}
 .strip .sp{flex:1;height:1px;background:#2b2b34;max-width:30px}
@@ -103,19 +102,27 @@ textarea{resize:none}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
 .field textarea{min-height:96px}
 .field input::placeholder,.field textarea::placeholder{color:#55555f}
-.seg{margin:0 14px 8px}
-.seg .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:9px}
-.seg .lab b{color:var(--txt);font-weight:650}
-input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:none;border:0;padding:0}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#2b2b34}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-9px;border:3px solid var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.6)}
-.seg .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--dim2);margin-top:2px}
+/* toggles + summary */
+.tglrow{display:flex;align-items:center;justify-content:space-between;margin:0 14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.tglrow span{font-size:14.5px;font-weight:650}
+.tgl{width:46px;height:27px;border-radius:14px;background:#2b2b34;position:relative;transition:background .15s;flex:none}
+.tgl i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s}
+.tgl.on{background:var(--acc)}
+.tgl.on i{left:22px}
+.sumcard{margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.sumcard .row2{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-bottom:1px solid #1c1c23}
+.sumcard .row2:last-of-type{border-bottom:0}
+.sumcard .k{color:var(--dim);flex:none}
+.sumcard .v{color:var(--txt);text-align:right;font-weight:600}
+.sumcard .para{font-size:13.5px;color:var(--txt);white-space:pre-wrap;margin:0 0 10px}
+.sumcard .para.empty2{color:var(--dim2);font-style:italic}
+.sumcard .ed{display:flex;justify-content:flex-end;margin-top:10px}
+.sumcard .ed button{font-size:12.5px;font-weight:700;color:var(--acc)}
 .bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:38;padding:10px 16px;background:rgba(8,8,10,.97);backdrop-filter:blur(14px)}
 .nextbtn{width:100%;height:54px;border-radius:27px;background:linear-gradient(90deg,#ff4d8d,#ff2e63);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 22px rgba(255,45,99,.3)}
 .nextbtn:active{opacity:.9}
 .bar .btns{display:flex;gap:9px}
 .ghostbtn{height:54px;padding:0 20px;border-radius:27px;background:var(--card2);color:var(--txt);font-weight:700;font-size:14.5px;display:flex;align-items:center}
-/* generate */
 .gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px}
 .gtile{position:relative;aspect-ratio:4/5;border-radius:13px;overflow:hidden;background:#101014;border:1px solid var(--line)}
 .gtile .lbl{position:absolute;left:0;right:0;bottom:0;padding:7px 8px;font-size:11.5px;font-weight:650;background:linear-gradient(to top,rgba(0,0,0,.85),transparent)}
@@ -138,7 +145,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
 #sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;background:#101015;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 #sheet .grab{width:38px;height:4px;border-radius:2px;background:#33333d;margin:0 auto 14px}
-#sheet h3{margin:0 0 14px;font-size:17px}
+#sheet h3{margin:0 0 6px;font-size:17px}
+#sheet .sub2{color:var(--dim);font-size:12.5px;margin:0 0 12px}
 #sheet .close{position:absolute;top:14px;right:14px;color:var(--dim)}
 .note{color:var(--dim2);font-size:11.5px;margin-top:10px;line-height:1.45}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
@@ -153,7 +161,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.9.7";
+var VERSION = "1.9.9";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -420,6 +428,7 @@ var curChat = null;
 var editing = null;
 var busy = false;
 var galleryTab = "all";
+var inSheet = false;
 
 function nav(v, arg){
   view = v;
@@ -546,6 +555,7 @@ function bubble(c, i){
 /* ============ create ============ */
 var st = 0;
 var D = {};
+var SUM = { appearance:false, personality:false };
 var VIS = {
   eth: ["Caucasian","Latino","Black","Asian","Arab"],
   skin: ["Porcelain","Fair","Light","Tan","Bronze","Deep"],
@@ -559,7 +569,7 @@ var SKINHEX = ["#f6e4d8","#efd2ba","#e2b995","#c9946a","#a36b45","#6b432a"];
 var HAIRHEX = ["#e9e6e1","#e0c079","#b5382a","#e08fb4","#6b4a30","#241f1e","#9a9a9e"];
 var EYEHEX  = ["#4a7fb5","#4e8a5c","#9a7a3c","#6b4527","#8c8c96"];
 var BODYHEX = ["#d9b08c","#cfa98a","#c39a76","#b98a63","#a97a52"];
-var SLIDERS = [
+var BODY = [
   ["figure","Figure",VIS.figure],
   ["breasts","Breasts",VIS.breasts],
   ["butt","Butt",VIS.butt]
@@ -567,7 +577,7 @@ var SLIDERS = [
 var STAGES = ["Look","Hair & eyes","Body","Character","Summary"];
 
 function viewCreate(){
-  if (!D.__init){ D = { __init:1, eth:"", skin:"", hair:"", eyes:"", figure:"Athletic", breasts:"Medium", butt:"Medium", name:"", personality:"", scenario:"", balance:50, imgId:"" }; }
+  if (!D.__init){ D = { __init:1, eth:"", skin:"", hair:"", eyes:"", figure:"Athletic", breasts:"Medium", butt:"Medium", name:"", personality:"", scenario:"", imgId:"" }; }
   var h = '<div class="stripwrap"><div class="strip">';
   for (var i = 0; i < 5; i++){
     if (i) h += '<div class="sp' + (i <= st ? " on" : "") + '"></div>';
@@ -582,14 +592,10 @@ function viewCreate(){
     h += '<div class="ctitle">Hair</div>' + cardGrid("hair", VIS.hair, HAIRHEX);
     h += '<div class="ctitle" style="margin-top:22px">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
   } else if (st === 2){
-    h += '<div class="ctitle">Body</div><p class="hint">Tap a card, or slide to fine-tune.</p>';
-    for (var s = 0; s < SLIDERS.length; s++){
-      var k = SLIDERS[s][0], lab = SLIDERS[s][1], arr = SLIDERS[s][2];
-      var idx = Math.max(0, arr.indexOf(D[k]));
-      h += '<div class="stitle">' + lab + '</div>';
-      h += cardGrid(k, arr, BODYHEX);
-      h += '<div class="seg"><input type="range" min="0" max="' + (arr.length - 1) + '" value="' + idx + '" oninput="setSlide(\'' + k + '\',this.value)">' +
-        '<div class="ends"><span>' + arr[0] + '</span><span>' + arr[arr.length - 1] + '</span></div></div>';
+    h += '<div class="ctitle">Body</div><p class="hint">Pick one from each row.</p>';
+    for (var s = 0; s < BODY.length; s++){
+      h += '<div class="stitle">' + BODY[s][1] + '</div>';
+      h += cardGrid(BODY[s][0], BODY[s][2], BODYHEX);
     }
   } else if (st === 3){
     h += '<div class="ctitle">Character</div><p class="hint">Name her and set the tone.</p>';
@@ -597,15 +603,31 @@ function viewCreate(){
     h += '<div class="field"><label>Personality</label><textarea placeholder="Warm but teasing. Talks in short sentences. Gets flustered easily…" oninput="D.personality=this.value">' + esc(D.personality) + '</textarea></div>';
     h += '<div class="field"><label>Scenario</label><textarea placeholder="How you meet. Where you are. What she wants…" oninput="D.scenario=this.value">' + esc(D.scenario) + '</textarea></div>';
   } else {
-    h += '<div class="ctitle">Summary</div><p class="hint">Last check. Generate her portrait when ready.</p>';
+    h += '<div class="ctitle">Summary</div><p class="hint">Check the details, then generate her portrait.</p>';
     h += '<div class="field"><label>Portrait</label>';
     if (D.imgId) h += '<div class="ph" style="aspect-ratio:4/5" data-img="' + D.imgId + '"></div>';
     else h += '<div class="ph hatch" style="aspect-ratio:4/5;display:grid;place-items:center;color:#4b4b56">No portrait yet</div>';
     h += '</div>';
-    h += '<div class="seg"><div class="lab"><span>Appearance</span><span>Personality</span></div>' +
-      '<input type="range" min="0" max="100" value="' + D.balance + '" oninput="D.balance=+this.value">' +
-      '<div class="ends"><span>Visual-led</span><span>Character-led</span></div></div>';
-    h += '<div class="field"><label>Prompt preview</label><div style="color:var(--dim);font-size:13px">' + esc(buildPrompt(D)) + '</div></div>';
+
+    h += '<div class="tglrow"><span>Appearance</span><button class="tgl' + (SUM.appearance ? " on" : "") + '" onclick="tgl(\'appearance\')"><i></i></button></div>';
+    if (SUM.appearance){
+      h += '<div class="sumcard">' +
+        row2("Ethnicity", D.eth) + row2("Skin", D.skin) + row2("Hair", D.hair) + row2("Eyes", D.eyes) +
+        row2("Figure", D.figure) + row2("Breasts", D.breasts) + row2("Butt", D.butt) +
+        '<div class="ed"><button onclick="openAppearSheet()">' + 'Edit appearance</button></div></div>';
+    }
+
+    h += '<div class="tglrow" style="margin-top:14px"><span>Personality</span><button class="tgl' + (SUM.personality ? " on" : "") + '" onclick="tgl(\'personality\')"><i></i></button></div>';
+    if (SUM.personality){
+      h += '<div class="sumcard">' +
+        '<div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);margin-bottom:6px">Personality</div>' +
+        (D.personality ? '<p class="para">' + esc(D.personality) + '</p>' : '<p class="para empty2">Not set</p>') +
+        '<div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);margin-bottom:6px">Scenario</div>' +
+        (D.scenario ? '<p class="para">' + esc(D.scenario) + '</p>' : '<p class="para empty2">Not set</p>') +
+        '<div class="ed"><button onclick="openPersSheet()">' + 'Edit personality</button></div></div>';
+    }
+
+    h += '<div class="field" style="margin-top:20px"><label>Prompt preview</label><div style="color:var(--dim);font-size:13px">' + esc(buildPrompt(D)) + '</div></div>';
   }
   h += '</div>';
 
@@ -622,6 +644,9 @@ function viewCreate(){
   }
   h += '</div>';
   return h;
+}
+function row2(k, v){
+  return '<div class="row2"><span class="k">' + k + '</span><span class="v">' + esc(v || "—") + '</span></div>';
 }
 function cardGrid(key, arr, hex, hueBase){
   var h = '<div class="egrid">';
@@ -648,13 +673,63 @@ function swatchRow(key, arr, hex){
   }
   return h + '</div>';
 }
-function pick(k, v){ D[k] = v; renderKeep(); }
-function setSlide(k, v){
-  var arr = null;
-  for (var i = 0; i < SLIDERS.length; i++) if (SLIDERS[i][0] === k) arr = SLIDERS[i][2];
-  D[k] = arr[+v];
-  renderKeep();
+function pick(k, v){
+  D[k] = v;
+  if (inSheet){
+    var p = document.getElementById("apan") || document.querySelector("#sheet .pan");
+    var y = p ? p.scrollTop : 0;
+    renderKeep(); paintAppear();
+    var p2 = document.getElementById("apan") || document.querySelector("#sheet .pan");
+    if (p2) p2.scrollTop = y;
+  } else {
+    renderKeep();
+  }
 }
+function tgl(k){ SUM[k] = !SUM[k]; renderKeep(); }
+
+/* appearance sheet */
+function openAppearSheet(){
+  var s = document.getElementById("sheet");
+  inSheet = true;
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan" id="apan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Appearance</h3><div class="sub2">Changes apply to the prompt and portrait.</div>' +
+    '<div id="abody"></div>' +
+    '<button class="btn wide" style="margin-top:16px" onclick="closeSheet()">Done</button></div>';
+  s.classList.add("on");
+  paintAppear();
+}
+function paintAppear(){
+  var el = document.getElementById("abody");
+  if (!el) return;
+  el.innerHTML =
+    '<div class="stitle">Ethnicity</div>' + cardGrid("eth", VIS.eth, null, 22) +
+    '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX) +
+    '<div class="stitle">Hair</div>' + cardGrid("hair", VIS.hair, HAIRHEX) +
+    '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX) +
+    '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, BODYHEX) +
+    '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, BODYHEX) +
+    '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, BODYHEX);
+}
+
+/* personality sheet */
+function openPersSheet(){
+  var s = document.getElementById("sheet");
+  inSheet = true;
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Personality</h3><div class="sub2">How she thinks and how you meet.</div>' +
+    '<div class="field"><label>Personality</label><textarea id="pP" style="min-height:110px" placeholder="Warm but teasing. Talks in short sentences. Gets flustered easily…">' + esc(D.personality) + '</textarea></div>' +
+    '<div class="field"><label>Scenario</label><textarea id="pS" style="min-height:110px" placeholder="How you meet. Where you are. What she wants…">' + esc(D.scenario) + '</textarea></div>' +
+    '<button class="btn wide" onclick="savePers()">Save</button></div>';
+  s.classList.add("on");
+}
+function savePers(){
+  D.personality = document.getElementById("pP").value;
+  D.scenario = document.getElementById("pS").value;
+  closeSheet(); renderKeep(); toast("Saved");
+}
+
 function nextStage(){
   if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin tone");
   if (st === 1 && (!D.hair || !D.eyes)) return toast("Pick hair and eyes");
@@ -673,8 +748,6 @@ function buildPrompt(d){
   if (d.breasts) p.push(d.breasts.toLowerCase() + " breasts");
   if (d.butt) p.push(d.butt.toLowerCase() + " butt");
   p.push("portrait, natural light, shallow depth of field, photorealistic, 4:5");
-  if (d.balance < 40) p.push("striking beauty, editorial");
-  if (d.balance > 60) p.push("expressive, candid, warm personality");
   return p.join(", ");
 }
 async function makePortrait(){
@@ -698,14 +771,14 @@ function finishChar(){
     figure: D.figure, breasts: D.breasts, butt: D.butt,
     personality: D.personality || "Warm, playful, curious.",
     scenario: D.scenario || "You meet by chance.",
-    imgId: D.imgId, balance: D.balance, trait: (D.personality || "").split(".")[0].slice(0, 26) || "companion"
+    imgId: D.imgId, trait: (D.personality || "").split(".")[0].slice(0, 26) || "companion"
   };
   S.chars.push(ch);
   var c = { id: uid(), charId: ch.id, t: Date.now(), msgs: [] };
   c.msgs.push({ r: "a", text: greeting(ch), t: Date.now() });
   S.chats.push(c);
   save();
-  st = 0; D = {};
+  st = 0; D = {}; SUM = { appearance:false, personality:false };
   nav("chat", c.id);
   toast("Character created and saved");
 }
@@ -963,6 +1036,7 @@ async function chatImage(){
 /* ============ settings ============ */
 function openSettings(){
   var s = document.getElementById("sheet");
+  inSheet = true;
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
     '<h3>Settings</h3>' +
@@ -982,7 +1056,11 @@ function openSettings(){
   s.classList.add("on");
   storageStatus();
 }
-function closeSheet(){ document.getElementById("sheet").classList.remove("on"); }
+function closeSheet(){
+  document.getElementById("sheet").classList.remove("on");
+  inSheet = false;
+  if (view === "create") renderKeep();
+}
 function storageStatus(){
   var el = document.getElementById("stStatus");
   if (!el) return;
