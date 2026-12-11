@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#0c0a10">
 <title>Dreamline</title>
 <style>
-  :root{--bg:#0c0a10;--panel:#17131f;--line:#2a2333;--ink:#f2eef7;--dim:#9a90a8;--acc:#e0399b;--acc2:#7c3aed}
+  :root{--bg:#0c0a10;--panel:#17131f;--line:#2a2333;--ink:#f2eef7;--dim:#9a90a8;--acc:#e0399b;--acc2:#7c3aed;--pink:#f472b6}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
   body{padding-top:env(safe-area-inset-top);max-width:560px;margin:0 auto;padding-bottom:76px}
   .top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#160f1d,#0c0a10);position:sticky;top:0;z-index:9}
-  .brand{font-weight:800;letter-spacing:-.4px;font-size:17px;background:linear-gradient(90deg,#f472b6,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .brand{font-weight:800;letter-spacing:-.4px;font-size:17px;background:linear-gradient(90deg,var(--pink),#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ico{background:none;border:1px solid var(--line);color:var(--ink);min-width:34px;height:34px;border-radius:10px;font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0}
   .body{padding:14px 14px 30px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -53,10 +53,6 @@
   .empty{text-align:center;color:#6f6580;font-size:13px;padding:34px 20px;line-height:1.6}
   .sec{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);font-weight:800;margin:22px 0 8px}
   .foot{text-align:center;font-size:10.5px;color:#5d5468;padding:16px 0 20px}
-  .gen{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-  .gcell{border-radius:11px;overflow:hidden;background:#1b1624}
-  .gcell img{width:100%;display:block;min-height:90px}
-  .gcell button{width:100%;border:0;background:#221c2c;color:#e9b3ff;font-size:10.5px;padding:7px;cursor:pointer;font-family:inherit}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
   .chip{border:1px solid var(--line);background:#1b1624;color:#bdaecb;font-size:12px;padding:8px 13px;border-radius:20px;cursor:pointer;font-family:inherit}
   .chip.on{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;color:#fff;font-weight:700}
@@ -113,17 +109,47 @@
   .tab{flex:1;background:none;border:0;color:#6f6580;font-size:9.5px;padding:9px 0 10px;display:grid;justify-items:center;gap:4px;cursor:pointer;font-family:inherit;font-weight:700}
   .tab svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .tab.on{color:#f9a8d4}
+  .modeseg{display:flex;background:#1b1624;border:1px solid var(--line);border-radius:24px;padding:4px;margin-bottom:14px}
+  .modeseg button{flex:1;border:0;background:none;color:#8b7f99;font-size:12.5px;font-weight:700;padding:9px;border-radius:20px;font-family:inherit;cursor:pointer}
+  .modeseg button.on{background:#fff;color:#0c0a10}
+  .linktabs{display:flex;gap:18px;margin-bottom:14px}
+  .linktab{background:none;border:0;color:#8b7f99;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;padding:0}
+  .linktab.on{color:#fff}
+  .labelrow{display:flex;align-items:center;justify-content:space-between;margin:16px 0 7px}
+  .labelrow b{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#bdaecb;font-weight:800}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:#1b1624;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;font-family:inherit;color:#bdaecb;padding:8px;overflow:hidden}
+  .tile.on{border:2px solid transparent;background:linear-gradient(#241a2b,#241a2b) padding-box,linear-gradient(135deg,var(--pink),var(--acc2)) border-box}
+  .tile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .tile b{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#f2eef7}
+  .tile i{font-size:9px;font-style:normal;color:#6f6580;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+  .row2{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
+  .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#1b1624;color:#c9bdd6;border-radius:20px;padding:9px 14px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
+  .pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .bigbtn{width:100%;padding:16px;border-radius:28px;border:0;background:linear-gradient(90deg,var(--pink),var(--acc));color:#fff;font-weight:800;font-size:15px;margin-top:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .sortrow{display:flex;align-items:center;gap:10px;padding:12px 0}
+  .circ{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#1b1624;color:#bdaecb;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+  .circ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+  .sortrow .mid{flex:1;display:flex;justify-content:center;gap:20px}
+  .sortopt{background:none;border:0;color:#8b7f99;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;padding:6px 0}
+  .sortopt.on{color:#fff}
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;background:#1b1624;cursor:pointer}
+  .light{position:fixed;inset:0;background:#000000e6;z-index:45;display:grid;place-items:center;padding:20px}
+  .light img{max-width:100%;max-height:72vh;border-radius:12px}
+  .light .acts{display:flex;gap:10px;margin-top:14px;justify-content:center}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const VERSION = '1.8.0';
+const VERSION = '1.9.1';
 const PROXY = '';
 const ORIGIN = PROXY || 'https://api.venice.ai';
 const url = p => ORIGIN + '/api/v1' + p;
 
-const K = { key:'dl_key', cfg:'dl_cfg', chars:'dl_chars', msgs:'dl_msgs' };
+const K = { key:'dl_key', cfg:'dl_cfg', chars:'dl_chars', msgs:'dl_msgs', gal:'dl_gal' };
 const CFG0 = { chat:'venice-uncensored-1-2', img:'venice-sd35', edit:'qwen-edit-uncensored', style:'photorealistic, 35mm film, natural skin texture, shallow depth of field' };
 
 const SEED = [
@@ -150,14 +176,15 @@ const write = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch
 let cfg  = Object.assign({}, CFG0, read(K.cfg,{}));
 let chars = read(K.chars, SEED);
 let msgs  = read(K.msgs, {});
+let gallery = read(K.gal, []);
 let screen = localStorage.getItem(K.key) ? 'home' : 'setup';
-let openId = null, busy = false, draftRef = null, genResults = [], editId = null;
-let sumTab = 'a', modalGroup = null, subTab = 'Characters';
+let openId = null, busy = false, draftRef = null, editId = null;
+let sumTab = 'a', modalGroup = null, subTab = 'Characters', sortTab = 'All';
 
 const BLANK = { stage:0, eth:'', skin:'', hairStyle:'', hairColor:'', eye:'', figure:'', breast:'', butt:'',
   name:'', age:'', work:'', rel:'', hobby:'', fetish:'', persona:'', appear:'', scenario:'', greet:'', extra:'' };
 let D = Object.assign({}, BLANK);
-const G = { prompt:'', char:'', style:'' };
+const G = { prompt:'', char:'', pose:'', outfit:'', count:1, ratio:'3:4', view:null };
 
 const $  = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -168,7 +195,12 @@ const ICO = {
   chat:'<svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H8.5L4 20z"/></svg>',
   create:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>',
   generate:'<svg viewBox="0 0 24 24"><path d="M10.2 4.4l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9L4.8 9.8l3.9-1.5z"/><path d="M17.6 14.4l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
-  mine:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg>'
+  mine:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg>',
+  pose:'<svg viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2.1"/><path d="M12 6.7v6.1M12 12.8l-3.4 6M12 12.8l3.4 6M7.4 9.6h9.2"/></svg>',
+  outfit:'<svg viewBox="0 0 24 24"><path d="M9 4.2L5 6.5l1.6 3.6 1.9-.9v10.6h7V9.2l1.9.9L19 6.5l-4-2.3-1.6 2h-2.8z"/></svg>',
+  layers:'<svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 13l8 4 8-4"/></svg>',
+  slider:'<svg viewBox="0 0 24 24"><path d="M5 7h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>'
 };
 
 let dbp = null;
@@ -210,6 +242,7 @@ async function migrateImages(){
 
 function nav(s,id){ screen = s; if(id) openId = id; window.scrollTo(0,0); render(); }
 function push(id,m){ msgs[id] = [ ...(msgs[id]||[]), m ]; write(K.msgs, msgs); }
+function keep(k){ gallery = [k, ...gallery].slice(0, 300); write(K.gal, gallery); }
 const lastOf = id => { const a = msgs[id]||[]; return a.length ? a[a.length-1] : null; };
 
 const TABS = [['chat','chat','Chat'],['create','create','Create'],['generate','generate','Generate'],['home','mine','My AI']];
@@ -220,7 +253,7 @@ function render(){
   const a = $('app');
   if(screen === 'setup'){ a.innerHTML = setupView(); return; }
   if(screen === 'create'){ a.innerHTML = createView() + tabs(); paintRefs(a); return; }
-  if(screen === 'generate'){ a.innerHTML = generateView() + tabs(); paintRefs(a); return; }
+  if(screen === 'generate'){ a.innerHTML = generateView() + tabs() + (G.view ? lightView() : ''); paintRefs(a); return; }
   if(screen === 'chat'){ a.innerHTML = (openId ? chatView() : listView()) + tabs(); paintRefs(a); return; }
   if(screen === 'home'){ a.innerHTML = homeView() + tabs(); paintRefs(a); return; }
   if(screen === 'edit'){ a.innerHTML = editView(); paintRefs(a); return; }
@@ -316,6 +349,8 @@ const FIG = ['Young','Skinny','Athletic','Voluptuous','Curvy'];
 const BREAST = ['Flat','Small','Medium','Large','Enormous'];
 const BUTT = ['Skinny','Small','Medium','Athletic','Large'];
 const STEPS = ['Ethnicity','Hair & eyes','Body','Character','Summary'];
+const POSES = ['Standing','Sitting','Lying down','Walking','Close-up','From behind'];
+const OUTFITS = ['Casual','Lingerie','Nude','Business','Sport','Evening dress'];
 
 const VIS = [
   ['eth','Ethnicity','grid',ETH],
@@ -502,24 +537,99 @@ const lookOfFor = d => [ d.eth && `${d.eth} woman`, d.skin && `${d.skin} skin`, 
   d.butt && `${d.butt} buttocks`, d.appear ].filter(Boolean).join(', ');
 
 /* ---------- generate ---------- */
+const tileOf = (kind, icon, label, req, value, hasImg) => `
+  <button class="tile ${value ? 'on' : ''}" onclick="tileTap('${kind}')">
+    ${hasImg ? `<img data-ref="${hasImg}">` : ''}
+    ${icon}<b>${label}</b><i>${req ? '(required)' : value ? esc(value) : '(optional)'}</i>
+  </button>`;
+
 function generateView(){
+  const c = byId(G.char);
   return `
   <div class="top"><div class="brand">Generate</div></div>
   <div class="body">
-    <label>Character</label>
-    <select class="f" onchange="G.char=this.value">
-      <option value="">None — prompt only</option>
-      ${chars.map(c => `<option value="${c.id}" ${G.char===c.id?'selected':''}>${esc(c.name)}${c.refImg?' 🔒':''}</option>`).join('')}
-    </select>
-    <label>Style</label><div class="chips">${['Photo','Cinematic','Anime','Oil painting','3D render','Film grain'].map(s =>
-      `<button class="chip ${G.style===s?'on':''}" onclick="G.style=G.style==='${s}'?'':'${s}';render()">${s}</button>`).join('')}</div>
-    <label>Prompt</label>
-    <textarea class="f tall" placeholder="Woman, late twenties, sitting on a windowsill in a dark room, city lights behind her, shot on 50mm" oninput="G.prompt=this.value">${esc(G.prompt)}</textarea>
-    <button class="btn" onclick="genFree()">Generate</button>
-    <div class="gen" id="gres">
-      ${genResults.map(k => `<div class="gcell"><img data-ref="${k}"><button onclick="sendToChat('${k}')">Send to chat</button></div>`).join('')}
+    <div class="modeseg"><button class="on">Image</button><button>Video</button></div>
+    <div class="linktabs"><button class="linktab on">Create image</button><button class="linktab">Edit image 💗</button></div>
+
+    <div class="labelrow"><b>Presets</b></div>
+    <div class="tiles">
+      ${tileOf('char', ICO.user, 'Character', true, c ? c.name : '', c?.avatar || '')}
+      ${tileOf('pose', ICO.pose, 'Pose', false, G.pose, '')}
+      ${tileOf('outfit', ICO.outfit, 'Outfit', false, G.outfit, '')}
+    </div>
+
+    <label>Custom prompt</label>
+    <textarea class="f" placeholder="Describe the picture — framing, setting, light, mood" oninput="G.prompt=this.value">${esc(G.prompt)}</textarea>
+
+    <div class="row2">
+      <button class="pill" onclick="bumpCount()">${ICO.layers} ${G.count}</button>
+      <button class="pill" onclick="settingsSheet()">${ICO.slider} Settings</button>
+    </div>
+
+    <button class="bigbtn" onclick="genFree()">Generate ✦ ${G.count}</button>
+
+    <div class="sortrow">
+      <button class="circ" onclick="alert('Newest first')">${ICO.slider}</button>
+      <div class="mid">
+        ${['All','Images','Gallery'].map(t => `<button class="sortopt ${sortTab===t?'on':''}" onclick="sortTab='${t}';render()">${t}</button>`).join('')}
+      </div>
+      <button class="circ" onclick="nav('settings')">${ICO.slider}</button>
+    </div>
+
+    ${gallery.length ? `<div class="gal">${gallery.map(k => `<img data-ref="${k}" onclick="G.view='${k}';render()">`).join('')}</div>`
+      : `<div class="empty">Nothing generated yet.</div>`}
+  </div>`;
+}
+
+function lightView(){
+  return `<div class="light" onclick="G.view=null;render()">
+    <div onclick="event.stopPropagation()" style="text-align:center">
+      <img data-ref="${G.view}">
+      <div class="acts">
+        <button class="pill" onclick="sendToChat('${G.view}')">Send to chat</button>
+        <button class="pill" onclick="G.view=null;render()">Close</button>
+      </div>
     </div>
   </div>`;
+}
+
+function tileTap(kind){
+  if(kind === 'char'){ showCharSheet(); return; }
+  showListSheet(kind === 'pose' ? 'Pose' : 'Outfit', kind === 'pose' ? POSES : OUTFITS, kind);
+}
+function showListSheet(title, list, kind){
+  const sheet = document.createElement('div');
+  sheet.className = 'modal';
+  sheet.innerHTML = `<div class="sheet"><div class="sheethead"><b>${title}</b>
+    <button class="ico" onclick="this.closest('.modal').remove()">✕</button></div>
+    <div class="chips">${list.map(v => `<button class="chip ${G[kind]===v?'on':''}" onclick="G['${kind}']=G['${kind}']==='${v}'?'':'${v}';this.closest('.modal').remove();render()">${v}</button>`).join('')}</div></div>`;
+  sheet.onclick = e => { if(e.target === sheet) sheet.remove(); };
+  $('app').appendChild(sheet);
+}
+function showCharSheet(){
+  const sheet = document.createElement('div');
+  sheet.className = 'modal';
+  sheet.innerHTML = `<div class="sheet"><div class="sheethead"><b>Character</b>
+    <button class="ico" onclick="this.closest('.modal').remove()">✕</button></div>
+    <div class="grid">${chars.map(c => `<div class="card" onclick="G.char='${c.id}';this.closest('.modal').remove();render()">
+      <div class="thumb" style="${c.avatar?'':'background:'+c.g}">${c.avatar?`<img class="th" data-ref="${c.avatar}">`:esc(c.name[0])}</div>
+      <div class="meta"><div class="nm">${esc(c.name)}</div></div></div>`).join('')}</div></div>`;
+  sheet.onclick = e => { if(e.target === sheet) sheet.remove(); };
+  $('app').appendChild(sheet);
+  paintRefs(sheet);
+}
+function bumpCount(){ G.count = G.count >= 4 ? 1 : G.count + 1; render(); }
+function settingsSheet(){
+  const sheet = document.createElement('div');
+  sheet.className = 'modal';
+  sheet.innerHTML = `<div class="sheet"><div class="sheethead"><b>Settings</b>
+    <button class="ico" onclick="this.closest('.modal').remove()">✕</button></div>
+    <label>Aspect ratio</label>
+    <div class="chips">${['3:4','1:1','9:16','16:9'].map(r => `<button class="chip ${G.ratio===r?'on':''}" onclick="G.ratio='${r}';this.closest('.modal').remove();render()">${r}</button>`).join('')}</div>
+    <div class="hint">Aspect ratio applies when no character is selected. With a character the edit model keeps her reference framing.</div>
+    </div>`;
+  sheet.onclick = e => { if(e.target === sheet) sheet.remove(); };
+  $('app').appendChild(sheet);
 }
 
 function settingsView(){
@@ -613,7 +723,8 @@ async function buildPrompt(c){
   }catch(e){ return [c.look, cfg.style].filter(Boolean).join(', '); }
 }
 
-async function shoot(prompt, refKey){
+async function shoot(prompt, refKey, opts){
+  const o = opts || {};
   const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 150000);
   try{
     let r;
@@ -624,18 +735,24 @@ async function shoot(prompt, refKey){
     } else {
       r = await fetch(url('/image/generate'), { method:'POST', headers:auth(), signal:ctrl.signal,
         body: JSON.stringify({ model:cfg.img, prompt, seed:Math.floor(Math.random()*100000),
+          variants: o.count || 1, aspect_ratio: o.ratio || '3:4',
           negative_prompt:'text, watermark, logo, extra fingers, deformed hands, blurry',
-          width:768, height:1152, steps:16, safe_mode:false, hide_watermark:true, format:'webp' }) });
+          steps:16, safe_mode:false, hide_watermark:true, format:'webp' }) });
     }
     if(!r.ok) throw new Error('HTTP ' + r.status + ' — ' + (await r.text()).slice(0,180));
-    const key = 'i' + Date.now() + Math.random().toString(36).slice(2,6);
-    if(refKey) await putBlob(key, await r.blob());
-    else {
-      const d = await r.json(); const b64 = d.images?.[0];
-      if(!b64) throw new Error('No image returned.');
-      await putImg(key, 'data:image/webp;base64,' + b64);
+    const keys = [];
+    if(refKey){
+      const key = 'i' + Date.now() + Math.random().toString(36).slice(2,6);
+      await putBlob(key, await r.blob()); keep(key); keys.push(key);
+    } else {
+      const d = await r.json();
+      for(const b64 of (d.images || [])){
+        const key = 'i' + Date.now() + Math.random().toString(36).slice(2,6);
+        await putImg(key, 'data:image/webp;base64,' + b64); keep(key); keys.push(key);
+      }
+      if(!keys.length) throw new Error('No image returned.');
     }
-    return key;
+    return keys;
   } finally { clearTimeout(timer); }
 }
 
@@ -644,7 +761,7 @@ async function genImage(){
   const c = byId(openId); busy = true; spinner('Taking a picture…');
   try{
     const prompt = await buildPrompt(c);
-    const key = await shoot(prompt, c.refImg);
+    const [key] = await shoot(prompt, c.refImg);
     push(c.id, { role:'assistant', content:'', img:key, t:Date.now() });
     if(!c.avatar){ c.avatar = key; write(K.chars, chars); }
   }catch(e){ push(c.id, { role:'assistant', content: e.name==='AbortError' ? '⚠ Timed out.' : '⚠ ' + e.message, t:Date.now() }); }
@@ -656,7 +773,7 @@ async function genPortrait(){
   const box = $('pbox');
   if(box) box.innerHTML = '<div class="hint">Generating…</div>';
   try{
-    const key = await shoot([look, cfg.style].filter(Boolean).join(', '), null);
+    const [key] = await shoot([look, cfg.style].filter(Boolean).join(', '), null);
     draftRef = key;
     if(D.stage === 4) render();
     else if($('pbox')){ $('pbox').innerHTML = `<img data-ref="${key}">`; paintRefs($('pbox')); }
@@ -666,24 +783,21 @@ async function genPortrait(){
 }
 
 async function genFree(){
-  if(!G.prompt.trim()) return;
   const c = byId(G.char);
-  const prompt = [c?.look, G.prompt, G.style && G.style.toLowerCase(), cfg.style].filter(Boolean).join(', ');
+  if(!c && !G.prompt.trim()) return alert('Pick a character or write a prompt.');
+  const parts = [c?.look, G.pose, G.outfit, G.prompt, cfg.style].filter(Boolean);
   const btn = event.target; btn.disabled = true; btn.textContent = 'Generating…';
   try{
-    const key = await shoot(prompt, c?.refImg);
-    genResults = [key, ...genResults].slice(0, 12);
-    const g = $('gres');
-    g.innerHTML = genResults.map(k => `<div class="gcell"><img data-ref="${k}"><button onclick="sendToChat('${k}')">Send to chat</button></div>`).join('');
-    paintRefs(g);
+    await shoot(parts.join(', '), c?.refImg, { count: G.count, ratio: G.ratio });
+    render();
   }catch(e){ alert(e.message); }
-  btn.disabled = false; btn.textContent = 'Generate';
 }
 
 function sendToChat(key){
   const c = byId(G.char) || chars[0];
   if(!c) return alert('Pick a character first.');
   push(c.id, { role:'assistant', content:'', img:key, t:Date.now() });
+  G.view = null;
   nav('chat', c.id);
 }
 
