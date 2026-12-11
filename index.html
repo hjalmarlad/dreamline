@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#08080a;color:#f2f2f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;overscroll-behavior-y:none}
-:root{--bg:#08080a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff4d6d;--acc2:#b06cf0;--red:#ff4d5e;--nar:#c9a4b8}
+:root{--bg:#08080a;--card:#141418;--card2:#1c1c22;--line:#26262e;--txt:#f2f2f5;--dim:#8b8b96;--dim2:#63636e;--acc:#ff4d6d;--red:#ff4d5e;--nar:#c9a4b8}
 #app{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea{font-family:inherit;font-size:16px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;width:100%}
@@ -74,7 +74,7 @@ textarea{resize:none}
 .editbox .er button.p{background:var(--acc);color:#fff}
 .pg{padding:14px}
 .sec{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:18px 0 9px}
-/* ---- wizard ---- */
+/* wizard */
 .stripwrap{position:sticky;top:0;z-index:25;background:#08080a;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 .strip{display:flex;align-items:center;justify-content:center}
 .strip .sp{flex:1;height:1px;background:#2b2b34;max-width:30px}
@@ -83,6 +83,7 @@ textarea{resize:none}
 .strip .stp.done{color:var(--acc)}
 .strip .stp.on{background:#2a1218;border:1.5px solid var(--acc);color:var(--acc)}
 .ctitle{text-align:center;font-size:15px;font-weight:750;margin:18px 0 11px;letter-spacing:-.1px}
+.stitle{text-align:center;font-size:12.5px;font-weight:700;color:var(--dim);letter-spacing:.3px;text-transform:uppercase;margin:20px 0 9px}
 .egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 10px}
 .ecard{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;border:2px solid transparent;transition:border-color .12s}
 .ecard.on{border-color:var(--acc)}
@@ -93,7 +94,6 @@ textarea{resize:none}
 .swrow{display:flex;justify-content:space-between;gap:4px;padding:0 16px}
 .swrow button{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px}
 .swrow .dot{width:100%;max-width:46px;aspect-ratio:1;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.swrow.on .dot{border-color:var(--acc)}
 .swrow .nm{font-size:9.5px;color:var(--dim);text-align:center;line-height:1.2}
 .swrow button.on .dot{border-color:var(--acc)}
 .swrow button.on .nm{color:var(--txt);font-weight:700}
@@ -103,7 +103,7 @@ textarea{resize:none}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
 .field textarea{min-height:96px}
 .field input::placeholder,.field textarea::placeholder{color:#55555f}
-.seg{margin:0 14px 22px}
+.seg{margin:0 14px 8px}
 .seg .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:9px}
 .seg .lab b{color:var(--txt);font-weight:650}
 input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:none;border:0;padding:0}
@@ -115,7 +115,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .nextbtn:active{opacity:.9}
 .bar .btns{display:flex;gap:9px}
 .ghostbtn{height:54px;padding:0 20px;border-radius:27px;background:var(--card2);color:var(--txt);font-weight:700;font-size:14.5px;display:flex;align-items:center}
-/* ---- generate ---- */
+/* generate */
 .gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px}
 .gtile{position:relative;aspect-ratio:4/5;border-radius:13px;overflow:hidden;background:#101014;border:1px solid var(--line)}
 .gtile .lbl{position:absolute;left:0;right:0;bottom:0;padding:7px 8px;font-size:11.5px;font-weight:650;background:linear-gradient(to top,rgba(0,0,0,.85),transparent)}
@@ -153,7 +153,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.9.6";
+var VERSION = "1.9.7";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 function U(p){ return (PROXY || API) + p; }
@@ -547,17 +547,18 @@ function bubble(c, i){
 var st = 0;
 var D = {};
 var VIS = {
-  eth: ["Asian","Black","Blonde","Latina","Arab","Indian","Japanese","Alpine","Elven","Demon","Angel","Custom"],
+  eth: ["Caucasian","Latino","Black","Asian","Arab"],
   skin: ["Porcelain","Fair","Light","Tan","Bronze","Deep"],
-  hair: ["Platinum","Blonde","Brunette","Auburn","Black","Red","Pastel"],
+  hair: ["White","Blonde","Red","Pink","Brown","Black","Grey"],
   eyes: ["Blue","Green","Hazel","Brown","Grey"],
   figure: ["Young","Skinny","Athletic","Voluptuous","Curvy"],
   breasts: ["Flat","Small","Medium","Large","Enormous"],
   butt: ["Skinny","Small","Medium","Athletic","Large"]
 };
 var SKINHEX = ["#f6e4d8","#efd2ba","#e2b995","#c9946a","#a36b45","#6b432a"];
-var HAIRHEX = ["#e8e0d4","#e0c079","#6b4a30","#8c3f22","#241f1e","#b5382a","#d3a6d6"];
+var HAIRHEX = ["#e9e6e1","#e0c079","#b5382a","#e08fb4","#6b4a30","#241f1e","#9a9a9e"];
 var EYEHEX  = ["#4a7fb5","#4e8a5c","#9a7a3c","#6b4527","#8c8c96"];
+var BODYHEX = ["#d9b08c","#cfa98a","#c39a76","#b98a63","#a97a52"];
 var SLIDERS = [
   ["figure","Figure",VIS.figure],
   ["breasts","Breasts",VIS.breasts],
@@ -575,18 +576,19 @@ function viewCreate(){
   h += '</div></div><div class="wz">';
 
   if (st === 0){
-    h += '<div class="ctitle">Ethnicity</div>' + cardGrid("eth", VIS.eth);
+    h += '<div class="ctitle">Ethnicity</div>' + cardGrid("eth", VIS.eth, null, 22);
     h += '<div class="ctitle" style="margin-top:22px">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
   } else if (st === 1){
-    h += '<div class="ctitle">Hair</div>' + cardGrid("hair", VIS.hair);
+    h += '<div class="ctitle">Hair</div>' + cardGrid("hair", VIS.hair, HAIRHEX);
     h += '<div class="ctitle" style="margin-top:22px">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
   } else if (st === 2){
-    h += '<div class="ctitle">Body</div><p class="hint">Slide to shape the figure.</p>';
+    h += '<div class="ctitle">Body</div><p class="hint">Tap a card, or slide to fine-tune.</p>';
     for (var s = 0; s < SLIDERS.length; s++){
       var k = SLIDERS[s][0], lab = SLIDERS[s][1], arr = SLIDERS[s][2];
       var idx = Math.max(0, arr.indexOf(D[k]));
-      h += '<div class="seg"><div class="lab"><span>' + lab + '</span><b>' + arr[idx] + '</b></div>' +
-        '<input type="range" min="0" max="' + (arr.length - 1) + '" value="' + idx + '" oninput="setSlide(\'' + k + '\',this.value)">' +
+      h += '<div class="stitle">' + lab + '</div>';
+      h += cardGrid(k, arr, BODYHEX);
+      h += '<div class="seg"><input type="range" min="0" max="' + (arr.length - 1) + '" value="' + idx + '" oninput="setSlide(\'' + k + '\',this.value)">' +
         '<div class="ends"><span>' + arr[0] + '</span><span>' + arr[arr.length - 1] + '</span></div></div>';
     }
   } else if (st === 3){
@@ -621,13 +623,18 @@ function viewCreate(){
   h += '</div>';
   return h;
 }
-function cardGrid(key, arr){
+function cardGrid(key, arr, hex, hueBase){
   var h = '<div class="egrid">';
   for (var i = 0; i < arr.length; i++){
     var on = D[key] === arr[i] ? " on" : "";
-    var hue = (188 + i * 27) % 360;
-    h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + arr[i] + '\')" ' +
-      'style="background:linear-gradient(168deg,hsl(' + hue + ' 40% 36%),hsl(' + hue + ' 26% 13%))">' +
+    var bg;
+    if (hex){
+      bg = 'linear-gradient(168deg,' + hex[i] + ' 0%,#0d0d11 96%)';
+    } else {
+      var hue = ((hueBase || 188) + i * 27) % 360;
+      bg = 'linear-gradient(168deg,hsl(' + hue + ' 40% 36%),hsl(' + hue + ' 26% 13%))';
+    }
+    h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + arr[i] + '\')" style="background:' + bg + '">' +
       '<div class="ck">' + ICO.check + '</div><div class="lb">' + arr[i] + '</div></div>';
   }
   return h + '</div>';
