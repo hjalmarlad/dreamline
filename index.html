@@ -164,7 +164,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.12.1";
+var VERSION = "1.12.2";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -1173,11 +1173,12 @@ async function applyColour(){
 
 /* ---- prompt ---- */
 function buildPrompt(d){
-  var head = [];
-  if (d.age) head.push(d.age + " year old");
-  head.push((d.eth || "woman").toLowerCase());
-  head.push("woman");
-  var p = [head.join(" ")];
+  var eth = (d.eth || "").toLowerCase();
+  var p = [];
+  var subj = "photograph of a " + (eth ? eth + " " : "") + "woman";
+  if (d.age) subj += ", " + d.age + " years old";
+  p.push(subj);
+  if (d.age && Number(d.age) && Number(d.age) < 20) p.push("young woman");
   if (d.skin) p.push(d.skin.toLowerCase() + " skin");
   if (d.hair) p.push(d.hair.toLowerCase() + " hair");
   if (d.style) p.push(d.style.toLowerCase() + " hairstyle");
@@ -1336,7 +1337,8 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden) s
 window.addEventListener("pagehide", save);
 
 (async function boot(){
-  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(e){}
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }
+  catch(e){}
   await mergeMirror();
   render();
 })();
