@@ -9,12 +9,15 @@
 <title>Dreamline</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#08080a;--card:#16161a;--card2:#22222b;--line:#26262d;--txt:#f2f2f5;--dim:#9a9aa4;--dim2:#6c6c78;--acc:#e8456f}
+:root{--bg:#08080a;--card:#16161a;--card2:#22222b;--line:#26262d;--txt:#f2f2f5;--dim:#9a9aa4;--dim2:#6c6c78;--acc:#e8456f;--punch:1.12}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top)}
 button{font-family:inherit;border:0;background:none;color:inherit;font-size:inherit;cursor:pointer}
 input,textarea{font-family:inherit;font-size:15px;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;width:100%;outline:none;-webkit-appearance:none}
 textarea{resize:none;line-height:1.5}
+input[type=range]{padding:0;background:none;border:0;height:28px;-webkit-appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#2b2b34}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);margin-top:-9px}
 .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
 #errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#3a0d16;color:#ffb3bf;font-size:11.5px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 #app{min-height:100vh;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -89,7 +92,7 @@ textarea{resize:none;line-height:1.5}
 .egrid.c3{grid-template-columns:repeat(3,1fr)}
 .egrid.c4{grid-template-columns:repeat(4,1fr)}
 .ecard{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1.5px solid transparent;background:var(--card)}
-.ecard .ph{position:absolute;inset:0;background-size:cover;background-position:center top}
+.ecard .ph{position:absolute;inset:0;background-size:cover;background-position:center top;filter:saturate(var(--punch)) contrast(1.03)}
 .ecard .lb{position:absolute;left:0;right:0;bottom:0;padding:12px 5px 5px;font-size:10px;font-weight:650;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82))}
 .ecard .ck{position:absolute;top:6px;right:6px;width:19px;height:19px;border-radius:50%;background:var(--acc);color:#fff;display:none;place-items:center}
 .ecard .ck .ico{width:11px;height:11px;stroke-width:3}
@@ -147,6 +150,8 @@ textarea{resize:none;line-height:1.5}
 .stitle{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:16px 0 8px}
 .note{color:var(--dim2);font-size:11.5px;margin-top:10px;line-height:1.45}
 .errline{color:#ff9aa6;font-size:12px;margin:10px 0 0;white-space:pre-wrap;word-break:break-word}
+.sliderrow{display:flex;align-items:center;gap:12px;margin:16px 0 8px}
+.sliderrow label{font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;flex:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1}
 </style>
@@ -159,7 +164,7 @@ textarea{resize:none;line-height:1.5}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.11.9";
+var VERSION = "1.12.1";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -204,7 +209,7 @@ var KEYLS   = "dreamline.apikey";
 var CHARSBK = "dreamline.charsbackup";
 var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
 
-function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:DEFAULT_IMG, chars:[], chats:[], gen:[] }; }
+function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:DEFAULT_IMG, punch:112, chars:[], chats:[], gen:[] }; }
 
 function loadState(){
   var b = blank(), seen = {};
@@ -221,6 +226,7 @@ function loadState(){
     (o.gen || []).forEach(function(g){ if (g && !seen[g]){ seen[g] = 1; b.gen.push(g); } });
     if (o.chatModel && b.chatModel === "venice-uncensored-1-2") b.chatModel = o.chatModel;
     if (o.imgModel) b.imgModel = o.imgModel;
+    if (o.punch) b.punch = o.punch;
   }
   if (b.imgModel === "venice-sd35") b.imgModel = DEFAULT_IMG;
   try {
@@ -287,7 +293,7 @@ function readMirror(){
 
 function save(){
   var ok = true;
-  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats, gen:S.gen})); }
+  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, chars:S.chars, chats:S.chats, gen:S.gen})); }
   catch(e){ ok = false; }
   try { localStorage.setItem(CHARSBK, JSON.stringify(S.chars)); } catch(e){}
   try { localStorage.setItem(KEYLS, S.key); } catch(e){}
@@ -304,7 +310,7 @@ async function mergeMirror(){
   (m.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chars.push(c); seen[c.id] = 1; added++; } });
   (m.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chats.push(c); seen[c.id] = 1; } });
   if (added){
-    try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, chars:S.chars, chats:S.chats, gen:S.gen})); } catch(e){}
+    try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, chars:S.chars, chats:S.chats, gen:S.gen})); } catch(e){}
   }
   return added;
 }
@@ -351,6 +357,8 @@ var STYLEIMG = {
 function hydrate(root){
   var sc = root || document;
   sc.querySelectorAll("[data-src]").forEach(function(el){
+    if (el.getAttribute("data-done")) return;
+    el.setAttribute("data-done", "1");
     var base = el.getAttribute("data-src"), i = 0;
     function step(){
       if (i >= EXTS.length){ el.classList.add("hatch"); return; }
@@ -363,11 +371,23 @@ function hydrate(root){
     step();
   });
   sc.querySelectorAll("[data-img]").forEach(function(el){
+    if (el.getAttribute("data-done")) return;
+    el.setAttribute("data-done", "1");
     imgGet(el.getAttribute("data-img")).then(function(b){
       if (b) el.style.backgroundImage = "url('" + URL.createObjectURL(b) + "')";
       else el.classList.add("hatch");
     });
   });
+}
+
+function setPunch(v){
+  document.documentElement.style.setProperty("--punch", (Number(v) || 112) / 100);
+}
+function savePunch(){
+  var el = document.getElementById("pc");
+  if (el) S.punch = Number(el.value);
+  save();
+  toast("Saved");
 }
 
 /* ============ api ============ */
@@ -424,7 +444,7 @@ async function frameOk(b64){
 var RATIO_ONLY = ["qwen-image","qwen-image-2","qwen-image-2-1-pro","qwen-image-2-1-turbo","qwen-image-2-pro","qwen-image-3","qwen-image-3-pro"];
 var STEPS = { "chroma":10, "z-image-turbo":8, "venice-sd35":14, "lustify-v8":24, "lustify-sdxl":24 };
 
-function buildBody(model, prompt, neg, big){
+function buildBody(model, prompt, o){
   var body = {
     model: model,
     prompt: prompt,
@@ -433,29 +453,35 @@ function buildBody(model, prompt, neg, big){
     variants: 1,
     seed: Math.floor(Math.random() * 1000000000)
   };
-  if (neg) body.negative_prompt = neg;
-  if (RATIO_ONLY.indexOf(model) >= 0){
+  if (o.neg) body.negative_prompt = o.neg;
+  if (o.ratio || RATIO_ONLY.indexOf(model) >= 0){
     body.aspect_ratio = "3:4";
   } else {
-    body.width = big ? 832 : 768;
-    body.height = big ? 1216 : 1024;
-    body.steps = STEPS[model] || 10;
+    body.width = o.big ? 832 : 768;
+    body.height = o.big ? 1216 : 1024;
+    if (o.steps) body.steps = STEPS[model] || 10;
   }
   return body;
 }
 
-/* one model, four goes. attempt 1 is full quality, later ones strip the payload. */
+/* one model, four goes. each go strips a little more of the payload. */
 async function genImage(prompt){
   if (!S.key) throw new Error("No API key in Settings");
   var model = S.imgModel || DEFAULT_IMG;
+  var tries = [
+    { neg: NEG, big: true, steps: true },
+    { neg: "", big: false, steps: true },
+    { neg: "", big: false, steps: false },
+    { neg: "", ratio: true }
+  ];
   var last = "Render failed";
-  for (var a = 0; a < 4; a++){
+  for (var a = 0; a < tries.length; a++){
     var ctl = new AbortController();
     var to = setTimeout(function(){ ctl.abort(); }, 150000);
     try{
       var r = await fetch(U("/image/generate"), {
         method:"POST", headers: hdr(), signal: ctl.signal,
-        body: JSON.stringify(buildBody(model, prompt, a === 0 ? NEG : "", a === 0))
+        body: JSON.stringify(buildBody(model, prompt, tries[a]))
       });
       if (!r.ok){
         last = "HTTP " + r.status + " — " + (await r.text()).slice(0, 220);
@@ -524,6 +550,26 @@ async function editImage(srcId, prompt){
     }
   }
   throw new Error(last);
+}
+
+/* local colour adjust, no API call */
+function saturateBlob(blob, s){
+  return createImageBitmap(blob).then(function(bmp){
+    var cv = document.createElement("canvas");
+    cv.width = bmp.width; cv.height = bmp.height;
+    var cx = cv.getContext("2d");
+    cx.drawImage(bmp, 0, 0);
+    var im = cx.getImageData(0, 0, cv.width, cv.height);
+    var d = im.data;
+    for (var i = 0; i < d.length; i += 4){
+      var l = d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114;
+      d[i]   = Math.max(0, Math.min(255, l + (d[i]   - l) * s));
+      d[i+1] = Math.max(0, Math.min(255, l + (d[i+1] - l) * s));
+      d[i+2] = Math.max(0, Math.min(255, l + (d[i+2] - l) * s));
+    }
+    cx.putImageData(im, 0, 0);
+    return new Promise(function(res){ cv.toBlob(res, "image/png"); });
+  });
 }
 
 async function chatCall(messages, model){
@@ -794,7 +840,7 @@ function cardGrid(key, arr, hex, cols, imgs){
     var on = D[key] === v ? " on" : "";
     var hasImg = !!(imgs && imgs[v]);
     var bg = (!hasImg && hex && hex[v]) ? 'style="background-color:' + hex[v] + '"' : '';
-    h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + v + '\')">';
+    h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + v + '\',this)">';
     h += '<div class="ph' + (hasImg ? '' : ' hatch') + '" ' + (hasImg ? 'data-src="' + imgs[v] + '"' : '') + ' ' + bg + '></div>';
     h += '<div class="lb">' + v + '</div><div class="ck">' + ICO.check + '</div></div>';
   });
@@ -805,13 +851,27 @@ function swatchRow(key, arr, hex){
   var h = '<div class="swrow">';
   arr.forEach(function(v){
     var on = D[key] === v ? " on" : "";
-    h += '<button class="sw' + on + '" style="background-color:' + (hex[v] || "#222") + '" onclick="pick(\'' + key + '\',\'' + v + '\')">' +
+    h += '<button class="sw' + on + '" style="background-color:' + (hex[v] || "#222") + '" onclick="pick(\'' + key + '\',\'' + v + '\',this)">' +
       (D[key] === v ? ICO.check : "") + '</button>';
   });
   return h + '</div>';
 }
 
-function pick(key, v){ D[key] = v; renderKeep(); if (document.getElementById("sheet").classList.contains("on")) repaintPick(); }
+/* in-place highlight swap, so no image on screen is rebuilt */
+function pick(key, v, el){
+  D[key] = v;
+  if (el && el.parentNode){
+    var isSw = el.classList.contains("sw");
+    var sel = isSw ? ".sw" : ".ecard";
+    var sibs = el.parentNode.querySelectorAll(sel);
+    for (var i = 0; i < sibs.length; i++){
+      sibs[i].classList.remove("on");
+      if (isSw) sibs[i].innerHTML = "";
+    }
+    el.classList.add("on");
+    if (isSw) el.innerHTML = ICO.check;
+  }
+}
 
 function viewCreate(){
   if (!D) startCreate();
@@ -863,7 +923,7 @@ function viewCreate(){
 function rowInp(label, key, ph, num){
   return '<div class="frow" onclick="focusInp(\'' + key + '\')"><span class="lbl">' + label + '</span>' +
     '<input class="' + (num ? "ag" : "tx") + '" id="in-' + key + '" ' +
-    (num ? 'type="number" inputmode="numeric" min="18" max="80"' : 'type="text"') +
+    (num ? 'type="number" inputmode="numeric" min="13" max="90"' : 'type="text"') +
     ' value="' + esc(D[key]) + '" placeholder="' + esc(ph) + '" oninput="D.' + key + '=this.value"></div>';
 }
 function rowArea(label, key, ph){
@@ -956,6 +1016,7 @@ function closeSheet(){
   s.classList.remove("on");
   s.innerHTML = "";
   pickKey = null;
+  if (view === "create" && st === 4) renderKeep();
 }
 
 /* ---- summary ---- */
@@ -1055,8 +1116,10 @@ function openPortrait(){
     '<h3>Edit portrait</h3><div class="sub2">Describe the change. The current image is the base.</div>' +
     '<div class="field"><textarea id="pp" rows="3" placeholder="e.g. smiling, hair down, warmer light"></textarea></div>' +
     '<button class="btn wide" id="ppb" onclick="doPortraitEdit()">Apply</button>' +
+    '<div class="sliderrow"><label>Colour</label><input id="cs" type="range" min="60" max="160" step="5" value="115"></div>' +
+    '<button class="btn ghost wide" id="csb" onclick="applyColour()">Apply colour</button>' +
     '<div class="errline" id="pperr"></div>' +
-    '<div class="note">Repeat as often as you like. Each apply builds on the last.</div></div>';
+    '<div class="note">Colour is done on the phone and costs nothing. Prompt edits go to Venice and build on the last image.</div></div>';
   s.classList.add("on");
   setTimeout(function(){ var el = document.getElementById("pp"); if (el) el.focus(); }, 60);
 }
@@ -1078,6 +1141,33 @@ async function doPortraitEdit(){
     if (er) er.textContent = e.message;
     btn.disabled = false;
     btn.textContent = "Apply";
+  }
+}
+
+async function applyColour(){
+  var el = document.getElementById("cs");
+  var btn = document.getElementById("csb");
+  var er = document.getElementById("pperr");
+  if (!el || !D.imgId) return;
+  var s = Number(el.value) / 100;
+  btn.disabled = true;
+  btn.textContent = "Working…";
+  if (er) er.textContent = "";
+  try{
+    var blob = await imgGet(D.imgId);
+    if (!blob) throw new Error("Image missing from storage");
+    var out = await saturateBlob(blob, s);
+    if (!out) throw new Error("Could not rebuild the image");
+    var id = uid();
+    await imgPut(id, out);
+    D.imgId = id;
+    closeSheet();
+    renderKeep();
+    toast("Colour applied");
+  }catch(e){
+    if (er) er.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = "Apply colour";
   }
 }
 
@@ -1198,6 +1288,8 @@ function viewSet(){
   h += '<div class="field" style="margin-top:18px"><label>Chat model</label><input id="cm" value="' + esc(S.chatModel) + '"></div>';
   h += '<div class="field"><label>Image model</label><input id="im" value="' + esc(S.imgModel) + '"></div>';
   h += '<button class="btn ghost wide" onclick="saveModels()">Save models</button>';
+  h += '<div class="field" style="margin-top:18px"><label>Reference colour</label><input id="pc" type="range" min="100" max="150" step="2" value="' + (S.punch || 112) + '" oninput="setPunch(this.value)" onchange="savePunch()"></div>';
+  h += '<div class="note">Boosts the preview cards only, never the renders. If the originals look washed out everywhere, re-export them as sRGB.</div>';
   h += '<div class="sec">Data</div>';
   h += '<button class="btn ghost wide" onclick="backup()">Download backup</button>';
   h += '<button class="btn ghost wide" style="margin-top:8px" onclick="document.getElementById(\'rf\').click()">Restore backup</button>';
@@ -1239,6 +1331,7 @@ function restore(inp){
 }
 
 /* ============ boot ============ */
+setPunch(S.punch || 112);
 document.addEventListener("visibilitychange", function(){ if (document.hidden) save(); });
 window.addEventListener("pagehide", save);
 
