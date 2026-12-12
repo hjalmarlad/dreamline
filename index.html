@@ -163,7 +163,7 @@ textarea{resize:none}
 #sheet .close{position:absolute;top:14px;right:14px;color:var(--dim)}
 .stitle{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:16px 0 8px}
 .note{color:var(--dim2);font-size:11.5px;margin-top:10px;line-height:1.45}
-.errline{color:#ff9aa6;font-size:12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+.errline{color:#ff9aa6;font-size:12px;margin:10px 0 0;white-space:pre-wrap;word-break:break-word}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1}
 </style>
@@ -176,10 +176,11 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.11.4";
+var VERSION = "1.11.5";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
+var genErr = "";
 function U(p){ return (PROXY || API) + p; }
 
 var NEG = "cartoon, illustration, digital painting, 3d render, cgi, plastic skin, waxy skin, airbrushed, oversharpened, hdr, text, watermark, extra limbs, deformed hands";
@@ -343,7 +344,7 @@ function toast(m){
   el.textContent = m;
   el.classList.add("on");
   clearTimeout(toastT);
-  toastT = setTimeout(function(){ el.classList.remove("on"); }, 2200);
+  toastT = setTimeout(function(){ el.classList.remove("on"); }, 2600);
 }
 
 /* ============ images ============ */
@@ -411,37 +412,73 @@ async function toPngDataUrl(blob){
   }
 }
 
-async function genImage(prompt, neg){
-  if (!S.key) throw new Error("No API key in Settings");
+/* distilled models: no steps / cfg. pixel models: width + height. */
+var SAMPLED = ["venice-sd35","lustify-v8","lustify-sdxl"];
+var RATIO_ONLY = ["qwen-image","qwen-image-2","qwen-image-2-1-pro","qwen-image-2-1-turbo","qwen-image-2-pro","qwen-image-3","qwen-image-3-pro"];
+
+function buildBody(model, prompt, neg, big){
   var body = {
-    model: S.imgModel,
+    model: model,
     prompt: prompt,
     negative_prompt: neg || NEG,
-    aspect_ratio: "3:4",
-    steps: 45, cfg_scale: 7,
-    safe_mode: false, hide_watermark: true,
-    format: "webp", variants: 1,
+    safe_mode: false,
+    hide_watermark: true,
+    format: "webp",
+    variants: 1,
     seed: Math.floor(Math.random() * 1000000000)
   };
-  if (S.imgModel.indexOf("qwen-image") !== 0){
-    body.width = 832;
-    body.height = 1216;
+  if (RATIO_ONLY.indexOf(model) >= 0){
+    body.aspect_ratio = "3:4";
+  } else if (SAMPLED.indexOf(model) >= 0){
+    body.width = big ? 832 : 768;
+    body.height = big ? 1216 : 1024;
+    body.steps = big ? 45 : 35;
+    body.cfg_scale = 7;
+  } else {
+    body.width = big ? 832 : 768;
+    body.height = big ? 1216 : 1024;
   }
-  var ctl = new AbortController();
-  var to = setTimeout(function(){ ctl.abort(); }, 150000);
-  try{
-    var r = await fetch(U("/image/generate"), {
-      method:"POST", headers: hdr(), signal: ctl.signal,
-      body: JSON.stringify(body)
-    });
-    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,160));
-    var j = await r.json();
-    var b64 = j.images && j.images[0];
-    if (!b64) throw new Error("No image returned");
-    var id = uid();
-    await imgPut(id, b64ToBlob(b64));
-    return id;
-  } finally { clearTimeout(to); }
+  return body;
+}
+
+async function genImage(prompt, neg){
+  if (!S.key) throw new Error("No API key in Settings");
+  var chain = [];
+  [S.imgModel, "z-image-turbo", "venice-sd35"].forEach(function(m){
+    if (m && chain.indexOf(m) < 0) chain.push(m);
+  });
+  var last = "Render failed";
+  for (var i = 0; i < chain.length; i++){
+    var ctl = new AbortController();
+    var to = setTimeout(function(){ ctl.abort(); }, 150000);
+    try{
+      var r = await fetch(U("/image/generate"), {
+        method:"POST", headers: hdr(), signal: ctl.signal,
+        body: JSON.stringify(buildBody(chain[i], prompt, neg, i === 0))
+      });
+      if (!r.ok){
+        last = chain[i] + ": HTTP " + r.status + " — " + (await r.text()).slice(0, 220);
+        continue;
+      }
+      var j = await r.json();
+      var b64 = j.images && j.images[0];
+      if (!b64 || b64.length < 2000){
+        last = chain[i] + ": empty image returned";
+        continue;
+      }
+      var id = uid();
+      await imgPut(id, b64ToBlob(b64));
+      genErr = "";
+      if (i > 0) toast("Used " + chain[i] + " instead");
+      return id;
+    }catch(e){
+      last = chain[i] + ": " + e.message;
+    }finally{
+      clearTimeout(to);
+    }
+  }
+  genErr = last;
+  throw new Error(last);
 }
 
 async function editImage(srcId, prompt){
@@ -555,7 +592,7 @@ function viewHome(){
     h += '<div class="sec" style="padding:0 14px">Recent</div>';
     S.chats.slice(0, 4).forEach(function(c){
       var last = (msgs[c.id] || []).slice(-1)[0];
-      h += '<div class="row" onclick="openChat(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
+      h += '<div class="row" onclick="openChat(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
         '<div class="mid"><div class="nm">' + esc(c.name) + '</div><div class="pv">' + esc(last ? last.content : (c.greeting || "")) + '</div></div></div>';
     });
   }
@@ -740,6 +777,7 @@ function startCreate(){
         name:"", age:"", personality:"", occupation:"", relationship:"", hobby:"", fetish:"",
         greeting:"", scenario:"", height:"", tattoos:"", piercings:"", marks:"", extra:"", imgId:"" };
   st = 0;
+  genErr = "";
   nav("create");
 }
 
@@ -920,6 +958,12 @@ function summary(){
   h += '<p class="hint">Tap Edit portrait to adjust her. Appearance and Personality hold everything else.</p>';
   h += '<div class="portrait"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '"></div>' +
        '<button class="editpill" onclick="openPortrait()">' + ICO.pen + 'Edit portrait</button></div>';
+  if (!D.imgId){
+    h += '<div class="errline">No portrait yet.' + (genErr ? "\n" + esc(genErr) : "") + '</div>';
+    h += '<button class="btn wide" style="margin-top:8px" onclick="makePortrait()">Try render again</button>';
+  } else if (genErr){
+    h += '<div class="errline">' + esc(genErr) + '</div>';
+  }
   h += '<div class="pillbar"><button class="' + (SUMTAB === "appear" ? "on" : "") + '" onclick="setSumTab(\'appear\')">Appearance</button>' +
        '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
   if (SUMTAB === "appear"){
@@ -1065,6 +1109,7 @@ function nextStage(){
   if (st === 3 && !D.age) return toast("Enter an age");
   if (st === 3){
     st = 4;
+    genErr = "";
     render();
     makePortrait();
     return;
@@ -1081,7 +1126,6 @@ async function makePortrait(){
     D.imgId = await genImage(buildPrompt(D));
     render();
   }catch(e){
-    toast("⚠ " + e.message);
     render();
   }
 }
@@ -1107,6 +1151,7 @@ function viewGen(){
   h += '<div class="pg">';
   h += '<div class="field"><label>Prompt</label><textarea id="gp" rows="4" placeholder="Describe the image">' + esc(GP) + '</textarea></div>';
   h += '<button class="btn wide" id="gb" onclick="genFree()">Generate</button>';
+  if (genErr) h += '<div class="errline">' + esc(genErr) + '</div>';
   h += '</div>';
   if (S.gen.length){
     h += '<div class="sec" style="padding:0 14px">Gallery</div><div class="gal">';
@@ -1121,6 +1166,7 @@ async function genFree(){
   var btn = document.getElementById("gb");
   if (!el || !el.value.trim()) return toast("Write a prompt");
   GP = el.value;
+  genErr = "";
   btn.disabled = true;
   btn.textContent = "Working…";
   try{
@@ -1129,7 +1175,6 @@ async function genFree(){
     save();
     render();
   }catch(e){
-    toast("⚠ " + e.message);
     render();
   }
 }
