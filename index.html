@@ -130,6 +130,10 @@ textarea{resize:none}
 .frow input.ag{width:76px;flex:none;text-align:right;padding:8px 10px;border-radius:9px}
 .frow input.tx{flex:1;min-width:0;text-align:right;padding:8px 10px;border-radius:9px}
 .frow input.tx::placeholder{color:#55555f}
+.frow.area{flex-direction:column;align-items:stretch;gap:8px;padding:14px 2px}
+.frow.area .lbl{min-width:0;margin-bottom:2px}
+.frow.area textarea{min-height:120px;padding:11px 12px;border-radius:10px;font-size:15px;line-height:1.45;text-align:left}
+.frow.area textarea::placeholder{color:#55555f}
 .rows .hd{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:18px 0 2px}
 /* summary */
 .sumhead{padding:14px 14px 0}
@@ -176,7 +180,7 @@ textarea{resize:none}
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.11.5";
+var VERSION = "1.11.6";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -412,7 +416,6 @@ async function toPngDataUrl(blob){
   }
 }
 
-/* distilled models: no steps / cfg. pixel models: width + height. */
 var SAMPLED = ["venice-sd35","lustify-v8","lustify-sdxl"];
 var RATIO_ONLY = ["qwen-image","qwen-image-2","qwen-image-2-1-pro","qwen-image-2-1-turbo","qwen-image-2-pro","qwen-image-3","qwen-image-3-pro"];
 
@@ -775,7 +778,7 @@ var FIGHEX  = { "Skinny":"#3a3340","Athletic":"#332f3f","Voluptuous":"#4a2f3d","
 function startCreate(){
   D = { eth:"", skin:"", hair:"", style:"", eyes:"", figure:"", breasts:"", butt:"",
         name:"", age:"", personality:"", occupation:"", relationship:"", hobby:"", fetish:"",
-        greeting:"", scenario:"", height:"", tattoos:"", piercings:"", marks:"", extra:"", imgId:"" };
+        greeting:"", scenario:"", height:"", clothes:"", tattoos:"", piercings:"", marks:"", extra:"", imgId:"" };
   st = 0;
   genErr = "";
   nav("create");
@@ -859,6 +862,10 @@ function rowInp(label, key, ph, num){
     (num ? 'type="number" inputmode="numeric" min="18" max="80"' : 'type="text"') +
     ' value="' + esc(D[key]) + '" placeholder="' + esc(ph) + '" oninput="D.' + key + '=this.value"></div>';
 }
+function rowArea(label, key, ph){
+  return '<div class="frow area" onclick="focusInp(\'' + key + '\')"><span class="lbl">' + label + '</span>' +
+    '<textarea id="in-' + key + '" placeholder="' + esc(ph) + '" oninput="D.' + key + '=this.value">' + esc(D[key]) + '</textarea></div>';
+}
 function focusInp(key){
   var el = document.getElementById("in-" + key);
   if (el) el.focus();
@@ -870,10 +877,8 @@ function detailRows(){
   h += rowInp("Age", "age", "e.g. 24", true);
   h += '<div class="hd">Physical details</div>';
   h += rowInp("Height", "height", "e.g. 170 cm");
-  h += rowInp("Tattoos", "tattoos", "Where and what");
-  h += rowInp("Piercings", "piercings", "Where and what");
-  h += rowInp("Distinguishing marks", "marks", "Scars, freckles, birthmarks");
-  h += rowInp("Other details", "extra", "Anything else about her body");
+  h += rowInp("Clothes", "clothes", "e.g. white sundress");
+  h += rowArea("Details", "extra", "Anything else about her look or body");
   h += '<div class="hd">Personality</div>';
   h += rowInp("Personality", "personality", "How she is");
   h += rowInp("Occupation", "occupation", "What she does");
@@ -930,7 +935,7 @@ function openText(key, label){
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
     '<h3>' + esc(label) + '</h3><div class="sub2">Shown on the character and sent to the image prompt.</div>' +
-    '<div class="field"><textarea id="tx" rows="3">' + esc(D[key] || "") + '</textarea></div>' +
+    '<div class="field"><textarea id="tx" rows="4">' + esc(D[key] || "") + '</textarea></div>' +
     '<button class="btn wide" onclick="saveText(\'' + key + '\')">Done</button></div>';
   s.classList.add("on");
   setTimeout(function(){ var el = document.getElementById("tx"); if (el) el.focus(); }, 60);
@@ -978,10 +983,11 @@ function summary(){
     h += rowPick("Butt", "butt", D.butt);
     h += '<div class="hd">Physical details</div>';
     h += rowText("Height", "height", "Not set");
+    h += rowText("Clothes", "clothes", "Not set");
+    h += rowText("Details", "extra", "Not set");
     h += rowText("Tattoos", "tattoos", "Not set");
     h += rowText("Piercings", "piercings", "Not set");
     h += rowText("Distinguishing marks", "marks", "Not set");
-    h += rowText("Other details", "extra", "Not set");
     h += '<button class="btn ghost wide" style="margin-top:12px" onclick="openAppearSheet()">Change all appearance</button>';
     h += '</div>';
   } else {
@@ -1086,6 +1092,7 @@ function buildPrompt(d){
   if (d.breasts) p.push(d.breasts.toLowerCase() + " breasts");
   if (d.butt) p.push(d.butt.toLowerCase() + " rear");
   if (d.height) p.push("height " + d.height);
+  if (d.clothes) p.push("wearing " + d.clothes);
   if (d.tattoos) p.push("tattoos: " + d.tattoos);
   if (d.piercings) p.push("piercings: " + d.piercings);
   if (d.marks) p.push("distinguishing marks: " + d.marks);
