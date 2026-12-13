@@ -121,8 +121,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .sumhead{padding:14px 14px 0}
 .portrait{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden}
 .portrait .ph{position:absolute;inset:0;border-radius:0}
-.editpill{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(10,10,13,.82);backdrop-filter:blur(10px);border:1px solid #3a3a46;color:#fff;font-size:12.5px;font-weight:650;padding:8px 13px;border-radius:20px}
-.editpill .ico{width:14px;height:14px}
 .pillbar{display:flex;gap:8px;padding:14px 14px 0}
 .pillbar button{flex:1;padding:11px 0;border-radius:24px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:650;color:var(--dim)}
 .pillbar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -130,6 +128,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .sumcard .k{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);margin:0 0 5px}
 .sumcard .para{font-size:13.5px;margin:0 0 14px;white-space:pre-wrap;color:#dcdce2}
 .sumcard .para.empty2{color:var(--dim2);font-style:italic}
+.topbtn{margin:14px 14px 0}
 .bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;padding:10px 14px;background:rgba(8,8,10,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .btns{display:flex;gap:9px}
 .ghostbtn{flex:none;padding:13px 18px;border-radius:12px;background:var(--card2);color:var(--txt);font-weight:650;font-size:14.5px}
@@ -167,7 +166,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.13.0";
+var VERSION = "1.13.2";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -828,23 +827,33 @@ var STAGEICO = [ICO.face, ICO.spark, ICO.body, ICO.pen, ICO.check];
 var VIS = {
   eth: ["Caucasian","Latino","Black","Asian","Arab"],
   skin: ["Porcelain","Fair","Olive","Tan","Bronze","Deep"],
-  hair: ["White","Blonde","Red","Pink","Brown","Black","Grey"],
+  hair: ["White","Platinum","Silver","Blonde","Strawberry","Red","Auburn","Copper","Chestnut","Brown","Ash","Blue-black","Black","Grey","Pink"],
   style: ["Ponytails","Straight","Wavy","Buns","Ponytail","Curly","Bob","Braid"],
-  eyes: ["Blue","Green","Hazel","Brown","Grey"],
+  eyes: ["Blue","Ice","Light green","Green","Teal","Hazel","Amber","Brown","Dark brown","Black","Grey","Dark grey","Violet"],
   figure: ["Skinny","Athletic","Voluptuous","Curvy"],
   breasts: ["Small","Medium","Large","Enormous"],
   butt: ["Skinny","Small","Medium","Large"]
 };
 
 var SKINHEX = { "Porcelain":"#f4ded2","Fair":"#f0cdb9","Olive":"#d9b48f","Tan":"#c19067","Bronze":"#9a6b45","Deep":"#6a4630" };
-var HAIRHEX = { "White":"#f0eff0","Blonde":"#e0c078","Red":"#b4502c","Pink":"#e08fb4","Brown":"#6d4530","Black":"#1d1a1a","Grey":"#9a9a9f" };
-var EYEHEX  = { "Blue":"#5b8fd1","Green":"#4f9463","Hazel":"#9b7a3f","Brown":"#5d3f2a","Grey":"#8d8d94" };
+var HAIRHEX = {
+  "White":"#f0eff0","Platinum":"#e8e4da","Silver":"#c6c6cc","Blonde":"#e0c078",
+  "Strawberry":"#d99a76","Red":"#b4502c","Auburn":"#8c3f22","Copper":"#c46a35",
+  "Chestnut":"#5b3a26","Brown":"#6d4530","Ash":"#7d7a74","Blue-black":"#171a22",
+  "Black":"#1d1a1a","Grey":"#9a9a9f","Pink":"#e08fb4"
+};
+var EYEHEX  = {
+  "Blue":"#5b8fd1","Ice":"#a8c8de","Light green":"#8fbf6a","Green":"#4f9463",
+  "Teal":"#2f7f7d","Hazel":"#9b7a3f","Amber":"#c08a2e","Brown":"#5d3f2a",
+  "Dark brown":"#3a2517","Black":"#1c1c20","Grey":"#8d8d94","Dark grey":"#55555c",
+  "Violet":"#7a5aa0"
+};
 var FIGHEX  = { "Skinny":"#3a3340","Athletic":"#332f3f","Voluptuous":"#4a2f3d","Curvy":"#3f2b36" };
 
 function startCreate(){
   D = { eth:"", skin:"", hair:"", style:"", eyes:"", figure:"", breasts:"", butt:"",
         name:"", age:"", personality:"", occupation:"", relationship:"", hobby:"", fetish:"",
-        greeting:"", scenario:"", height:"", clothes:"", tattoos:"", piercings:"", marks:"", extra:"", imgId:"" };
+        greeting:"", scenario:"", height:"", clothes:"", environment:"", extra:"", imgId:"" };
   st = 0;
   genErr = "";
   nav("create");
@@ -957,7 +966,8 @@ function detailRows(){
   h += rowInp("Age", "age", "e.g. 24", true);
   h += rowInp("Height", "height", "e.g. 170 cm");
   h += rowInp("Clothes", "clothes", "e.g. white sundress");
-  h += rowArea("Details", "extra", "Anything else about her look or body");
+  h += rowArea("Physical Details", "extra", "Anything else about her look or body");
+  h += rowArea("Environment", "environment", "e.g. sunlit bedroom, city street at night");
   h += '<div class="hd">Personality</div>';
   h += rowInp("Personality", "personality", "How she is");
   h += rowInp("Occupation", "occupation", "What she does");
@@ -1040,9 +1050,8 @@ function setSumTab(t){ SUMTAB = t; renderKeep(); }
 
 function summary(){
   var h = '<h2>' + esc(D.name || "Her") + (D.age ? ", " + esc(D.age) : "") + '</h2>';
-  h += '<p class="hint">Tap Edit portrait to adjust her, or change the cards below and re-render.</p>';
-  h += '<div class="portrait"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '"></div>' +
-       '<button class="editpill" onclick="openPortrait()">' + ICO.pen + 'Edit portrait</button></div>';
+  h += '<p class="hint">Change the cards and re-render, or open Edit portrait below.</p>';
+  h += '<div class="portrait"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '"></div></div>';
   if (!D.imgId){
     h += '<div class="errline">No portrait yet.' + (genErr ? "\n" + esc(genErr) : "") + '</div>';
     h += '<button class="btn wide" style="margin-top:8px" onclick="makePortrait()">Try render again</button>';
@@ -1052,22 +1061,24 @@ function summary(){
   h += '<div class="pillbar"><button class="' + (SUMTAB === "appear" ? "on" : "") + '" onclick="setSumTab(\'appear\')">Appearance</button>' +
        '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
   if (SUMTAB === "appear"){
+    h += '<div class="topbtn"><button class="btn wide" id="rrb" onclick="makePortrait()">Re-render portrait</button></div>';
     h += '<div class="sumcard">';
     h += '<div class="rows">';
     h += rowInp("Name", "name", "Her name");
     h += rowInp("Age", "age", "e.g. 24", true);
     h += rowInp("Height", "height", "e.g. 170 cm");
     h += rowInp("Clothes", "clothes", "e.g. white sundress");
-    h += rowArea("Details", "extra", "Anything else about her look or body");
+    h += rowArea("Physical Details", "extra", "Anything else about her look or body");
+    h += rowArea("Environment", "environment", "e.g. sunlit bedroom, city street at night");
     h += '</div>';
     h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
     h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
-    h += '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, STYLEIMG);
     h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
+    h += '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, STYLEIMG);
     h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
     h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
     h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
-    h += '<button class="btn ghost wide" style="margin-top:16px" id="rrb" onclick="makePortrait()">Re-render portrait</button>';
+    h += '<button class="btn ghost wide" style="margin-top:16px" onclick="openPortrait()">Edit portrait</button>';
     h += '</div>';
   } else {
     h += '<div class="sumcard">';
@@ -1207,6 +1218,7 @@ function buildPrompt(d){
   if (d.height) p.push("height " + d.height);
   if (d.clothes) p.push("wearing " + d.clothes);
   if (d.extra) p.push(d.extra);
+  if (d.environment) p.push("in " + d.environment);
   p.push("35mm photograph, shallow depth of field, soft window light, visible skin texture and pores, natural colour, sharp focus, three quarter view");
   return p.join(", ");
 }
