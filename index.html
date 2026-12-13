@@ -152,6 +152,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .errline{color:#ff9aa6;font-size:12px;margin:10px 0 0;white-space:pre-wrap;word-break:break-word}
 .sliderrow{display:flex;align-items:center;gap:12px;margin:16px 0 8px}
 .sliderrow label{font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;flex:none}
+.chipwrap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{padding:7px 11px;border-radius:16px;background:var(--card2);border:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1}
 </style>
@@ -164,7 +167,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.12.2";
+var VERSION = "1.13.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -420,6 +423,19 @@ async function toPngDataUrl(blob){
   }
 }
 
+/* small jpeg, the most compatible thing the editor accepts */
+async function toJpegB64(blob, maxSide){
+  var bmp = await createImageBitmap(blob);
+  var w = bmp.width, h = bmp.height;
+  var sc = Math.min(1, (maxSide || 768) / Math.max(w, h));
+  var cv = document.createElement("canvas");
+  cv.width = Math.max(1, Math.round(w * sc));
+  cv.height = Math.max(1, Math.round(h * sc));
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  var url = cv.toDataURL("image/jpeg", 0.92);
+  return String(url).split(",")[1] || "";
+}
+
 /* true when the frame has real content instead of a flat black square */
 async function frameOk(b64){
   try{
@@ -516,13 +532,13 @@ async function editImage(srcId, prompt){
   if (!S.key) throw new Error("No API key in Settings");
   var blob = await imgGet(srcId);
   if (!blob) throw new Error("Source image missing from storage");
-  var dataUrl = await toPngDataUrl(blob);
-  var bare = String(dataUrl).split(",")[1] || dataUrl;
+  var jpg = await toJpegB64(blob, 768);
+  var png = String(await toPngDataUrl(blob)).split(",")[1] || "";
   var attempts = [
-    { model: "qwen-edit", prompt: prompt, image: bare },
-    { model: "qwen-edit-uncensored", prompt: prompt, image: bare },
-    { model: "qwen-edit", prompt: prompt, image: dataUrl },
-    { model: "qwen-edit-uncensored", prompt: prompt, image: dataUrl }
+    { model: "qwen-edit", prompt: prompt, image: jpg },
+    { model: "qwen-edit-uncensored", prompt: prompt, image: jpg },
+    { model: "qwen-edit", prompt: prompt, image: png },
+    { model: "qwen-edit", prompt: prompt, image: "data:image/jpeg;base64," + jpg }
   ];
   var last = "Edit failed";
   for (var i = 0; i < attempts.length; i++){
@@ -939,7 +955,6 @@ function detailRows(){
   var h = '<div class="rows">';
   h += rowInp("Name", "name", "Her name");
   h += rowInp("Age", "age", "e.g. 24", true);
-  h += '<div class="hd">Physical details</div>';
   h += rowInp("Height", "height", "e.g. 170 cm");
   h += rowInp("Clothes", "clothes", "e.g. white sundress");
   h += rowArea("Details", "extra", "Anything else about her look or body");
@@ -1025,7 +1040,7 @@ function setSumTab(t){ SUMTAB = t; renderKeep(); }
 
 function summary(){
   var h = '<h2>' + esc(D.name || "Her") + (D.age ? ", " + esc(D.age) : "") + '</h2>';
-  h += '<p class="hint">Tap Edit portrait to adjust her. Appearance and Personality hold everything else.</p>';
+  h += '<p class="hint">Tap Edit portrait to adjust her, or change the cards below and re-render.</p>';
   h += '<div class="portrait"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '"></div>' +
        '<button class="editpill" onclick="openPortrait()">' + ICO.pen + 'Edit portrait</button></div>';
   if (!D.imgId){
@@ -1038,22 +1053,21 @@ function summary(){
        '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
   if (SUMTAB === "appear"){
     h += '<div class="sumcard">';
-    h += rowPick("Ethnicity", "eth", D.eth);
-    h += rowPick("Skin tone", "skin", D.skin);
-    h += rowPick("Hair colour", "hair", D.hair);
-    h += rowPick("Hairstyle", "style", D.style);
-    h += rowPick("Eyes", "eyes", D.eyes);
-    h += rowPick("Figure", "figure", D.figure);
-    h += rowPick("Breasts", "breasts", D.breasts);
-    h += rowPick("Butt", "butt", D.butt);
-    h += '<div class="hd">Physical details</div>';
-    h += rowText("Height", "height", "Not set");
-    h += rowText("Clothes", "clothes", "Not set");
-    h += rowText("Details", "extra", "Not set");
-    h += rowText("Tattoos", "tattoos", "Not set");
-    h += rowText("Piercings", "piercings", "Not set");
-    h += rowText("Distinguishing marks", "marks", "Not set");
-    h += '<button class="btn ghost wide" style="margin-top:12px" onclick="openAppearSheet()">Change all appearance</button>';
+    h += '<div class="rows">';
+    h += rowInp("Name", "name", "Her name");
+    h += rowInp("Age", "age", "e.g. 24", true);
+    h += rowInp("Height", "height", "e.g. 170 cm");
+    h += rowInp("Clothes", "clothes", "e.g. white sundress");
+    h += rowArea("Details", "extra", "Anything else about her look or body");
+    h += '</div>';
+    h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
+    h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
+    h += '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, STYLEIMG);
+    h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
+    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
+    h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
+    h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
+    h += '<button class="btn ghost wide" style="margin-top:16px" id="rrb" onclick="makePortrait()">Re-render portrait</button>';
     h += '</div>';
   } else {
     h += '<div class="sumcard">';
@@ -1068,24 +1082,6 @@ function summary(){
     h += '</div>';
   }
   return h;
-}
-
-function openAppearSheet(){
-  var s = document.getElementById("sheet");
-  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
-    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Appearance</h3><div class="sub2">Changes apply to the next render.</div>' +
-    '<div class="stitle">Ethnicity</div>' + cardGrid("eth", VIS.eth, null, 3, ETHIMG) +
-    '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX) +
-    '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX) +
-    '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, STYLEIMG) +
-    '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX) +
-    '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG) +
-    '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG) +
-    '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG) +
-    '<button class="btn wide" style="margin-top:14px" onclick="closeSheet()">Done</button></div>';
-  s.classList.add("on");
-  hydrate(s);
 }
 
 function openPersSheet(){
@@ -1109,31 +1105,53 @@ function savePers(){
   renderKeep();
 }
 
+/* ---- portrait edit ---- */
+var EPICKS = [];
+var EDIT_OPTS = [
+  ["smiling","Smile"], ["neutral expression","Neutral"], ["serious expression","Serious"], ["laughing","Laughing"],
+  ["window light","Window light"], ["golden hour","Golden hour"], ["studio lighting","Studio"], ["low evening light","Night"],
+  ["close-up","Close-up"], ["three quarter view","Three quarter"], ["full body","Full body"],
+  ["hair down","Hair down"], ["hair up","Hair up"], ["tousled hair","Tousled"]
+];
+
+function toggleChip(el, phrase){
+  var i = EPICKS.indexOf(phrase);
+  if (i >= 0){ EPICKS.splice(i, 1); el.classList.remove("on"); }
+  else { EPICKS.push(phrase); el.classList.add("on"); }
+}
+
 function openPortrait(){
+  EPICKS = [];
+  var chips = EDIT_OPTS.map(function(o){
+    return '<button class="chip" onclick="toggleChip(this,\'' + o[0] + '\')">' + o[1] + '</button>';
+  }).join("");
   var s = document.getElementById("sheet");
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Edit portrait</h3><div class="sub2">Describe the change. The current image is the base.</div>' +
-    '<div class="field"><textarea id="pp" rows="3" placeholder="e.g. smiling, hair down, warmer light"></textarea></div>' +
+    '<h3>Edit portrait</h3><div class="sub2">Tap what you want, then Apply. The current image is the base.</div>' +
+    '<div class="chipwrap">' + chips + '</div>' +
+    '<div class="field"><textarea id="pp" rows="2" placeholder="Anything else, e.g. soft smile, hair over one shoulder"></textarea></div>' +
     '<button class="btn wide" id="ppb" onclick="doPortraitEdit()">Apply</button>' +
     '<div class="sliderrow"><label>Colour</label><input id="cs" type="range" min="60" max="160" step="5" value="115"></div>' +
     '<button class="btn ghost wide" id="csb" onclick="applyColour()">Apply colour</button>' +
     '<div class="errline" id="pperr"></div>' +
-    '<div class="note">Colour is done on the phone and costs nothing. Prompt edits go to Venice and build on the last image.</div></div>';
+    '<div class="note">Colour is done on the phone and costs nothing. Chips and text go to Venice and build on the last image.</div></div>';
   s.classList.add("on");
-  setTimeout(function(){ var el = document.getElementById("pp"); if (el) el.focus(); }, 60);
 }
 
 async function doPortraitEdit(){
   var el = document.getElementById("pp");
   var btn = document.getElementById("ppb");
   var er = document.getElementById("pperr");
-  if (!el || !el.value.trim() || !D.imgId) return;
+  if (!D.imgId) return;
+  var bits = EPICKS.slice();
+  if (el && el.value.trim()) bits.push(el.value.trim());
+  if (!bits.length) return toast("Pick something or type a change");
   btn.disabled = true;
   btn.textContent = "Working…";
   if (er) er.textContent = "";
   try{
-    var id = await editImage(D.imgId, el.value.trim() + ", keep the same person and framing");
+    var id = await editImage(D.imgId, bits.join(", ") + ", keep the same person and framing");
     D.imgId = id;
     closeSheet();
     renderKeep();
@@ -1188,9 +1206,6 @@ function buildPrompt(d){
   if (d.butt) p.push(d.butt.toLowerCase() + " rear");
   if (d.height) p.push("height " + d.height);
   if (d.clothes) p.push("wearing " + d.clothes);
-  if (d.tattoos) p.push("tattoos: " + d.tattoos);
-  if (d.piercings) p.push("piercings: " + d.piercings);
-  if (d.marks) p.push("distinguishing marks: " + d.marks);
   if (d.extra) p.push(d.extra);
   p.push("35mm photograph, shallow depth of field, soft window light, visible skin texture and pores, natural colour, sharp focus, three quarter view");
   return p.join(", ");
@@ -1222,7 +1237,7 @@ function nextStage(){
 function prevStage(){ if (st > 0){ st--; render(); } }
 
 async function makePortrait(){
-  var btn = document.querySelector(".nextbtn");
+  var btn = document.getElementById("rrb") || document.querySelector(".nextbtn");
   if (btn){ btn.disabled = true; btn.textContent = "Rendering…"; }
   try{
     D.imgId = await genImage(buildPrompt(D));
@@ -1337,8 +1352,7 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden) s
 window.addEventListener("pagehide", save);
 
 (async function boot(){
-  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }
-  catch(e){}
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(e){}
   await mergeMirror();
   render();
 })();
