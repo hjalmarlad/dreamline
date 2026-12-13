@@ -22,22 +22,36 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#3a0d16;color:#ffb3bf;font-size:11.5px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 #app{min-height:100vh;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .hdr{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
-.hdr h1{font-size:25px;margin:0;letter-spacing:-.6px;font-weight:800}
+.hdr h1{font-size:25px;margin:0;letter-spacing:-.6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hdr .sub{font-size:11.5px;color:var(--dim2);margin-left:auto;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
 .hdr .back,.hdr .gear{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--dim);flex:none}
 .hdr .gear{margin-left:auto}
 /* hero */
-.hero{position:relative;margin:10px 14px 0;height:360px;border-radius:18px;overflow:hidden;background:#16161a;border:1px solid var(--line)}
+.hero{position:relative;margin:10px 14px 0;height:460px;border-radius:18px;overflow:hidden;background:#16161a;border:1px solid var(--line)}
 .hero .ph{position:absolute;inset:0;border-radius:0}
-.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,rgba(0,0,0,.6))}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,rgba(0,0,0,.62))}
 .mist{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.mist i{position:absolute;top:10%;left:-15%;width:65%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(232,69,111,.45),transparent 65%);filter:blur(20px);animation:drift 15s ease-in-out infinite}
-.mist i:nth-child(2){top:40%;left:45%;width:50%;animation-duration:19s;animation-delay:-7s}
-.mist i:nth-child(3){top:-10%;left:55%;width:40%;animation-duration:22s;animation-delay:-3s}
-@keyframes drift{0%,100%{transform:translate(-8%,8%) scale(1)}50%{transform:translate(22%,-10%) scale(1.25)}}
-.herotitle{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:44px;font-weight:800;letter-spacing:-1.7px;color:var(--acc);z-index:3;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.mist i{position:absolute;top:6%;left:-20%;width:78%;aspect-ratio:1;filter:blur(28px);opacity:.5;
+  background-image:
+    radial-gradient(circle at 32% 38%, rgba(232,69,111,.75), transparent 55%),
+    radial-gradient(circle at 66% 52%, rgba(232,69,111,.6), transparent 50%),
+    radial-gradient(circle at 46% 72%, rgba(255,150,185,.5), transparent 55%),
+    radial-gradient(circle at 72% 26%, rgba(232,69,111,.45), transparent 45%);
+  border-radius:60% 40% 55% 45% / 50% 62% 38% 50%;
+  animation:driftA 38s ease-in-out infinite, morph 23s ease-in-out infinite}
+.mist i:nth-child(2){top:32%;left:38%;width:62%;opacity:.42;animation:driftB 46s ease-in-out infinite, morph 31s ease-in-out infinite reverse}
+.mist i:nth-child(3){top:-14%;left:52%;width:54%;opacity:.38;animation:driftC 52s ease-in-out infinite, morph 27s ease-in-out infinite}
+@keyframes morph{
+  0%,100%{border-radius:60% 40% 55% 45% / 50% 62% 38% 50%}
+  33%{border-radius:40% 60% 36% 64% / 62% 42% 58% 38%}
+  66%{border-radius:56% 44% 64% 36% / 40% 56% 44% 60%}
+}
+@keyframes driftA{0%,100%{transform:translate(-6%,6%) scale(1) rotate(0deg)}50%{transform:translate(24%,-8%) scale(1.22) rotate(12deg)}}
+@keyframes driftB{0%,100%{transform:translate(8%,-4%) scale(1.1) rotate(0deg)}50%{transform:translate(-18%,14%) scale(.92) rotate(-14deg)}}
+@keyframes driftC{0%,100%{transform:translate(-10%,10%) scale(1)}50%{transform:translate(14%,16%) scale(1.3)}}
+.herotitle{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:46px;font-weight:800;letter-spacing:-1.8px;color:var(--acc);z-index:3;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 .herogear{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#fff;background:rgba(10,10,13,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)}
-.pitch{padding:20px 18px 2px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pitch{padding:22px 18px 2px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .pline{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--acc);font-size:15px;font-weight:600;padding:6px 0}
 .pline .ico{width:17px;height:17px;flex:none;stroke-width:2.1}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(8,8,10,.97);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -54,10 +68,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .ccard .mt{display:flex;justify-content:space-between;font-size:10px;color:var(--dim2);padding:2px 8px 8px}
 .cgrid2 .ccard .nm{font-size:14.5px;padding:9px 11px 0}
 .cgrid2 .ccard .mt{font-size:11px;padding:3px 11px 10px}
-.icorow{display:flex;gap:7px;padding:0 11px 11px}
-.icobtn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--card2);border:1px solid rgba(232,69,111,.45);color:var(--acc)}
+.icobtn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(10,10,13,.72);backdrop-filter:blur(6px);border:1px solid rgba(232,69,111,.55);color:var(--acc)}
 .icobtn .ico{width:14px;height:14px}
 .icobtn.del{color:#ff9aa6}
+.ccard > .icobtn{position:absolute;top:8px;z-index:3}
+.ccard > .icobtn.del{left:8px}
+.ccard > .icobtn.pen{right:8px}
+.cbtnrow{display:flex;gap:7px;padding:0 11px 11px}
+.cbtnrow button{flex:1;padding:9px 0;border-radius:9px;font-size:12px;font-weight:650;background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.cbtnrow button.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .ccard .add{aspect-ratio:3/4;display:grid;place-items:center;color:var(--dim2)}
 .ccard .add .ico{width:26px;height:26px}
 .ph{background-size:cover;background-position:center top;background-color:#16161a}
@@ -150,18 +169,30 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .loader .lcap{position:relative;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#ffd7e2;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 @keyframes pulse{0%,100%{opacity:.35;transform:translate(-50%,-50%) scale(.9)}50%{opacity:.85;transform:translate(-50%,-50%) scale(1.12)}}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
-.pillbar{display:flex;gap:8px;padding:14px 14px 0}
-.pillbar button{flex:1;padding:11px 0;border-radius:24px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:650;color:var(--dim)}
-.pillbar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* switch */
+.pillbar{display:flex;gap:0;margin:14px;padding:4px;background:var(--card2);border:1px solid var(--line);border-radius:26px}
+.pillbar button{flex:1;padding:10px 0;border-radius:22px;font-size:13px;font-weight:650;color:var(--dim);background:none;border:0;transition:background .16s,color .16s}
+.pillbar button.on{background:var(--acc);color:#fff;box-shadow:0 2px 10px rgba(232,69,111,.35)}
 .sumcard{margin:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .sumcard .k{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);margin:0 0 5px}
 .sumcard .para{font-size:13.5px;margin:0 0 14px;white-space:pre-wrap;color:#dcdce2}
 .sumcard .para.empty2{color:var(--dim2);font-style:italic}
 .topbtn{margin:14px 14px 0}
+/* gallery */
 .gal2{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
-.gal2 .ph{aspect-ratio:3/4;border-radius:10px}
+.gal2 .gitem{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden}
+.gal2 .gitem .ph{position:absolute;inset:0;border-radius:0}
+.gal2 .gitem .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:7px;background:rgba(10,10,13,.75);color:#ff9aa6;display:grid;place-items:center;z-index:2}
+.gal2 .gitem .x .ico{width:11px;height:11px;stroke-width:3}
 .gal2 .addtile{aspect-ratio:3/4;border-radius:10px;border:1px dashed rgba(232,69,111,.5);display:grid;place-items:center;color:var(--acc)}
 .gal2 .addtile .ico{width:22px;height:22px}
+/* presentation */
+.cname{font-size:28px;letter-spacing:-.8px;margin:16px 0 2px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tag{font-size:11.5px;font-weight:650;padding:5px 11px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--dim)}
+.quote{font-size:15px;color:#e6e6ec;font-style:italic;border-left:2px solid var(--acc);padding-left:11px;margin:0 0 14px}
+.cpara{font-size:14px;color:#d2d2da;margin:0 0 14px;white-space:pre-wrap}
+.ctitle{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:20px 0 8px}
 .bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;padding:10px 14px;background:rgba(8,8,10,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .btns{display:flex;gap:9px}
 .ghostbtn{flex:none;padding:13px 18px;border-radius:12px;background:var(--card2);color:var(--txt);font-weight:650;font-size:14.5px}
@@ -199,11 +230,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.15.0";
+var VERSION = "1.16.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
 var genErr = "";
+var genChar = null;
 function U(p){ return (PROXY || API) + p; }
 
 var NEG = "cartoon, illustration, digital painting, 3d render, cgi, plastic skin, waxy skin, airbrushed, oversharpened, hdr, text, watermark, extra limbs, deformed hands";
@@ -651,8 +683,9 @@ var msgs = {};
 
 function nav(v, id){
   var was = view;
-  if (was === "cset" && v !== "cset") save();
+  if ((was === "cset" || was === "cview") && v !== was) save();
   if (v === "create" && D && D.id) D = null;
+  if (v === "gen") genChar = null;
   view = v;
   curChat = id || null;
   render();
@@ -674,6 +707,7 @@ function paint(){
   if (view === "chat") return viewChat();
   if (view === "chats") return viewChats();
   if (view === "chars") return viewChars();
+  if (view === "cview") return viewChar();
   if (view === "cset") return viewCharSheet();
   if (view === "create") return viewCreate();
   if (view === "gen") return viewGen();
@@ -690,10 +724,6 @@ function charCard(c){
 }
 
 function heroHTML(){
-  var stars = "";
-  for (var i = 0; i < 14; i++){
-    stars += '<i style="left:' + (Math.random() * 92 + 4).toFixed(1) + '%;top:' + (Math.random() * 92 + 4).toFixed(1) + '%;animation-delay:' + (Math.random() * 2.4).toFixed(2) + 's"></i>';
-  }
   return '<div class="hero"><div class="ph hatch" data-src="hero"></div>' +
     '<div class="shade"></div>' +
     '<div class="mist"><i></i><i></i><i></i></div>' +
@@ -706,7 +736,7 @@ function viewHome(){
   h += '<div class="pitch">' +
     '<div class="pline">' + ICO.spark + '<span>Imagine your own character</span></div>' +
     '<div class="pline">' + ICO.like + '<span>Breathe them to life</span></div>' +
-    '<div class="pline">' + ICO.arrow + '<span>Explore life</span></div>' +
+    '<div class="pline">' + ICO.arrow + '<span>Explore</span></div>' +
     '</div>';
   if (S.chats.length){
     h += '<div class="sec" style="padding:0 14px">Recent</div>';
@@ -730,11 +760,13 @@ function viewChars(){
   S.chars.forEach(function(c){
     h += '<div class="ccard" onclick="openChar(\'' + c.id + '\')">' +
       '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
+      '<button class="icobtn del" onclick="event.stopPropagation();delChar(\'' + c.id + '\')">' + ICO.trash + '</button>' +
+      '<button class="icobtn pen" onclick="event.stopPropagation();editChar(\'' + c.id + '\')">' + ICO.pen + '</button>' +
       '<div class="nm">' + esc(c.name) + '</div>' +
       '<div class="mt"><span>' + (c.likes || 0) + ' ♥</span><span>' + (c.chats || 0) + ' chats</span></div>' +
-      '<div class="icorow">' +
-        '<button class="icobtn" onclick="event.stopPropagation();openChar(\'' + c.id + '\')">' + ICO.pen + '</button>' +
-        '<button class="icobtn del" onclick="event.stopPropagation();delChar(\'' + c.id + '\')">' + ICO.trash + '</button>' +
+      '<div class="cbtnrow">' +
+        '<button onclick="event.stopPropagation();openGenFor(\'' + c.id + '\')">' + 'Generate</button>' +
+        '<button class="p" onclick="event.stopPropagation();openChat(\'' + c.id + '\')">Chat</button>' +
       '</div></div>';
   });
   h += '</div>';
@@ -758,15 +790,95 @@ function openChar(id){
   if (!c) return;
   c.gallery = c.gallery || [];
   D = c;
+  nav("cview", id);
+}
+
+function editChar(id){
+  var c = S.chars.find(function(x){ return x.id === id; });
+  if (!c) return;
+  c.gallery = c.gallery || [];
+  D = c;
   SUMTAB = "appear";
   nav("cset", id);
 }
 
+/* ---- presentation ---- */
+function viewChar(){
+  var c = S.chars.find(function(x){ return x.id === curChat; });
+  if (!c) return '<div class="hdr"><h1>Character</h1></div>';
+  D = c;
+  var h = '<div class="hdr"><button class="back" onclick="nav(\'chars\')">' + ICO.back + '</button>' +
+    '<h1>' + esc(c.name) + '</h1><button class="gear" onclick="editChar(\'' + c.id + '\')">' + ICO.pen + '</button></div>';
+  h += '<div class="wz">';
+  h += '<div class="portrait"><div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div></div>';
+  h += '<h2 class="cname">' + esc(c.name) + (c.age ? ", " + esc(c.age) : "") + '</h2>';
+  var tags = [];
+  if (c.occupation) tags.push(c.occupation);
+  if (c.relationship) tags.push(c.relationship);
+  if (c.hobby) tags.push(c.hobby);
+  if (c.figure) tags.push(c.figure + " figure");
+  if (c.height) tags.push(c.height);
+  if (tags.length){
+    h += '<div class="tagrow">' + tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>';
+  }
+  if (c.greeting) h += '<p class="quote">“' + esc(c.greeting) + '”</p>';
+  if (c.personality) h += '<p class="cpara">' + esc(c.personality) + '</p>';
+  if (c.environment) h += '<p class="ctitle">Environment</p><p class="cpara">' + esc(c.environment) + '</p>';
+  if (c.extra) h += '<p class="ctitle">Physical details</p><p class="cpara">' + esc(c.extra) + '</p>';
+  h += '<p class="ctitle">Gallery</p>';
+  h += '<div class="gal2">';
+  (c.gallery || []).forEach(function(g){
+    h += '<div class="gitem"><div class="ph" data-img="' + g + '" onclick="setPortrait(\'' + g + '\')"></div>' +
+      '<button class="x" onclick="event.stopPropagation();delImg(\'' + g + '\')">' + ICO.x + '</button></div>';
+  });
+  h += '<div class="addtile" onclick="renderGallery()">' + ICO.plus + '</div>';
+  h += '</div>';
+  h += '<div class="btns" style="margin-top:18px">' +
+    '<button class="ghostbtn" onclick="openGenFor(\'' + c.id + '\')">Generate</button>' +
+    '<button class="nextbtn" onclick="openChat(\'' + c.id + '\')">Chat</button></div>';
+  h += '</div><div style="height:30px"></div>';
+  return h;
+}
+
+function setPortrait(id){
+  if (!D) return;
+  D.imgId = id;
+  save();
+  render();
+  toast("Set as portrait");
+}
+
+function delImg(id){
+  if (!D || !D.gallery) return;
+  D.gallery = D.gallery.filter(function(x){ return x !== id; });
+  if (D.imgId === id) D.imgId = D.gallery[0] || "";
+  imgDel(id);
+  save();
+  render();
+  toast("Removed");
+}
+
+async function renderGallery(){
+  if (!D || !D.id || rendering) return;
+  rendering = true;
+  genErr = "";
+  render();
+  try{
+    var id = await genImage(buildPrompt(D));
+    D.gallery = D.gallery || [];
+    D.gallery.unshift(id);
+    save();
+  }catch(e){}
+  rendering = false;
+  render();
+}
+
+/* ---- edit sheet ---- */
 function viewCharSheet(){
   var c = S.chars.find(function(x){ return x.id === curChat; });
   if (!c) return '<div class="hdr"><h1>Character</h1></div>';
   D = c;
-  var h = '<div class="hdr"><button class="back" onclick="nav(\'chars\')">' + ICO.back + '</button><h1>' + esc(c.name) + '</h1>' +
+  var h = '<div class="hdr"><button class="back" onclick="openChar(\'' + c.id + '\')">' + ICO.back + '</button><h1>' + esc(c.name) + '</h1>' +
     '<button class="gear" onclick="openChat(\'' + c.id + '\')">' + ICO.chat + '</button></div>';
   var stars = "";
   for (var i = 0; i < 14; i++){
@@ -777,7 +889,7 @@ function viewCharSheet(){
     (rendering ? '<div class="loader"><div class="glow"></div><div class="stars">' + stars + '</div><div class="lcap">Rendering</div></div>' : '') +
     '</div>';
   if (genErr) h += '<div class="errline">' + esc(genErr) + '</div>';
-  h += '<div class="topbtn"><button class="btn wide" id="rrb" onclick="renderGallery()">Render new image</button></div>';
+  h += '<div class="topbtn"><button class="btn wide" id="rrb" onclick="makePortrait()">Render new portrait</button></div>';
   h += '<div class="pillbar"><button class="' + (SUMTAB === "appear" ? "on" : "") + '" onclick="setSumTab(\'appear\')">Appearance</button>' +
        '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
   if (SUMTAB === "appear"){
@@ -811,43 +923,9 @@ function viewCharSheet(){
     h += '<button class="btn ghost wide" onclick="openPersSheet()">Edit personality</button>';
     h += '</div>';
   }
-  h += '<div class="sec" style="padding:0">Gallery</div>';
-  h += '<div class="gal2">';
-  (c.gallery || []).forEach(function(g){
-    h += '<div class="ph" data-img="' + g + '" onclick="setPortrait(\'' + g + '\')"></div>';
-  });
-  h += '<div class="addtile" onclick="renderGallery()">' + ICO.plus + '</div>';
-  h += '</div>';
-  h += '<button class="btn ghost wide" style="margin-top:18px" onclick="nav(\'chars\')">Done</button>';
-  h += '</div>';
-  h += '<div style="height:30px"></div>';
+  h += '<button class="btn ghost wide" style="margin-top:18px" onclick="openChar(\'' + c.id + '\')">Done</button>';
+  h += '</div><div style="height:30px"></div>';
   return h;
-}
-
-function setPortrait(id){
-  if (!D) return;
-  D.imgId = id;
-  save();
-  render();
-  toast("Set as portrait");
-}
-
-async function renderGallery(){
-  if (!D || !D.id || rendering) return;
-  rendering = true;
-  genErr = "";
-  render();
-  try{
-    var id = await genImage(buildPrompt(D));
-    D.gallery = D.gallery || [];
-    D.gallery.unshift(id);
-    D.imgId = id;
-    save();
-  }catch(e){
-    render();
-  }
-  rendering = false;
-  render();
 }
 
 /* ============ chats ============ */
@@ -1350,8 +1428,9 @@ async function doPortraitEdit(){
   if (er) er.textContent = "";
   try{
     var id = await editImage(D.imgId, bits.join(", ") + ", keep the same person and framing");
+    D.gallery = D.gallery || [];
+    D.gallery.unshift(id);
     D.imgId = id;
-    if (D.gallery){ D.gallery.unshift(id); }
     save();
     closeSheet();
     renderKeep();
@@ -1378,6 +1457,8 @@ async function applyColour(){
     if (!out) throw new Error("Could not rebuild the image");
     var id = uid();
     await imgPut(id, out);
+    D.gallery = D.gallery || [];
+    D.gallery.unshift(id);
     D.imgId = id;
     save();
     closeSheet();
@@ -1444,7 +1525,8 @@ async function makePortrait(){
   render();
   try{
     D.imgId = await genImage(buildPrompt(D));
-    if (D.gallery){ D.gallery.unshift(D.imgId); }
+    D.gallery = D.gallery || [];
+    D.gallery.unshift(D.imgId);
     if (D.id) save();
   }catch(e){}
   rendering = false;
@@ -1459,7 +1541,7 @@ function finishChar(){
   c.likes = 0;
   c.created = Date.now();
   c.gallery = c.gallery || [];
-  if (c.imgId) c.gallery.unshift(c.imgId);
+  if (c.imgId && c.gallery.indexOf(c.imgId) < 0) c.gallery.unshift(c.imgId);
   S.chars.unshift(c);
   save();
   D = null;
@@ -1469,15 +1551,30 @@ function finishChar(){
 
 /* ============ generate ============ */
 var GP = "";
+function openGenFor(id){
+  var c = S.chars.find(function(x){ return x.id === id; });
+  if (!c) return;
+  genChar = id;
+  GP = buildPrompt(c);
+  view = "gen";
+  curChat = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
 function viewGen(){
-  var h = '<div class="hdr"><h1>Generate</h1></div>';
+  var c = genChar ? S.chars.find(function(x){ return x.id === genChar; }) : null;
+  var h = '<div class="hdr">' + (c ? '<button class="back" onclick="openChar(\'' + c.id + '\')">' + ICO.back + '</button>' : '') +
+    '<h1>' + (c ? esc(c.name) : 'Generate') + '</h1>' +
+    (c ? '<div class="sub">Generating for her</div>' : '') + '</div>';
   h += '<div class="pg">';
-  h += '<div class="field"><label>Prompt</label><textarea id="gp" rows="4" placeholder="Describe the image">' + esc(GP) + '</textarea></div>';
+  if (c) h += '<div class="tagrow"><span class="tag">Results save to her gallery</span></div>';
+  h += '<div class="field"><label>Prompt</label><textarea id="gp" rows="5" placeholder="Describe the image">' + esc(GP) + '</textarea></div>';
   h += '<button class="btn wide" id="gb" onclick="genFree()">Generate</button>';
   if (genErr) h += '<div class="errline">' + esc(genErr) + '</div>';
   h += '</div>';
   if (S.gen.length){
-    h += '<div class="sec" style="padding:0 14px">Gallery</div><div class="gal">';
+    h += '<div class="sec" style="padding:0 14px">Recent, all characters</div><div class="gal">';
     S.gen.forEach(function(id){ h += '<div class="ph" data-img="' + id + '"></div>'; });
     h += '</div>';
   }
@@ -1495,6 +1592,13 @@ async function genFree(){
   try{
     var id = await genImage(GP);
     S.gen.unshift(id);
+    if (genChar){
+      var c = S.chars.find(function(x){ return x.id === genChar; });
+      if (c){
+        c.gallery = c.gallery || [];
+        c.gallery.unshift(id);
+      }
+    }
     save();
     render();
   }catch(e){
