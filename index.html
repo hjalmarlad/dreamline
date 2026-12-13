@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dreamline">
@@ -11,11 +11,11 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#08080a;--card:#16161a;--card2:#22222b;--line:#26262d;--txt:#f2f2f5;--dim:#9a9aa4;--dim2:#6c6c78;--acc:#e8456f;--punch:1.12;--nar:#c9a4b8}
-html{-webkit-text-size-adjust:100%}
-html,body{margin:0;padding:0;height:100%}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top);overscroll-behavior-y:none;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+html,body{margin:0;padding:0;height:100%;max-width:100%}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top);overscroll-behavior:none;overflow-x:hidden;touch-action:manipulation}
 button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-input,textarea,select{font-family:inherit;font-size:16px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;width:100%;-webkit-appearance:none;appearance:none}
+input,textarea,select{font-family:inherit;font-size:16px;line-height:1.35;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;width:100%;min-width:0;-webkit-appearance:none;appearance:none}
 input:focus,textarea:focus{border-color:#3a3a46}
 textarea{resize:none}
 .ph{background:#101014;border:1px solid var(--line);background-size:cover;background-position:center;border-radius:12px;position:relative;overflow:hidden}
@@ -23,10 +23,10 @@ textarea{resize:none}
 .ico{width:20px;height:20px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ico.sm{width:16px;height:16px}
 .nar{font-style:italic;color:var(--nar);transform:skewX(-6deg);display:inline-block;opacity:.95}
-#errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#3a0d16;color:#ffb3bf;font-size:11.5px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-#app{min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+#errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#3a0d16;color:#ffb3bf;font-size:11.5px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;white-space:pre-wrap}
+#app{min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-x:hidden}
 .hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(8,8,10,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.hdr h1{font-size:22px;margin:0;letter-spacing:-.6px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr h1{font-size:22px;margin:0;letter-spacing:-.6px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hdr .sub{font-size:11px;color:var(--dim2);text-transform:uppercase;letter-spacing:.7px;font-weight:700}
 .hdr .back,.hdr .gear{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--dim);flex:none;background:var(--card)}
 /* hero */
@@ -59,7 +59,7 @@ textarea{resize:none}
 .pline{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--acc);font-size:15px;font-weight:650;padding:6px 0;letter-spacing:.2px}
 .pline .ico{width:17px;height:17px;flex:none}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(8,8,10,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{flex:1;display:grid;justify-items:center;gap:3px;padding:9px 0 8px;color:var(--dim2);font-size:9.5px;font-weight:650}
+#tabs button{flex:1;min-width:0;display:grid;justify-items:center;gap:3px;padding:9px 0 8px;color:var(--dim2);font-size:9.5px;font-weight:650}
 #tabs button.on{color:var(--acc)}
 #tabs .ico{width:21px;height:21px}
 .sec{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:20px 14px 9px}
@@ -69,11 +69,11 @@ textarea{resize:none}
 .cgrid2 .ccard{border-color:rgba(232,69,111,.5)}
 .ccard .ph{aspect-ratio:3/4}
 .ccard .nm{font-size:12.5px;font-weight:700;padding:7px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ccard .mt{display:flex;justify-content:space-between;font-size:10px;color:var(--dim2);padding:2px 8px 8px}
+.ccard .mt{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--dim2);padding:2px 8px 8px}
 .cgrid2 .ccard .nm{font-size:14.5px;padding:9px 11px 0}
 .cgrid2 .ccard .mt{font-size:11px;padding:3px 11px 10px}
 .icorow{display:flex;gap:7px;padding:0 11px 11px}
-.icobtn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--card2);border:1px solid rgba(232,69,111,.45);color:var(--acc)}
+.icobtn{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--card2);border:1px solid rgba(232,69,111,.45);color:var(--acc)}
 .icobtn .ico{width:14px;height:14px}
 .icobtn.del{color:#ff9aa6}
 .corner{position:absolute;z-index:3;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(10,10,13,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);color:#fff}
@@ -81,7 +81,7 @@ textarea{resize:none}
 .corner.tr{top:8px;right:8px}
 .corner .ico{width:14px;height:14px}
 .cbtnrow{display:flex;gap:7px;padding:0 11px 11px}
-.cbtn{flex:1;padding:8px 0;border-radius:9px;background:var(--card2);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--txt);display:flex;align-items:center;justify-content:center;gap:5px}
+.cbtn{flex:1;min-width:0;padding:8px 0;border-radius:9px;background:var(--card2);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--txt);display:flex;align-items:center;justify-content:center;gap:5px}
 .cbtn.pink{background:rgba(232,69,111,.16);border-color:rgba(232,69,111,.5);color:#ff9ab8}
 .cbtn .ico{width:13px;height:13px}
 .ph{background-size:cover;background-position:center top;background-color:#16161a}
@@ -102,6 +102,7 @@ textarea{resize:none}
 .frow .val.set{color:var(--txt)}
 .frow .pn{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--dim2);background:var(--card2)}
 .rows .hd{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:18px 14px 2px}
+.rows textarea{width:calc(100% - 28px);margin:10px 14px}
 /* presentation */
 .phead{padding:14px 14px 0}
 .portrait{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#16161a;border:1px solid var(--line)}
@@ -111,11 +112,11 @@ textarea{resize:none}
 .tag{font-size:11px;font-weight:650;color:#ffb3c6;background:rgba(232,69,111,.14);border:1px solid rgba(232,69,111,.4);border-radius:20px;padding:4px 10px}
 .quote{font-size:14px;color:var(--dim);font-style:italic;padding:10px 14px 0}
 .pillbar{display:flex;background:#101014;border:1px solid var(--line);border-radius:24px;padding:3px;margin:14px}
-.pillbar button{flex:1;padding:9px 0;border-radius:20px;font-size:13px;font-weight:700;color:var(--dim);transition:background .16s,color .16s}
+.pillbar button{flex:1;min-width:0;padding:9px 0;border-radius:20px;font-size:13px;font-weight:700;color:var(--dim);transition:background .16s,color .16s}
 .pillbar button.on{background:var(--acc);color:#fff}
 .sumcard{margin:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .sumcard .k{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);margin:0 0 5px}
-.sumcard .para{font-size:13.5px;margin:0;white-space:pre-wrap;color:#dcdce2}
+.sumcard .para{font-size:13.5px;margin:0;white-space:pre-wrap;color:#dcdce2;word-break:break-word}
 .sumcard .para.empty2{color:var(--dim2);font-style:italic}
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 14px}
 .gal .gitem{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--card2);border:1px solid var(--line);background-size:cover;background-position:center}
@@ -128,7 +129,7 @@ textarea{resize:none}
 .bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;padding:10px 14px;background:rgba(8,8,10,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .btns{display:flex;gap:9px}
 .ghostbtn{flex:none;padding:13px 18px;border-radius:12px;background:var(--card2);color:var(--txt);font-weight:650;font-size:14.5px}
-.nextbtn{flex:1;width:100%;padding:13px;border-radius:12px;background:var(--acc);color:#fff;font-weight:750;font-size:15px;text-align:center}
+.nextbtn{flex:1;min-width:0;padding:13px;border-radius:12px;background:var(--acc);color:#fff;font-weight:750;font-size:15px;text-align:center}
 .nextbtn:disabled{opacity:.45}
 /* create */
 .steps{display:flex;gap:5px;padding:12px 14px 0}
@@ -144,7 +145,7 @@ textarea{resize:none}
 .ccard2.on .lbl{color:#ffb3c6}
 .ccard2 .tick{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;display:none;place-items:center;font-size:11px;font-weight:800}
 .ccard2.on .tick{display:grid}
-.swrow{display:flex;gap:9px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+.swrow{display:flex;gap:9px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .swrow::-webkit-scrollbar{display:none}
 .sw{flex:none;width:52px;display:grid;justify-items:center;gap:5px;font-size:9.5px;color:var(--dim2)}
 .sw i{width:44px;height:44px;border-radius:50%;display:block;border:2px solid transparent}
@@ -167,16 +168,15 @@ textarea{resize:none}
 .frame .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffd7e6;animation:tw 2.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
-.frame .big{font-size:13px;color:var(--dim2)}
-.errline{font-size:11.5px;color:#ff9aa6;padding:0 14px 10px;white-space:pre-wrap}
+.errline{font-size:11.5px;color:#ff9aa6;padding:0 14px 10px;white-space:pre-wrap;word-break:break-word}
 /* chat */
-.chatwrap{padding:12px 14px 130px}
+.chatwrap{padding:12px 14px 130px;overflow-x:hidden}
 .bub{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14.5px;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
 .bub.u{margin-left:auto;background:rgba(232,69,111,.18);border:1px solid rgba(232,69,111,.42);border-bottom-right-radius:5px}
 .bub.a{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
-.bub img{width:100%;border-radius:10px;display:block;margin-bottom:6px}
-.cbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;display:flex;gap:8px;padding:9px 12px;background:rgba(8,8,10,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.cbar textarea{flex:1;max-height:96px;padding:10px 12px;border-radius:20px;font-size:16px}
+.bub .bimg{width:100%;border-radius:10px;display:block;margin-bottom:6px;aspect-ratio:3/4;background-size:cover;background-position:center}
+.cbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:flex-end;gap:8px;padding:9px 12px;background:rgba(8,8,10,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.cbar textarea{flex:1;min-width:0;max-height:96px;padding:10px 12px;border-radius:20px;font-size:16px}
 .cbar .send{width:42px;height:42px;flex:none;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}
 </style>
 </head>
@@ -187,15 +187,14 @@ textarea{resize:none}
 <div id="toast" class="toast"></div>
 <script>
 "use strict";
-var VERSION="1.17.0";
+var VERSION="1.17.1";
 var API="https://api.venice.ai/api/v1";
 var PROXY="";
 var DEFIMG="chroma";
 var STEPS={chroma:28,"z-image-turbo":10,"venice-sd35":26,"qwen-edit":24,"qwen-edit-uncensored":24};
-var RATIO_ONLY={"z-image-turbo":1,"venice-sd35":1};
 var TXT="venice-uncensored-1-2";
 var LS="dreamline.v3", LSK="dreamline.apikey", LSB="dreamline.charsbackup";
-var S={key:"",chars:[],chats:{},punch:112,tab:"home",view:"home",cur:null,genChar:null,busy:0,err:""};
+var S={key:"",chars:[],chats:{},punch:112,tab:"home",view:"home",cur:null,genChar:null,busy:0};
 var D=null, STAGE=1, VIEWMODE="a";
 var EXT=["jpg","jpeg","png","webp"];
 var ETHIMG={Nordic:"eth-nordic",Latina:"eth-latina",Asian:"eth-asian",Black:"eth-black",Arab:"eth-arab"};
@@ -203,7 +202,7 @@ var STYLEIMG={"Straight":"style-straight","Wavy":"style-wavy","Curly":"style-cur
 var FIGIMG={"Skinny":"figure-skinny","Slim":"figure-slim","Athletic":"figure-athletic","Curvy":"figure-curvy","Voluptuous":"figure-voluptuous"};
 var BRIMG={"Flat":"breasts-flat","Small":"breasts-small","Medium":"breasts-medium","Large":"breasts-large","Enormous":"breasts-enormous"};
 var BUTTIMG={"Small":"butt-small","Round":"butt-round","Full":"butt-full","Wide":"butt-wide"};
-var EXTS=function(n){return EXT.map(function(e){return n+"."+e})};
+function EXTS(n){return EXT.map(function(e){return n+"."+e})}
 
 /* ---------- storage ---------- */
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)}
@@ -227,7 +226,7 @@ function blobToURL(b){return URL.createObjectURL(b)}
 async function fillPh(){
   var els=[].slice.call(document.querySelectorAll("[data-img]"));
   for(var i=0;i<els.length;i++){
-    var el=els[i], id=el.getAttribute("data-img"); if(!id||el.dataset.done) continue; el.dataset.done="1";
+    var el=els[i], id=el.getAttribute("data-img"); if(!id||el.dataset.done===id) continue; el.dataset.done=id;
     try{var b=await imgGet(id); if(b) el.style.backgroundImage="url("+blobToURL(b)+")"}catch(e){}
   }
   var srcs=[].slice.call(document.querySelectorAll("[data-src]"));
@@ -268,7 +267,6 @@ function b64ToBlob(b64,type){
 function blobToB64(b){
   return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var s=String(r.result);res(s.slice(s.indexOf(",")+1))};r.onerror=rej;r.readAsDataURL(b)});
 }
-function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):""}
 var ICO={
   home:'<svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>',
   user:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 21c1.2-4 4-5.8 7.5-5.8s6.3 1.8 7.5 5.8"/></svg>',
@@ -456,7 +454,6 @@ function swatchRow(key,list){
   }).join("")+'</div>';
 }
 function pick(k,v){D[k]=v;render()}
-function setF(k,v){D[k]=v;save();render()}
 
 function viewCreate(){
   var h='<div class="hdr"><button class="back" onclick="nav(\'chars\')">'+ICO.back+'</button><h1>Create</h1></div>';
@@ -478,32 +475,32 @@ function viewCreate(){
     h+='<div class="hint">Backside</div>'+cardGrid("butt",BTL,BUTTIMG,"pick");
   }else if(STAGE===4){
     h+='<div class="rows">';
-    h+=frow("Name","name","text");
-    h+=frow("Age","age","num");
-    h+=frow("Height","height","text");
-    h+=frow("Clothes","clothes","text");
+    h+=frow("Name","name");
+    h+=frow("Age","age");
+    h+=frow("Height","height");
+    h+=frow("Clothes","clothes");
     h+='</div><div class="rows"><div class="hd">Physical Details</div>';
-    h+='<textarea id="fdetails" oninput="D.details=this.value" placeholder="Anything specific — tattoos, marks, build notes" style="margin:10px 14px;width:calc(100% - 28px);min-height:110px">'+esc(D.details)+'</textarea>';
+    h+='<textarea oninput="D.details=this.value" placeholder="Anything specific — tattoos, marks, build notes" style="min-height:110px">'+esc(D.details)+'</textarea>';
     h+='</div><div class="rows"><div class="hd">Environment</div>';
-    h+='<textarea id="fenv" oninput="D.env=this.value" placeholder="Where she lives — a flat, a beach house, a forest cabin" style="margin:10px 14px;width:calc(100% - 28px);min-height:80px">'+esc(D.env)+'</textarea></div>';
+    h+='<textarea oninput="D.env=this.value" placeholder="Where she lives — a flat, a beach house, a forest cabin" style="min-height:80px">'+esc(D.env)+'</textarea></div>';
   }else{
     h+='<div class="phead"><div class="portrait">'+(D.imgId?'<div class="ph" data-img="'+D.imgId+'"></div>':'<div class="ph hatch" style="display:grid;place-items:center;color:var(--dim2)">Portrait renders here</div>')+'</div></div>';
     h+='<div class="rows"><div class="hd">Personality</div>';
-    h+='<textarea id="fpers" oninput="D.personality=this.value" placeholder="How she behaves, what she is like" style="margin:10px 14px;width:calc(100% - 28px);min-height:90px">'+esc(D.personality)+'</textarea>';
+    h+='<textarea oninput="D.personality=this.value" placeholder="How she behaves, what she is like" style="min-height:90px">'+esc(D.personality)+'</textarea>';
     h+='</div><div class="rows">';
-    h+=frow("Occupation","occupation","text");
-    h+=frow("Relationship","relationship","text");
-    h+=frow("Hobby","hobby","text");
-    h+=frow("Fetish","fetish","text");
-    h+=frow("Greeting","greeting","text");
+    h+=frow("Occupation","occupation");
+    h+=frow("Relationship","relationship");
+    h+=frow("Hobby","hobby");
+    h+=frow("Fetish","fetish");
+    h+=frow("Greeting","greeting");
     h+='</div><div class="rows"><div class="hd">Scenario</div>';
-    h+='<textarea id="fscen" oninput="D.scenario=this.value" placeholder="The setting she opens a chat in" style="margin:10px 14px;width:calc(100% - 28px);min-height:80px">'+esc(D.scenario)+'</textarea></div>';
+    h+='<textarea oninput="D.scenario=this.value" placeholder="The setting she opens a chat in" style="min-height:80px">'+esc(D.scenario)+'</textarea></div>';
   }
   h+='<div class="bar"><div class="btns">'+(STAGE>1?'<button class="ghostbtn" onclick="stageGo('+(STAGE-1)+')">Back</button>':"")+
      (STAGE<5?'<button class="nextbtn" onclick="stageGo('+(STAGE+1)+')">Continue</button>':'<button class="nextbtn" onclick="finishChar()">Create character</button>')+'</div></div>';
   return h;
 }
-function frow(lb,key,type){
+function frow(lb,key){
   return '<div class="frow" onclick="editField(\''+key+'\',\''+esc(lb)+'\')"><div class="lb">'+lb+'</div><div class="val '+(D[key]?"set":"")+'">'+esc(D[key]||"—")+'</div><div class="pn">'+ICO.pen+'</div></div>';
 }
 function stageGo(n){
@@ -512,8 +509,7 @@ function stageGo(n){
   if(n===5&&!D.imgId)makePortrait(null);
 }
 function editField(key,label){
-  var cur=D[key]||"";
-  var val=prompt(label,cur);
+  var val=prompt(label,D[key]||"");
   if(val===null)return;
   D[key]=val.trim(); render();
 }
@@ -523,17 +519,14 @@ async function makePortrait(id){
   if(!S.key){toast("Add your API key in Settings");return}
   if(S.busy){toast("Already rendering");return}
   S.busy=1; errbar("");
-  var prompt=buildPrompt(c);
   try{
-    var b64=await genImage(prompt);
-    var blob=b64ToBlob(b64);
+    var b64=await genImage(buildPrompt(c));
     var nid=uid();
-    await imgPut(nid,blob);
+    await imgPut(nid,b64ToBlob(b64));
     c.gallery=c.gallery||[];
     c.gallery.push(nid);
     if(!c.imgId)c.imgId=nid;
-    if(id){renderGallery();fillPh();save()}
-    else{render()}
+    if(id){renderGallery();fillPh();save()}else{render()}
     toast("Done");
   }catch(e){
     errbar(String(e.message||e).slice(0,300));
@@ -633,11 +626,16 @@ async function genImage(prompt){
   throw new Error(last);
 }
 async function editImage(b64,prompt){
-  var models=["qwen-edit-uncensored","qwen-edit"];
+  var tries=[
+    {model:"qwen-edit-uncensored",prompt:prompt,image:"data:image/png;base64,"+b64,safe_mode:false},
+    {model:"qwen-edit",prompt:prompt,image:"data:image/png;base64,"+b64,safe_mode:false},
+    {model:"qwen-edit-uncensored",prompt:prompt,image:b64,safe_mode:false},
+    {model:"qwen-edit",prompt:prompt,image:b64,safe_mode:false}
+  ];
   var last="Edit failed";
-  for(var i=0;i<models.length;i++){
+  for(var i=0;i<tries.length;i++){
     try{
-      var r=await fetch(U("/image/edit"),{method:"POST",headers:hdr(),body:JSON.stringify({model:models[i],prompt:prompt,image:b64,safe_mode:false})});
+      var r=await fetch(U("/image/edit"),{method:"POST",headers:hdr(),body:JSON.stringify(tries[i])});
       if(!r.ok){last="HTTP "+r.status+" — "+(await r.text()).slice(0,240);continue}
       var j=await r.json();
       var out=j.images&&j.images[0];
@@ -667,27 +665,27 @@ function viewCharSheet(id){
   var c=getChar(id); if(!c)return viewChars();
   var h='<div class="hdr"><button class="back" onclick="openChar(\''+c.id+'\')">'+ICO.back+'</button><h1>Edit</h1></div>';
   h+='<div class="rows">';
-  h+=sheetRow(c,"Name","name","text");
-  h+=sheetRow(c,"Age","age","num");
-  h+=sheetRow(c,"Height","height","text");
-  h+=sheetRow(c,"Hair","hair","text");
-  h+=sheetRow(c,"Eyes","eyes","text");
-  h+=sheetRow(c,"Figure","figure","text");
-  h+=sheetRow(c,"Clothes","clothes","text");
+  h+=sheetRow(c,"Name","name");
+  h+=sheetRow(c,"Age","age");
+  h+=sheetRow(c,"Height","height");
+  h+=sheetRow(c,"Hair","hair");
+  h+=sheetRow(c,"Eyes","eyes");
+  h+=sheetRow(c,"Figure","figure");
+  h+=sheetRow(c,"Clothes","clothes");
   h+='</div><div class="rows"><div class="hd">Details</div>';
-  h+='<textarea style="margin:10px 14px;width:calc(100% - 28px);min-height:100px" oninput="sheetSet(\''+c.id+'\',\'details\',this.value)">'+esc(c.details||"")+'</textarea>';
+  h+='<textarea style="min-height:100px" oninput="sheetSet(\''+c.id+'\',\'details\',this.value)">'+esc(c.details||"")+'</textarea>';
   h+='</div><div class="rows"><div class="hd">Environment</div>';
-  h+='<textarea style="margin:10px 14px;width:calc(100% - 28px);min-height:80px" oninput="sheetSet(\''+c.id+'\',\'env\',this.value)">'+esc(c.env||"")+'</textarea>';
+  h+='<textarea style="min-height:80px" oninput="sheetSet(\''+c.id+'\',\'env\',this.value)">'+esc(c.env||"")+'</textarea>';
   h+='</div><div class="rows"><div class="hd">Personality</div>';
-  h+='<textarea style="margin:10px 14px;width:calc(100% - 28px);min-height:90px" oninput="sheetSet(\''+c.id+'\',\'personality\',this.value)">'+esc(c.personality||"")+'</textarea>';
+  h+='<textarea style="min-height:90px" oninput="sheetSet(\''+c.id+'\',\'personality\',this.value)">'+esc(c.personality||"")+'</textarea>';
   h+='</div><div class="rows">';
-  h+=sheetRow(c,"Occupation","occupation","text");
-  h+=sheetRow(c,"Relationship","relationship","text");
-  h+=sheetRow(c,"Hobby","hobby","text");
-  h+=sheetRow(c,"Fetish","fetish","text");
-  h+=sheetRow(c,"Greeting","greeting","text");
+  h+=sheetRow(c,"Occupation","occupation");
+  h+=sheetRow(c,"Relationship","relationship");
+  h+=sheetRow(c,"Hobby","hobby");
+  h+=sheetRow(c,"Fetish","fetish");
+  h+=sheetRow(c,"Greeting","greeting");
   h+='</div><div class="rows"><div class="hd">Scenario</div>';
-  h+='<textarea style="margin:10px 14px;width:calc(100% - 28px);min-height:80px" oninput="sheetSet(\''+c.id+'\',\'scenario\',this.value)">'+esc(c.scenario||"")+'</textarea></div>';
+  h+='<textarea style="min-height:80px" oninput="sheetSet(\''+c.id+'\',\'scenario\',this.value)">'+esc(c.scenario||"")+'</textarea></div>';
   h+='<div class="sec">Portrait</div><div class="phead"><div class="portrait"><div class="ph" data-img="'+(c.imgId||"")+'"></div></div></div>';
   h+='<div class="sec">Gallery</div><div class="gal" id="gal">'+galleryHTML(c)+'</div>';
   h+='<div class="sec">Edit the image</div>';
@@ -695,7 +693,7 @@ function viewCharSheet(id){
   h+='<div class="bar"><div class="btns"><button class="nextbtn" onclick="openChar(\''+c.id+'\')">Done</button></div></div>';
   return h;
 }
-function sheetRow(c,lb,key,type){
+function sheetRow(c,lb,key){
   return '<div class="frow" onclick="sheetEdit(\''+c.id+'\',\''+key+'\',\''+esc(lb)+'\')"><div class="lb">'+lb+'</div><div class="val '+(c[key]?"set":"")+'">'+esc(c[key]||"—")+'</div><div class="pn">'+ICO.pen+'</div></div>';
 }
 function sheetSet(id,key,v){var c=getChar(id);if(!c)return;c[key]=v;save()}
@@ -725,9 +723,9 @@ function viewChat(){
   var msgs=chatOf(c.id);
   var h='<div class="hdr"><button class="back" onclick="nav(\'chat\')">'+ICO.back+'</button><h1>'+esc(c.name)+'</h1><button class="gear" onclick="openChar(\''+c.id+'\')">'+ICO.user+'</button></div>';
   h+='<div class="chatwrap" id="cw">';
-  if(!msgs.length)h+='<div class="empty"><p>'+(esc(c.greeting)||"Say hello.")+'</p></div>';
+  if(!msgs.length)h+='<div class="empty"><p>'+esc(c.greeting||"Say hello.")+'</p></div>';
   msgs.forEach(function(m){
-    h+='<div class="bub '+(m.role==="user"?"u":"a")+'">'+(m.img?'<div data-img="'+m.img+'"></div>':"")+esc(m.text)+'</div>';
+    h+='<div class="bub '+(m.role==="user"?"u":"a")+'">'+(m.img?'<div class="bimg" data-img="'+m.img+'"></div>':"")+esc(m.text)+'</div>';
   });
   if(S.busy)h+='<div class="bub a">…</div>';
   h+='</div>';
@@ -750,22 +748,33 @@ function sysPrompt(c){
 async function chatCall(messages){
   if(!S.key)throw new Error("No API key in Settings");
   var c=S.cur?getChar(S.cur):null;
-  var body={model:TXT,messages:messages,temperature:0.85,safe_mode:false};
+  var base={model:TXT,messages:messages,temperature:0.85,safe_mode:false};
+  var tries=[base];
   if(c&&c.imgId){
     try{
       var b=await imgGet(c.imgId);
-      if(b)body.image=await blobToB64(b);
+      if(b){
+        var durl="data:image/png;base64,"+await blobToB64(b);
+        tries=[Object.assign({},base,{image:durl}),base];
+      }
     }catch(e){}
   }
-  var ctl=new AbortController();
-  var to=setTimeout(function(){ctl.abort()},150000);
-  try{
-    var r=await fetch(U("/chat/completions"),{method:"POST",headers:hdr(),signal:ctl.signal,body:JSON.stringify(body)});
-    if(!r.ok)throw new Error("HTTP "+r.status+" — "+(await r.text()).slice(0,300));
-    var j=await r.json();
-    var m=j.choices&&j.choices[0]&&j.choices[0].message;
-    return m&&m.content?String(m.content):"";
-  }finally{clearTimeout(to)}
+  var last="Chat failed";
+  for(var i=0;i<tries.length;i++){
+    var ctl=new AbortController();
+    var to=setTimeout(function(){ctl.abort()},150000);
+    try{
+      var r=await fetch(U("/chat/completions"),{method:"POST",headers:hdr(),signal:ctl.signal,body:JSON.stringify(tries[i])});
+      if(r.ok){
+        var j=await r.json();
+        var m=j.choices&&j.choices[0]&&j.choices[0].message;
+        return m&&m.content?String(m.content):"";
+      }
+      last="HTTP "+r.status+" — "+(await r.text()).slice(0,300);
+      if(r.status!==400)break;
+    }catch(e){last=String(e.message||e)}finally{clearTimeout(to)}
+  }
+  throw new Error(last);
 }
 async function sendChat(){
   var ta=document.getElementById("ci");
@@ -783,7 +792,7 @@ async function sendChat(){
     msgs.push({role:"assistant",text:out||"…"});
   }catch(e){
     errbar(String(e.message||e).slice(0,320));
-    msgs.push({role:"assistant",text:"(error)"});
+    msgs.push({role:"assistant",text:"(error — see the red bar at the top)"});
   }finally{S.busy=0;render();window.scrollTo(0,document.body.scrollHeight)}
 }
 
@@ -792,14 +801,17 @@ function viewSet(){
   var h='<div class="hdr"><button class="back" onclick="nav(\'home\')">'+ICO.back+'</button><h1>Settings</h1></div>';
   h+='<div class="gcard"><div class="hd">API key</div><input id="keyf" type="password" value="'+esc(S.key)+'" placeholder="Venice API key"><div style="height:8px"></div><button class="btn full" onclick="saveKey()">Save key</button></div>';
   h+='<div class="gcard"><div class="hd">Reference colour</div><input type="range" min="100" max="150" value="'+S.punch+'" oninput="setPunch(this.value)" onchange="savePunch()"><div class="hint" style="padding:4px 0 0">'+S.punch+'%</div></div>';
-  h+='<div class="gcard"><div class="hd">About</div><div class="hint" style="padding:0">Version '+VERSION+'</div></div>';
+  h+='<div class="gcard"><div class="hd">Build</div><div class="hint" style="padding:0">Version '+VERSION+'</div></div>';
   return h;
 }
 function saveKey(){S.key=document.getElementById("keyf").value.trim();localStorage.setItem(LSK,S.key);toast("Key saved")}
-function setPunch(v){S.punch=+v;document.documentElement.style.setProperty("--punch",(v/100).toFixed(2));document.querySelectorAll(".hint")[0]&&0}
+function setPunch(v){S.punch=+v;document.documentElement.style.setProperty("--punch",(v/100).toFixed(2))}
 function savePunch(){save()}
 
 /* ---------- boot ---------- */
+document.addEventListener("focusout",function(){
+  setTimeout(function(){if(window.visualViewport&&window.visualViewport.scale>1)window.scrollTo(0,window.scrollY)},60);
+});
 load();
 if(!S.key)S.view="set";
 render();
