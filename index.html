@@ -58,11 +58,10 @@ textarea{resize:none}
 .pitch{position:relative;z-index:2;padding:22px 18px 0;text-align:center}
 .pline{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--acc);font-size:15px;font-weight:650;padding:6px 0;letter-spacing:.2px}
 .pline .ico{width:17px;height:17px;flex:none}
-.hombtns{display:flex;gap:9px;padding:16px 14px 0}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(8,8,10,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{flex:1;min-width:0;display:grid;justify-items:center;gap:3px;padding:9px 0 8px;color:var(--dim2);font-size:9px;font-weight:650}
+#tabs button{flex:1;min-width:0;display:grid;justify-items:center;gap:3px;padding:9px 0 8px;color:var(--dim2);font-size:9.5px;font-weight:650}
 #tabs button.on{color:var(--acc)}
-#tabs .ico{width:20px;height:20px}
+#tabs .ico{width:21px;height:21px}
 .sec{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:20px 14px 9px}
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px 6px}
 .cgrid2{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;padding:0 14px 20px}
@@ -188,14 +187,13 @@ textarea{resize:none}
 <div id="toast" class="toast"></div>
 <script>
 "use strict";
-var VERSION="1.17.2";
+var VERSION="1.17.1";
 var API="https://api.venice.ai/api/v1";
 var PROXY="";
 var DEFIMG="chroma";
 var STEPS={chroma:28,"z-image-turbo":10,"venice-sd35":26,"qwen-edit":24,"qwen-edit-uncensored":24};
 var TXT="venice-uncensored-1-2";
 var LS="dreamline.v3", LSK="dreamline.apikey", LSB="dreamline.charsbackup";
-var ALLKEYS=["dreamline.charsbackup","dreamline.v3","dreamline.v2","dreamline.v1","dreamline.state","dreamline.chars","dreamline"];
 var S={key:"",chars:[],chats:{},punch:112,tab:"home",view:"home",cur:null,genChar:null,busy:0};
 var D=null, STAGE=1, VIEWMODE="a";
 var EXT=["jpg","jpeg","png","webp"];
@@ -243,15 +241,6 @@ async function fillPh(){
     })(s,n);
   }
 }
-function readKey(k){
-  try{
-    var raw=localStorage.getItem(k); if(!raw)return null;
-    var o=JSON.parse(raw); if(!o)return null;
-    if(Array.isArray(o))return {chars:o,chats:{},punch:112};
-    if(typeof o==="object")return {chars:o.chars||o.characters||o.list||[],chats:o.chats||{},punch:o.punch||112};
-  }catch(e){}
-  return null;
-}
 function save(){
   try{
     localStorage.setItem(LS,JSON.stringify({chars:S.chars,chats:S.chats,punch:S.punch,tab:S.tab}));
@@ -260,17 +249,9 @@ function save(){
 }
 function load(){
   try{S.key=localStorage.getItem(LSK)||""}catch(e){}
-  var chars=[], chats={}, punch=112;
-  ALLKEYS.forEach(function(k){
-    var o=readKey(k); if(!o)return;
-    (o.chars||[]).forEach(function(c){
-      if(!c||!c.id)return;
-      if(!chars.some(function(x){return x.id===c.id}))chars.push(c);
-    });
-    if(!Object.keys(chats).length&&o.chats&&Object.keys(o.chats).length)chats=o.chats;
-    if(o.punch)punch=o.punch;
-  });
-  S.chars=chars; S.chats=chats; S.punch=punch;
+  var raw=null; try{raw=localStorage.getItem(LS)}catch(e){}
+  if(raw){try{var o=JSON.parse(raw);S.chars=o.chars||[];S.chats=o.chats||{};S.punch=o.punch||112;S.tab=o.tab||"home"}catch(e){}}
+  else{try{var b=localStorage.getItem(LSB);if(b)S.chars=JSON.parse(b)||[]}catch(e){}}
   document.documentElement.style.setProperty("--punch",(S.punch/100).toFixed(2));
 }
 
@@ -303,13 +284,12 @@ var ICO={
 
 /* ---------- router ---------- */
 function nav(v){
-  if(v==="create"){startCreate();return}
   S.view=v; S.cur=null; if(v!=="gen")S.genChar=null;
   if(v==="home"||v==="chars"||v==="gen"||v==="chat")S.tab=v;
   render(); window.scrollTo(0,0);
 }
 function renderTabs(){
-  var t=[["home","Home",ICO.home],["chars","Characters",ICO.user],["create","Create",ICO.plus],["gen","Generate",ICO.spark],["chat","Chat",ICO.chat]];
+  var t=[["home","Home",ICO.home],["chars","Characters",ICO.user],["gen","Generate",ICO.spark],["chat","Chat",ICO.chat]];
   return '<div id="tabs">'+t.map(function(x){
     return '<button class="'+(S.tab===x[0]?"on":"")+'" onclick="nav(\''+x[0]+'\')">'+x[2]+'<span>'+x[1]+'</span></button>';
   }).join("")+'</div>';
@@ -341,7 +321,6 @@ function viewHome(){
   h+='<div class="pitch"><div class="pline">'+ICO.spark+'<span>Imagine your own character</span></div>'+
      '<div class="pline">'+ICO.heart+'<span>Breathe them to life</span></div>'+
      '<div class="pline">'+ICO.user+'<span>Explore</span></div></div>';
-  h+='<div class="hombtns"><button class="nextbtn" onclick="nav(\'create\')">Create a character</button><button class="ghostbtn" onclick="nav(\'chars\')">Characters</button></div>';
   if(S.chars.length){
     h+='<div class="sec">Recent</div><div class="cgrid">'+S.chars.slice(0,6).map(function(c){
       return '<div class="ccard" onclick="openChar(\''+c.id+'\')"><div class="ph" data-img="'+(c.imgId||"")+'"></div><div class="nm">'+esc(c.name)+'</div></div>';
@@ -352,9 +331,9 @@ function viewHome(){
 
 /* ---------- characters ---------- */
 function viewChars(){
-  var h='<div class="hdr"><h1>Characters</h1><button class="gear" onclick="nav(\'create\')">'+ICO.plus+'</button></div>';
+  var h='<div class="hdr"><h1>Characters</h1><button class="gear" onclick="startCreate()">'+ICO.plus+'</button></div>';
   if(!S.chars.length){
-    h+='<div class="empty"><h2>No characters yet</h2><p>Build someone and she stays here.</p><button class="btn" onclick="nav(\'create\')">Create a character</button></div>';
+    h+='<div class="empty"><h2>No characters yet</h2><p>Build someone and she stays here.</p><button class="btn" onclick="startCreate()">Create a character</button></div>';
     return h;
   }
   h+='<div class="cgrid2">'+S.chars.map(function(c){
@@ -371,8 +350,8 @@ function viewChars(){
   }).join("")+'</div>';
   return h;
 }
-function openChar(id){S.cur=id;S.view="char";S.tab="chars";VIEWMODE="a";render();window.scrollTo(0,0)}
-function editChar(id){S.cur=id;S.view="cset";S.tab="chars";render();window.scrollTo(0,0)}
+function openChar(id){S.cur=id;S.view="char";VIEWMODE="a";render();window.scrollTo(0,0)}
+function editChar(id){S.cur=id;S.view="cset";render();window.scrollTo(0,0)}
 function getChar(id){return S.chars.filter(function(c){return c.id===id})[0]}
 function delChar(id){
   var c=getChar(id); if(!c)return;
@@ -451,7 +430,7 @@ function negPrompt(){return "text, watermark, logo, extra fingers, deformed hand
 /* ---------- create ---------- */
 function startCreate(){
   D={name:"",age:"",ethnicity:"",hair:"",eyes:"",figure:"",breasts:"",butt:"",skin:"",height:"",details:"",clothes:"",env:"",personality:"",occupation:"",relationship:"",hobby:"",fetish:"",greeting:"",scenario:"",imgId:"",gallery:[],quote:""};
-  STAGE=1; S.view="create"; S.tab="create"; render(); window.scrollTo(0,0);
+  STAGE=1; S.view="create"; render(); window.scrollTo(0,0);
 }
 var STAGES=["Look","Hair","Body","Details","Finish"];
 var ETH=["Nordic","Latina","Asian","Black","Arab"];
@@ -559,7 +538,7 @@ async function finishChar(){
   var c=Object.assign({},D);
   c.id=uid(); c.created=Date.now();
   S.chars.unshift(c);
-  S.cur=c.id; S.view="char"; S.tab="chars"; render(); window.scrollTo(0,0);
+  S.cur=c.id; S.view="char"; render(); window.scrollTo(0,0);
   if(!c.imgId)makePortrait(c.id);
 }
 
