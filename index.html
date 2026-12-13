@@ -2,85 +2,78 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dreamline">
 <meta name="theme-color" content="#08080a">
 <title>Dreamline</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#08080a;--card:#16161a;--card2:#22222b;--line:#26262d;--txt:#f2f2f5;--dim:#9a9aa4;--dim2:#6c6c78;--acc:#e8456f;--punch:1.12}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top)}
-button{font-family:inherit;border:0;background:none;color:inherit;font-size:inherit;cursor:pointer}
-input,textarea{font-family:inherit;font-size:15px;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;width:100%;outline:none;-webkit-appearance:none}
-textarea{resize:none;line-height:1.5}
-input[type=range]{padding:0;background:none;border:0;height:28px;-webkit-appearance:none}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#2b2b34}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);margin-top:-9px}
-.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
-#errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#3a0d16;color:#ffb3bf;font-size:11.5px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-#app{min-height:100vh;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-.hdr{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
-.hdr h1{font-size:25px;margin:0;letter-spacing:-.6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hdr .sub{font-size:11.5px;color:var(--dim2);margin-left:auto;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
-.hdr .back,.hdr .gear{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--dim);flex:none}
-.hdr .gear{margin-left:auto}
-/* hero */
+:root{--bg:#08080a;--card:#16161a;--card2:#22222b;--line:#26262d;--txt:#f2f2f5;--dim:#9a9aa4;--dim2:#6c6c78;--acc:#e8456f;--punch:1.12;--nar:#c9a4b8}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+html,body{margin:0;padding:0;max-width:100%}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top);overscroll-behavior:none;overflow-x:hidden}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font-family:inherit;font-size:16px;line-height:1.35;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none;width:100%;min-width:0;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{border-color:#3a3a46}
+textarea{resize:none}
+.ph{background:#101014;border:1px solid var(--line);background-size:cover;background-position:center top;border-radius:12px;position:relative;overflow:hidden;background-color:#16161a}
+.hatch{background-image:repeating-linear-gradient(45deg,#1a1a1f 0 7px,#141419 7px 14px)}
+.ico{width:20px;height:20px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ico.sm{width:16px;height:16px}
+.nar{font-style:italic;color:var(--nar);transform:skewX(-6deg);display:inline-block;opacity:.95}
+#errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#3a0d16;color:#ffb3bf;font-size:11.5px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;white-space:pre-wrap}
+#app{min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-x:hidden}
+.hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(8,8,10,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hdr h1{font-size:22px;margin:0;letter-spacing:-.6px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr .sub{font-size:11px;color:var(--dim2);text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+.hdr .back,.hdr .gear{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--dim);flex:none;background:var(--card)}
 .hero{position:relative;margin:10px 14px 0;height:460px;border-radius:18px;overflow:hidden;background:#16161a;border:1px solid var(--line)}
-.hero .ph{position:absolute;inset:0;border-radius:0}
-.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,rgba(0,0,0,.62))}
-.mist{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.mist i{position:absolute;top:6%;left:-20%;width:78%;aspect-ratio:1;filter:blur(28px);opacity:.5;
-  background-image:
-    radial-gradient(circle at 32% 38%, rgba(232,69,111,.75), transparent 55%),
-    radial-gradient(circle at 66% 52%, rgba(232,69,111,.6), transparent 50%),
-    radial-gradient(circle at 46% 72%, rgba(255,150,185,.5), transparent 55%),
-    radial-gradient(circle at 72% 26%, rgba(232,69,111,.45), transparent 45%);
+.hero .ph{position:absolute;inset:0;border-radius:0;border:0}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}
+.herogear{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#fff;background:rgba(10,10,13,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)}
+.mist{position:absolute;inset:-10%;z-index:1;pointer-events:none;filter:blur(28px);opacity:.85}
+.mist i{position:absolute;display:block;background:
+  radial-gradient(circle at 30% 40%, rgba(232,69,111,.55), transparent 46%),
+  radial-gradient(circle at 68% 30%, rgba(255,77,109,.42), transparent 44%),
+  radial-gradient(circle at 44% 70%, rgba(176,108,240,.38), transparent 48%),
+  radial-gradient(circle at 72% 26%, rgba(232,69,111,.45), transparent 45%);
   border-radius:60% 40% 55% 45% / 50% 62% 38% 50%;
   animation:driftA 38s ease-in-out infinite, morph 23s ease-in-out infinite}
-.mist i:nth-child(2){top:32%;left:38%;width:62%;opacity:.42;animation:driftB 46s ease-in-out infinite, morph 31s ease-in-out infinite reverse}
-.mist i:nth-child(3){top:-14%;left:52%;width:54%;opacity:.38;animation:driftC 52s ease-in-out infinite, morph 27s ease-in-out infinite}
-@keyframes morph{
-  0%,100%{border-radius:60% 40% 55% 45% / 50% 62% 38% 50%}
-  33%{border-radius:40% 60% 36% 64% / 62% 42% 58% 38%}
-  66%{border-radius:56% 44% 64% 36% / 40% 56% 44% 60%}
-}
+.mist i:nth-child(1){top:-8%;left:-10%;width:78%;height:64%;opacity:.9}
+.mist i:nth-child(2){top:32%;left:38%;width:62%;height:58%;opacity:.42;animation:driftB 51s ease-in-out infinite, morph 31s ease-in-out infinite reverse}
+.mist i:nth-child(3){top:56%;left:-4%;width:70%;height:52%;opacity:.5;animation:driftC 44s ease-in-out infinite, morph 27s ease-in-out infinite}
+.mist i:nth-child(4){top:4%;left:44%;width:58%;height:48%;opacity:.34;animation:driftB 61s ease-in-out infinite reverse, morph 35s ease-in-out infinite}
+@keyframes morph{0%,100%{border-radius:60% 40% 55% 45% / 50% 62% 38% 50%}33%{border-radius:40% 60% 36% 64% / 62% 42% 58% 38%}66%{border-radius:56% 44% 64% 36% / 40% 56% 44% 60%}}
 @keyframes driftA{0%,100%{transform:translate(-6%,6%) scale(1) rotate(0deg)}50%{transform:translate(24%,-8%) scale(1.22) rotate(12deg)}}
-@keyframes driftB{0%,100%{transform:translate(8%,-4%) scale(1.1) rotate(0deg)}50%{transform:translate(-18%,14%) scale(.92) rotate(-14deg)}}
-@keyframes driftC{0%,100%{transform:translate(-10%,10%) scale(1)}50%{transform:translate(14%,16%) scale(1.3)}}
-.herotitle{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:46px;font-weight:800;letter-spacing:-1.8px;color:var(--acc);z-index:3;text-shadow:0 4px 30px rgba(0,0,0,.6)}
-.herogear{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#fff;background:rgba(10,10,13,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12)}
-.pitch{padding:22px 18px 2px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.pline{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--acc);font-size:15px;font-weight:600;padding:6px 0}
-.pline .ico{width:17px;height:17px;flex:none;stroke-width:2.1}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(8,8,10,.97);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;color:var(--dim2);font-size:9.5px;font-weight:650;letter-spacing:.2px}
+@keyframes driftB{0%,100%{transform:translate(8%,-4%) scale(1.05) rotate(0deg)}50%{transform:translate(-18%,12%) scale(.9) rotate(-14deg)}}
+@keyframes driftC{0%,100%{transform:translate(-4%,-6%) scale(.95) rotate(4deg)}50%{transform:translate(14%,14%) scale(1.18) rotate(-8deg)}}
+.pitch{position:relative;z-index:2;padding:22px 18px 0;text-align:center}
+.pline{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--acc);font-size:15px;font-weight:650;padding:6px 0}
+.pline .ico{width:17px;height:17px;flex:none}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:rgba(8,8,10,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;min-width:0;display:grid;justify-items:center;gap:3px;padding:9px 0 8px;color:var(--dim2);font-size:9px;font-weight:650}
 #tabs button.on{color:var(--acc)}
-#tabs .ico{width:21px;height:21px}
+#tabs .ico{width:20px;height:20px}
 .sec{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:20px 14px 9px}
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px 6px}
 .cgrid2{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;padding:0 14px 20px}
 .ccard{position:relative;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .cgrid2 .ccard{border-color:rgba(232,69,111,.5)}
-.ccard .ph{aspect-ratio:3/4}
+.ccard .ph{aspect-ratio:3/4;border:0;border-radius:0}
 .ccard .nm{font-size:12.5px;font-weight:700;padding:7px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ccard .mt{display:flex;justify-content:space-between;font-size:10px;color:var(--dim2);padding:2px 8px 8px}
+.ccard .mt{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--dim2);padding:2px 8px 8px}
 .cgrid2 .ccard .nm{font-size:14.5px;padding:9px 11px 0}
 .cgrid2 .ccard .mt{font-size:11px;padding:3px 11px 10px}
-.icobtn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(10,10,13,.72);backdrop-filter:blur(6px);border:1px solid rgba(232,69,111,.55);color:var(--acc)}
-.icobtn .ico{width:14px;height:14px}
-.icobtn.del{color:#ff9aa6}
-.ccard > .icobtn{position:absolute;top:8px;z-index:3}
-.ccard > .icobtn.del{left:8px}
-.ccard > .icobtn.pen{right:8px}
+.corner{position:absolute;z-index:3;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(10,10,13,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);color:#fff}
+.corner.tl{top:8px;left:8px;color:#ff9aa6}
+.corner.tr{top:8px;right:8px}
+.corner .ico{width:14px;height:14px}
 .cbtnrow{display:flex;gap:7px;padding:0 11px 11px}
-.cbtnrow button{flex:1;padding:9px 0;border-radius:9px;font-size:12px;font-weight:650;background:var(--card2);border:1px solid var(--line);color:var(--txt)}
-.cbtnrow button.p{background:var(--acc);border-color:var(--acc);color:#fff}
-.ccard .add{aspect-ratio:3/4;display:grid;place-items:center;color:var(--dim2)}
-.ccard .add .ico{width:26px;height:26px}
-.ph{background-size:cover;background-position:center top;background-color:#16161a}
-.hatch{background-image:repeating-linear-gradient(45deg,#1a1a1f 0 7px,#141419 7px 14px)}
+.cbtn{flex:1;min-width:0;padding:8px 0;border-radius:9px;background:var(--card2);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--txt);display:flex;align-items:center;justify-content:center;gap:5px}
+.cbtn.pink{background:rgba(232,69,111,.16);border-color:rgba(232,69,111,.5);color:#ff9ab8}
+.cbtn .ico{width:13px;height:13px}
 .row{display:flex;align-items:center;gap:11px;padding:9px 14px}
 .row .av{width:46px;height:46px;border-radius:50%;flex:none}
 .row .mid{min-width:0;flex:1;border-bottom:1px solid var(--line);padding-bottom:9px}
@@ -90,1582 +83,698 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .empty h2{font-size:17px;margin:0 0 6px}
 .empty p{color:var(--dim);font-size:13.5px;margin:0 0 18px}
 .btn{padding:12px 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:14.5px}
-.btn.ghost{background:var(--card2);color:var(--txt)}
-.btn.wide{display:block;width:100%}
-.pg{padding:0 14px 20px}
-#msgs{padding:6px 12px 0}
-.bub{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
-.bub.u{margin-left:auto;background:var(--acc);color:#fff;border-bottom-right-radius:5px}
-.bub.a{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
-.bub .nar{color:#b9b9c4;font-style:italic}
-.bub.u .nar{color:#ffd9e2}
-.acts{display:flex;gap:4px;padding:5px 2px 12px}
-.acts.u{justify-content:flex-end}
-.act{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:var(--dim2)}
-.act .ico{width:15px;height:15px}
-.act.del{color:#c96a76}
-.typing{color:var(--dim2);font-size:12.5px;padding:4px 6px 14px}
-.editbox textarea{min-height:80px}
-.er{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
-.er button{padding:7px 12px;border-radius:9px;background:var(--card2);font-size:13px}
-.er button.p{background:var(--acc);color:#fff}
-#compose{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:8px;align-items:flex-end;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(8,8,10,.97);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
-#compose textarea{flex:1;max-height:120px;border-radius:19px}
-.cbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
-.cbtn.send{background:var(--acc);color:#fff}
-.steps{display:flex;gap:6px;padding:0 14px 7px}
-.steps button{flex:1;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--dim2)}
-.steps button.done{color:var(--dim);background:var(--card2)}
-.steps button.on{color:#fff;background:var(--acc);border-color:var(--acc)}
-.steps .ico{width:17px;height:17px}
-.stagenames{display:flex;gap:5px;padding:0 14px 6px;font-size:10px;color:var(--dim2)}
-.stagenames span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stagenames span.on{color:var(--acc);font-weight:700}
-.wz{padding:6px 14px 130px}
-.wz h2{font-size:21px;margin:14px 0 4px;letter-spacing:-.4px}
-.wz .hint{color:var(--dim);font-size:13px;margin:0 0 16px}
-.field{margin:0 0 16px}
-.field label{display:block;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
-.field textarea{min-height:96px}
-.field input::placeholder,.field textarea::placeholder{color:#55555f}
-/* option grids */
-.egrid{display:grid;gap:7px}
-.egrid.c3{grid-template-columns:repeat(3,1fr)}
-.egrid.c4{grid-template-columns:repeat(4,1fr)}
-.ecard{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1.5px solid transparent;background:var(--card)}
-.ecard .ph{position:absolute;inset:0;background-size:cover;background-position:center top;filter:saturate(var(--punch)) contrast(1.03)}
-.ecard .lb{position:absolute;left:0;right:0;bottom:0;padding:12px 5px 5px;font-size:10px;font-weight:650;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.82))}
-.ecard .ck{position:absolute;top:6px;right:6px;width:19px;height:19px;border-radius:50%;background:var(--acc);color:#fff;display:none;place-items:center}
-.ecard .ck .ico{width:11px;height:11px;stroke-width:3}
-.ecard.on{border-color:var(--acc)}
-.ecard.on .ck{display:grid}
-.swrow{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 4px}
-.sw{width:34px;height:34px;border-radius:50%;border:2px solid transparent;display:grid;place-items:center;color:#fff}
-.sw.on{border-color:#fff}
-.sw .ico{width:14px;height:14px;stroke-width:3}
-/* rows */
-.rows{border-top:1px solid var(--line);margin-top:6px}
-.frow{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);min-height:48px}
-.frow .lbl{flex:1;font-size:14px;color:var(--txt)}
-.frow .val{font-size:13.5px;color:var(--dim);max-width:52%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.gh{background:var(--card2);color:var(--txt)}
+.btn.wide{display:block;width:100%;text-align:center}
+.frow{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.frow .lb{font-size:13.5px;color:var(--dim);flex:none;width:104px}
+.frow .val{flex:1;min-width:0;font-size:13.5px;text-align:right;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frow .val.set{color:var(--txt)}
 .frow .pn{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--dim2);background:var(--card2)}
-.frow input.ag{width:76px;text-align:right;padding:8px 10px;border-radius:9px}
-.frow input.tx{flex:1;min-width:0;text-align:right;background:none;border:0;padding:8px 0;font-size:14px}
-.frow .icn{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--dim)}
-.frow.area{flex-direction:column;align-items:stretch;gap:8px;padding:12px 2px}
-.frow.area .lbl{flex:none}
-.frow.area textarea{min-height:120px;padding:11px 12px;border-radius:10px;font-size:15px;line-height:1.45;text-align:left}
-.frow.area textarea::placeholder{color:#55555f}
-.rows .hd{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:18px 0 2px}
-/* summary */
-.sumhead{padding:14px 14px 0}
-.portrait{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden}
-.portrait .ph{position:absolute;inset:0;border-radius:0}
-.portrait.busy .ph{opacity:.5;filter:blur(1.5px)}
-.loader{position:absolute;inset:0;z-index:2;overflow:hidden;display:grid;place-items:center}
-.loader .glow{position:absolute;left:50%;top:50%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(232,69,111,.55),transparent 70%);animation:pulse 2.2s ease-in-out infinite}
-.loader .stars span{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe0e8;box-shadow:0 0 8px 2px rgba(232,69,111,.85);animation:twinkle 1.9s ease-in-out infinite}
-.loader .lcap{position:relative;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#ffd7e2;text-shadow:0 2px 10px rgba(0,0,0,.7)}
-@keyframes pulse{0%,100%{opacity:.35;transform:translate(-50%,-50%) scale(.9)}50%{opacity:.85;transform:translate(-50%,-50%) scale(1.12)}}
-@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
-/* switch */
-.pillbar{display:flex;gap:0;margin:14px;padding:4px;background:var(--card2);border:1px solid var(--line);border-radius:26px}
-.pillbar button{flex:1;padding:10px 0;border-radius:22px;font-size:13px;font-weight:650;color:var(--dim);background:none;border:0;transition:background .16s,color .16s}
-.pillbar button.on{background:var(--acc);color:#fff;box-shadow:0 2px 10px rgba(232,69,111,.35)}
-.sumcard{margin:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.sumcard .k{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim2);margin:0 0 5px}
-.sumcard .para{font-size:13.5px;margin:0 0 14px;white-space:pre-wrap;color:#dcdce2}
-.sumcard .para.empty2{color:var(--dim2);font-style:italic}
-.topbtn{margin:14px 14px 0}
-/* gallery */
-.gal2{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
-.gal2 .gitem{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden}
-.gal2 .gitem .ph{position:absolute;inset:0;border-radius:0}
-.gal2 .gitem .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:7px;background:rgba(10,10,13,.75);color:#ff9aa6;display:grid;place-items:center;z-index:2}
-.gal2 .gitem .x .ico{width:11px;height:11px;stroke-width:3}
-.gal2 .addtile{aspect-ratio:3/4;border-radius:10px;border:1px dashed rgba(232,69,111,.5);display:grid;place-items:center;color:var(--acc)}
-.gal2 .addtile .ico{width:22px;height:22px}
-/* presentation */
-.cname{font-size:28px;letter-spacing:-.8px;margin:16px 0 2px}
-.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.tag{font-size:11.5px;font-weight:650;padding:5px 11px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--dim)}
-.quote{font-size:15px;color:#e6e6ec;font-style:italic;border-left:2px solid var(--acc);padding-left:11px;margin:0 0 14px}
-.cpara{font-size:14px;color:#d2d2da;margin:0 0 14px;white-space:pre-wrap}
-.ctitle{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);margin:20px 0 8px}
+.rows .hd{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:18px 14px 2px}
+.rows textarea{width:calc(100% - 28px);margin:10px 14px}
+.wz{padding:6px 14px 120px}
+.wz h2{font-size:21px;margin:14px 0 4px;letter-spacing:-.4px}
+.wz .hint{color:var(--dim);font-size:13px;margin:0 0 16px}
+.stages{display:flex;gap:5px;padding:12px 14px 4px}
+.stages div{flex:1;height:3px;border-radius:2px;background:#22222a}
+.stages div.on{background:var(--acc)}
+.field{margin:0 0 16px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
+.scroll{display:flex;gap:9px;overflow-x:auto;padding:0 14px 4px;margin:0 -14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+.tile{flex:none;width:104px;position:relative}
+.tile .ph{width:104px;height:130px}
+.tile .cap{font-size:11.5px;color:var(--dim);margin-top:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.sel .ph{border-color:var(--acc);box-shadow:0 0 0 2px rgba(232,69,111,.35)}
+.portrait{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#16161a;border:1px solid var(--line)}
+.portrait .ph{position:absolute;inset:0;border-radius:0;border:0}
+.cname{font-size:26px;font-weight:800;letter-spacing:-.8px;margin:14px 0 4px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tag{font-size:11px;font-weight:650;color:#ffb3c6;background:rgba(232,69,111,.14);border:1px solid rgba(232,69,111,.4);border-radius:20px;padding:4px 10px}
+.ctitle{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:16px 0 4px}
+.cpara{font-size:13.5px;color:#dcdce2;margin:0;white-space:pre-wrap;word-break:break-word}
+.pillbar{display:flex;background:#101014;border:1px solid var(--line);border-radius:24px;padding:3px;margin:14px 0}
+.pillbar button{flex:1;min-width:0;padding:9px 0;border-radius:20px;font-size:13px;font-weight:700;color:var(--dim)}
+.pillbar button.on{background:var(--acc);color:#fff}
+.gal2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gal2 .gitem{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card2)}
+.gal2 .gitem .ph{position:absolute;inset:0;border-radius:0;border:0}
+.gal2 .gitem .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff}
+.gal2 .gitem .x .ico{width:12px;height:12px}
+.addtile{aspect-ratio:3/4;border-radius:10px;border:1px dashed #3a3a46;display:grid;place-items:center;color:var(--dim2);background:#101014}
+.addtile .ico{width:22px;height:22px}
 .bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;padding:10px 14px;background:rgba(8,8,10,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .btns{display:flex;gap:9px}
 .ghostbtn{flex:none;padding:13px 18px;border-radius:12px;background:var(--card2);color:var(--txt);font-weight:650;font-size:14.5px}
-.nextbtn{flex:1;width:100%;padding:13px 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.nextbtn:disabled{opacity:.5}
-/* generate */
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 14px 20px}
-.gal .ph{aspect-ratio:3/4}
-/* sheet */
-#sheet{position:fixed;inset:0;z-index:60;display:none}
-#sheet.on{display:block}
-#sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
-#sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;background:#101015;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
-#sheet .grab{width:38px;height:4px;border-radius:2px;background:#33333d;margin:0 auto 14px}
-#sheet h3{margin:0 0 6px;font-size:17px}
-#sheet .sub2{color:var(--dim);font-size:12.5px;margin:0 0 12px}
-#sheet .close{position:absolute;top:14px;right:14px;color:var(--dim)}
-.stitle{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin:16px 0 8px}
-.note{color:var(--dim2);font-size:11.5px;margin-top:10px;line-height:1.45}
-.errline{color:#ff9aa6;font-size:12px;margin:10px 0 0;white-space:pre-wrap;word-break:break-word}
-.sliderrow{display:flex;align-items:center;gap:12px;margin:16px 0 8px}
-.sliderrow label{font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;flex:none}
-.chipwrap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-.chip{padding:7px 11px;border-radius:16px;background:var(--card2);border:1px solid var(--line);font-size:12.5px;color:var(--dim)}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#22222b;border:1px solid #35353f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
-#toast.on{opacity:1}
+.nextbtn{flex:1;min-width:0;padding:13px;border-radius:12px;background:var(--acc);color:#fff;font-weight:750;font-size:15px;text-align:center}
+.frame{position:relative;margin:12px 14px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#101014;border:1px solid var(--line);display:grid;place-items:center}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame .cap{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10.5px;letter-spacing:1.4px;color:#ffb3c6;font-weight:700}
+.frame .glow{position:absolute;inset:0;box-shadow:inset 0 0 70px rgba(232,69,111,.45);animation:pulse 2.4s ease-in-out infinite;pointer-events:none}
+.frame .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffd7e6;animation:tw 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+.errline{font-size:11.5px;color:#ff9aa6;padding:0 14px 10px;white-space:pre-wrap;word-break:break-word}
+.pg{padding:0 14px}
+.chatwrap{padding:12px 14px 130px;overflow-x:hidden}
+.bub{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14.5px;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
+.bub.u{margin-left:auto;background:rgba(232,69,111,.18);border:1px solid rgba(232,69,111,.42);border-bottom-right-radius:5px}
+.bub.a{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bub .bimg{width:100%;border-radius:10px;display:block;margin-bottom:6px;aspect-ratio:3/4;background-size:cover;background-position:center}
+.cbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:flex-end;gap:8px;padding:9px 12px;background:rgba(8,8,10,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.cbar textarea{flex:1;min-width:0;max-height:96px;padding:10px 12px;border-radius:20px;font-size:16px}
+.cbar .send{width:42px;height:42px;flex:none;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}
+.gcard{margin:12px 14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.gcard .hd{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--dim2);margin-bottom:8px}
+.hint{font-size:12.5px;color:var(--dim2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:90;background:#22222b;border:1px solid var(--line);color:var(--txt);font-size:12.5px;padding:9px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88%;text-align:center}
+.toast.on{opacity:1}
 </style>
 </head>
 <body>
 <div id="errbar"></div>
 <div id="app"></div>
-<div id="tabs"></div>
-<div id="sheet"></div>
-<div id="toast"></div>
+<div id="toast" class="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.16.0";
-var API = "https://api.venice.ai/api/v1";
-var PROXY = "";
-var DEFAULT_IMG = "chroma";
-var genErr = "";
-var genChar = null;
-function U(p){ return (PROXY || API) + p; }
+var VERSION="1.16.1";
+var API="https://api.venice.ai/api/v1";
+var PROXY="";
+var LS="dreamline.v3", LSK="dreamline.apikey", LSB="dreamline.charsbackup";
+var IMGM="chroma", TXT="venice-uncensored-1-2";
+var S={key:"",chars:[],chats:[],punch:112,tab:"home"};
+var view="home", curChat=null, D=null, st=0, GP="", genChar=null, SUMTAB="appear", busy=false, rendering=false;
+var EXT=["jpg","jpeg","png","webp"];
 
-var NEG = "cartoon, illustration, digital painting, 3d render, cgi, plastic skin, waxy skin, airbrushed, oversharpened, hdr, text, watermark, extra limbs, deformed hands";
-
-window.addEventListener("error", function(e){
-  var b = document.getElementById("errbar");
-  if (!b) return;
-  b.style.display = "block";
-  b.textContent = "Script error: " + (e.message || "unknown") + (e.lineno ? " (line " + e.lineno + ")" : "");
-});
-
-function I(d, cls){ return '<svg class="ico '+(cls||'')+'" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'; }
-var ICO = {
-  chat:  I('M21 12a8 8 0 0 1-8 8H7l-4 3v-7a8 8 0 0 1 8-8h2a8 8 0 0 1 8 4z'),
-  plus:  I('M12 5v14M5 12h14'),
-  spark: I('M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'),
-  user:  I('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'),
-  users: I('M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'),
-  back:  I('M15 18l-6-6 6-6'),
-  gear:  I('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z'),
-  copy:  I('M9 9h10v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'),
-  pen:   I('M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'),
-  re:    I('M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5'),
-  trash: I('M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5'),
-  x:     I('M18 6L6 18M6 6l12 12'),
-  img:   I('M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6'),
-  send:  I('M12 19V5M5 12l7-7 7-7'),
-  check: I('M20 6L9 17l-5-5'),
-  arrow: I('M5 12h14M13 6l6 6-6 6'),
-  home:  I('M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
-  like:  I('M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z'),
-  body:  I('M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 9h6l1 6h-2v6h-1v-6h-2v6H9v-6H8z'),
-  face:  I('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 10h.01M15 10h.01M9 15c.8.7 1.8 1 3 1s2.2-.3 3-1')
+var ICO={
+  home:'<svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>',
+  user:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 21c1.2-4 4-5.8 7.5-5.8s6.3 1.8 7.5 5.8"/></svg>',
+  spark:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.2 6.2l3 3M14.8 14.8l3 3M17.8 6.2l-3 3M9.2 14.8l-3 3"/></svg>',
+  chat:'<svg class="ico" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.2A8 8 0 1 1 21 12Z"/></svg>',
+  gear:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>',
+  pen:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M13.5 6.5 17.5 10.5"/></svg>',
+  trash:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l1 13h9l1-13"/></svg>',
+  plus:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  x:'<svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  back:'<svg class="ico" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>',
+  send:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 12 20 4l-7 16-2-6-7-2Z"/></svg>',
+  heart:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9Z"/></svg>'
 };
 
-/* ============ state ============ */
-var LS      = "dreamline.v3";
-var KEYLS   = "dreamline.apikey";
-var CHARSBK = "dreamline.charsbackup";
-var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
+/* ---------- util ---------- */
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function hdr(){return {"Content-Type":"application/json","Authorization":"Bearer "+S.key}}
+function U(p){return (PROXY||API)+p}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},2500)}
+function errbar(m){var e=document.getElementById("errbar");if(!m){e.style.display="none";return}e.textContent=m;e.style.display="block"}
+function byId(id){return S.chars.filter(function(c){return c.id===id})[0]}
+function EXTS(n){return EXT.map(function(e){return n+"."+e})}
 
-function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:DEFAULT_IMG, punch:112, chars:[], chats:[], gen:[] }; }
-
-function loadState(){
-  var b = blank(), seen = {};
-  var keys = [LS].concat(LEGACY);
-  for (var i = 0; i < keys.length; i++){
-    var raw = null;
-    try { raw = localStorage.getItem(keys[i]); } catch(e){ continue; }
-    if (!raw) continue;
-    var o = null;
-    try { o = JSON.parse(raw); } catch(e){ continue; }
-    if (!o || typeof o !== "object") continue;
-    (o.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } });
-    (o.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chats.push(c); } });
-    (o.gen || []).forEach(function(g){ if (g && !seen[g]){ seen[g] = 1; b.gen.push(g); } });
-    if (o.chatModel && b.chatModel === "venice-uncensored-1-2") b.chatModel = o.chatModel;
-    if (o.imgModel) b.imgModel = o.imgModel;
-    if (o.punch) b.punch = o.punch;
+/* ---------- images ---------- */
+var DB=null;
+function db(){return new Promise(function(res,rej){if(DB)return res(DB);var r=indexedDB.open("dreamline",1);
+  r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains("imgs"))d.createObjectStore("imgs")};
+  r.onsuccess=function(){DB=r.result;res(DB)};r.onerror=function(){rej(r.error)}}) }
+function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){
+  var t=d.transaction("imgs",mode),s=t.objectStore("imgs"),q=fn(s);
+  t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}})}) }
+function imgPut(id,b){return tx("readwrite",function(s){return s.put(b,id)})}
+function imgGet(id){return tx("readonly",function(s){return s.get(id)})}
+function imgDel(id){return tx("readwrite",function(s){return s.delete(id)})}
+function b64ToBlob(b64,type){var bin=atob(b64),n=bin.length,u=new Uint8Array(n);
+  for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||"image/png"})}
+function blobToB64(b){return new Promise(function(res,rej){var r=new FileReader();
+  r.onload=function(){var s=String(r.result);res(s.slice(s.indexOf(",")+1))};r.onerror=rej;r.readAsDataURL(b)})}
+function toPngDataUrl(b){return new Promise(function(res,rej){
+  var im=new Image();im.onload=function(){
+    var c=document.createElement("canvas");c.width=im.width;c.height=im.height;
+    c.getContext("2d").drawImage(im,0,0);
+    try{res(c.toDataURL("image/png"))}catch(e){rej(e)}
+  };im.onerror=rej;im.src=URL.createObjectURL(b)})}
+async function hydrate(){
+  var els=[].slice.call(document.querySelectorAll("[data-img]"));
+  for(var i=0;i<els.length;i++){
+    var el=els[i],id=el.getAttribute("data-img");if(!id||el.dataset.d===id)continue;el.dataset.d=id;
+    try{var b=await imgGet(id);if(b)el.style.backgroundImage="url("+URL.createObjectURL(b)+")"}catch(e){}
   }
-  if (b.imgModel === "venice-sd35") b.imgModel = DEFAULT_IMG;
-  try {
-    var bk = localStorage.getItem(CHARSBK);
-    if (bk){ (JSON.parse(bk) || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } }); }
-  } catch(e){}
-  return b;
+  var srcs=[].slice.call(document.querySelectorAll("[data-src]"));
+  for(var j=0;j<srcs.length;j++){
+    var s=srcs[j],n=srcs[j].getAttribute("data-src");if(s.dataset.s)continue;s.dataset.s="1";
+    (function(el2,base){var l=EXTS(base),k=0;(function nx(){
+      if(k>=l.length){el2.classList.add("hatch");return}
+      var im=new Image();im.onload=function(){el2.style.backgroundImage="url("+im.src+")"};im.onerror=nx;im.src=l[k++];
+    })()})(s,n);
+  }
 }
 
-var S = loadState();
-try { S.key = localStorage.getItem(KEYLS) || ""; } catch(e){ S.key = ""; }
-
-/* ============ idb ============ */
-var _db = null;
-function idb(){
-  if (_db) return Promise.resolve(_db);
-  return new Promise(function(res){
-    var r = indexedDB.open("dreamline", 2);
-    r.onupgradeneeded = function(){
-      var d = r.result;
-      if (!d.objectStoreNames.contains("imgs")) d.createObjectStore("imgs");
-      if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta");
-    };
-    r.onsuccess = function(){ _db = r.result; res(_db); };
-    r.onerror = function(){ res(null); };
+/* ---------- state ---------- */
+function save(){try{
+  localStorage.setItem(LS,JSON.stringify({chars:S.chars,chats:S.chats,punch:S.punch}));
+  localStorage.setItem(LSB,JSON.stringify(S.chars));
+}catch(e){}}
+function readKey(k){try{var r=localStorage.getItem(k);if(!r)return null;var o=JSON.parse(r);if(!o)return null;
+  if(Array.isArray(o))return {chars:o};if(typeof o==="object")return {chars:o.chars||o.characters||[],chats:o.chats||[],punch:o.punch};
+}catch(e){}return null}
+function load(){
+  try{S.key=localStorage.getItem(LSK)||""}catch(e){}
+  var chars=[],chats=[],punch=112;
+  ["dreamline.charsbackup",LS,"dreamline.v2","dreamline"].forEach(function(k){
+    var o=readKey(k);if(!o)return;
+    (o.chars||[]).forEach(function(c){if(c&&c.id&&!chars.some(function(x){return x.id===c.id}))chars.push(c)});
+    if(!chats.length&&o.chats&&o.chats.length)chats=o.chats;
+    if(o.punch)punch=o.punch;
   });
-}
-function tx(store, mode, fn){
-  return idb().then(function(d){
-    if (!d) return false;
-    return new Promise(function(res){
-      var t = d.transaction(store, mode);
-      fn(t.objectStore(store));
-      t.oncomplete = function(){ res(true); };
-      t.onerror = function(){ res(false); };
-      t.onabort = function(){ res(false); };
-    });
-  }).catch(function(){ return false; });
-}
-function imgPut(id, blob){ return tx("imgs", "readwrite", function(s){ s.put(blob, id); }); }
-function imgGet(id){
-  return idb().then(function(d){
-    if (!d) return null;
-    return new Promise(function(res){
-      var q = d.transaction("imgs","readonly").objectStore("imgs").get(id);
-      q.onsuccess = function(){ res(q.result || null); };
-      q.onerror = function(){ res(null); };
-    });
-  }).catch(function(){ return null; });
-}
-function imgDel(id){ return tx("imgs", "readwrite", function(s){ s.delete(id); }); }
-
-function mirror(){ return tx("meta", "readwrite", function(s){ s.put({chars:S.chars, chats:S.chats, t:Date.now()}, "state"); }); }
-function readMirror(){
-  return idb().then(function(d){
-    if (!d) return null;
-    return new Promise(function(res){
-      var q = d.transaction("meta","readonly").objectStore("meta").get("state");
-      q.onsuccess = function(){ res(q.result || null); };
-      q.onerror = function(){ res(null); };
-    });
-  }).catch(function(){ return null; });
+  S.chars=chars;S.chats=chats;S.punch=punch;
+  document.documentElement.style.setProperty("--punch",(punch/100).toFixed(2));
 }
 
-function save(){
-  var ok = true;
-  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, chars:S.chars, chats:S.chats, gen:S.gen})); }
-  catch(e){ ok = false; }
-  try { localStorage.setItem(CHARSBK, JSON.stringify(S.chars)); } catch(e){}
-  try { localStorage.setItem(KEYLS, S.key); } catch(e){}
-  mirror();
-  if (!ok) toast("Text store full — mirror saved");
+/* ---------- router ---------- */
+function nav(v,id){
+  view=v;curChat=id||null;
+  if(v==="home"||v==="chars"||v==="gen"||v==="chat"||v==="create")S.tab=v;
+  if(v==="gen"&&!genChar)S.tab="gen";
+  if(v!=="gen")genChar=null;
+  render();window.scrollTo(0,0);
 }
-
-async function mergeMirror(){
-  var m = await readMirror();
-  if (!m) return 0;
-  var seen = {}, added = 0;
-  S.chars.forEach(function(c){ seen[c.id] = 1; });
-  S.chats.forEach(function(c){ seen[c.id] = 1; });
-  (m.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chars.push(c); seen[c.id] = 1; added++; } });
-  (m.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chats.push(c); seen[c.id] = 1; } });
-  if (added){
-    try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, chars:S.chars, chats:S.chats, gen:S.gen})); } catch(e){}
-  }
-  return added;
+function tabs(){
+  var t=[["home","Home",ICO.home],["chars","Characters",ICO.user],["create","Create",ICO.plus],["gen","Generate",ICO.spark],["chat","Chat",ICO.chat]];
+  return '<div id="tabs">'+t.map(function(x){
+    return '<button class="'+(S.tab===x[0]?"on":"")+'" onclick="tab(\''+x[0]+'\')">'+x[2]+'<span>'+x[1]+'</span></button>';
+  }).join("")+'</div>';
 }
-
-function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
-function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function rich(t){
-  var parts = String(t == null ? "" : t).split("*");
-  var out = "";
-  for (var i = 0; i < parts.length; i++){
-    if (i % 2 === 1 && parts[i].length) out += '<span class="nar">' + esc(parts[i]) + '</span>';
-    else out += esc(parts[i]);
-  }
-  return out;
+function tab(v){
+  if(v==="create"){st=0;D={};view="create";S.tab="create";render();window.scrollTo(0,0);return}
+  nav(v);
 }
-
-var toastT = null;
-function toast(m){
-  var el = document.getElementById("toast");
-  el.textContent = m;
-  el.classList.add("on");
-  clearTimeout(toastT);
-  toastT = setTimeout(function(){ el.classList.remove("on"); }, 2600);
-}
-
-/* ============ images ============ */
-var EXTS = [".jpg",".jpeg",".png",".webp"];
-var ETHIMG = {
-  "Caucasian":"eth-caucasian", "Latino":"eth-latino", "Black":"eth-black",
-  "Asian":"eth-asian", "Arab":"eth-arab"
-};
-var FIGIMG = {
-  "Skinny":"figure-skinny", "Athletic":"figure-athletic",
-  "Voluptuous":"figure-voluptuous", "Curvy":"figure-curvy"
-};
-var BRIMG = { "Small":"breasts-small", "Medium":"breasts-medium", "Large":"breasts-large", "Enormous":"breasts-enormous" };
-var BUTTIMG = { "Skinny":"butt-skinny", "Small":"butt-small", "Medium":"butt-medium", "Large":"butt-large" };
-var STYLEIMG = {
-  "Ponytails":"style-ponytails", "Straight":"style-straight", "Wavy":"style-wavy",
-  "Buns":"style-buns", "Ponytail":"style-ponytail", "Curly":"style-curly",
-  "Bob":"style-bob", "Braid":"style-braid"
-};
-
-function hydrate(root){
-  var sc = root || document;
-  sc.querySelectorAll("[data-src]").forEach(function(el){
-    if (el.getAttribute("data-done")) return;
-    el.setAttribute("data-done", "1");
-    var base = el.getAttribute("data-src"), i = 0;
-    function step(){
-      if (i >= EXTS.length){ el.classList.add("hatch"); return; }
-      var url = base + EXTS[i++];
-      var im = new Image();
-      im.onload = function(){ el.style.backgroundImage = "url('" + url + "')"; el.classList.remove("hatch"); };
-      im.onerror = step;
-      im.src = url;
-    }
-    step();
-  });
-  sc.querySelectorAll("[data-img]").forEach(function(el){
-    if (el.getAttribute("data-done")) return;
-    el.setAttribute("data-done", "1");
-    imgGet(el.getAttribute("data-img")).then(function(b){
-      if (b) el.style.backgroundImage = "url('" + URL.createObjectURL(b) + "')";
-      else el.classList.add("hatch");
-    });
-  });
-}
-
-function setPunch(v){
-  document.documentElement.style.setProperty("--punch", (Number(v) || 112) / 100);
-}
-function savePunch(){
-  var el = document.getElementById("pc");
-  if (el) S.punch = Number(el.value);
-  save();
-  toast("Saved");
-}
-
-/* ============ api ============ */
-function hdr(){ return { "Content-Type":"application/json", "Authorization":"Bearer " + S.key }; }
-
-function blobToB64(b){
-  return new Promise(function(res, rej){
-    var r = new FileReader();
-    r.onload = function(){ res(String(r.result).split(",")[1] || ""); };
-    r.onerror = rej;
-    r.readAsDataURL(b);
-  });
-}
-function b64ToBlob(b64, type){
-  var bin = atob(b64), len = bin.length, arr = new Uint8Array(len);
-  for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
-  return new Blob([arr], { type: type || "image/png" });
-}
-
-async function toPngDataUrl(blob){
-  try{
-    var bmp = await createImageBitmap(blob);
-    var cv = document.createElement("canvas");
-    cv.width = bmp.width; cv.height = bmp.height;
-    cv.getContext("2d").drawImage(bmp, 0, 0);
-    return cv.toDataURL("image/png");
-  }catch(e){
-    var b64 = await blobToB64(blob);
-    return "data:image/png;base64," + b64;
-  }
-}
-
-/* small jpeg, the most compatible thing the editor accepts */
-async function toJpegB64(blob, maxSide){
-  var bmp = await createImageBitmap(blob);
-  var w = bmp.width, h = bmp.height;
-  var sc = Math.min(1, (maxSide || 768) / Math.max(w, h));
-  var cv = document.createElement("canvas");
-  cv.width = Math.max(1, Math.round(w * sc));
-  cv.height = Math.max(1, Math.round(h * sc));
-  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-  var url = cv.toDataURL("image/jpeg", 0.92);
-  return String(url).split(",")[1] || "";
-}
-
-/* true when the frame has real content instead of a flat black square */
-async function frameOk(b64){
-  try{
-    var bmp = await createImageBitmap(b64ToBlob(b64));
-    var cv = document.createElement("canvas");
-    cv.width = 24; cv.height = 32;
-    var cx = cv.getContext("2d");
-    cx.drawImage(bmp, 0, 0, 24, 32);
-    var d = cx.getImageData(0, 0, 24, 32).data;
-    var sum = 0, sum2 = 0, n = 24 * 32;
-    for (var i = 0; i < d.length; i += 4){
-      var l = d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114;
-      sum += l; sum2 += l * l;
-    }
-    var mean = sum / n;
-    var vari = (sum2 / n) - mean * mean;
-    if (mean < 14 && vari < 90) return false;
-    return true;
-  }catch(e){ return true; }
-}
-
-var RATIO_ONLY = ["qwen-image","qwen-image-2","qwen-image-2-1-pro","qwen-image-2-1-turbo","qwen-image-2-pro","qwen-image-3","qwen-image-3-pro"];
-var STEPS = { "chroma":10, "z-image-turbo":8, "venice-sd35":14, "lustify-v8":24, "lustify-sdxl":24 };
-
-function buildBody(model, prompt, o){
-  var body = {
-    model: model,
-    prompt: prompt,
-    safe_mode: false,
-    format: "png",
-    variants: 1,
-    seed: Math.floor(Math.random() * 1000000000)
-  };
-  if (o.neg) body.negative_prompt = o.neg;
-  if (o.ratio || RATIO_ONLY.indexOf(model) >= 0){
-    body.aspect_ratio = "3:4";
-  } else {
-    body.width = o.big ? 832 : 768;
-    body.height = o.big ? 1216 : 1024;
-    if (o.steps) body.steps = STEPS[model] || 10;
-  }
-  return body;
-}
-
-/* one model, four goes. each go strips a little more of the payload. */
-async function genImage(prompt){
-  if (!S.key) throw new Error("No API key in Settings");
-  var model = S.imgModel || DEFAULT_IMG;
-  var tries = [
-    { neg: NEG, big: true, steps: true },
-    { neg: "", big: false, steps: true },
-    { neg: "", big: false, steps: false },
-    { neg: "", ratio: true }
-  ];
-  var last = "Render failed";
-  for (var a = 0; a < tries.length; a++){
-    var ctl = new AbortController();
-    var to = setTimeout(function(){ ctl.abort(); }, 150000);
-    try{
-      var r = await fetch(U("/image/generate"), {
-        method:"POST", headers: hdr(), signal: ctl.signal,
-        body: JSON.stringify(buildBody(model, prompt, tries[a]))
-      });
-      if (!r.ok){
-        last = "HTTP " + r.status + " — " + (await r.text()).slice(0, 220);
-        continue;
-      }
-      var j = await r.json();
-      var b64 = j.images && j.images[0];
-      if (!b64 || b64.length < 20000){
-        last = "empty image returned";
-        continue;
-      }
-      if (!(await frameOk(b64))){
-        last = "black frame, tried again";
-        continue;
-      }
-      var id = uid();
-      await imgPut(id, b64ToBlob(b64));
-      genErr = "";
-      if (a > 0) toast("Got there on go " + (a + 1));
-      return id;
-    }catch(e){
-      last = e.message;
-    }finally{
-      clearTimeout(to);
-    }
-  }
-  genErr = last;
-  throw new Error(last);
-}
-
-async function editImage(srcId, prompt){
-  if (!S.key) throw new Error("No API key in Settings");
-  var blob = await imgGet(srcId);
-  if (!blob) throw new Error("Source image missing from storage");
-  var jpg = await toJpegB64(blob, 768);
-  var png = String(await toPngDataUrl(blob)).split(",")[1] || "";
-  var attempts = [
-    { model: "qwen-edit", prompt: prompt, image: jpg },
-    { model: "qwen-edit-uncensored", prompt: prompt, image: jpg },
-    { model: "qwen-edit", prompt: prompt, image: png },
-    { model: "qwen-edit", prompt: prompt, image: "data:image/jpeg;base64," + jpg }
-  ];
-  var last = "Edit failed";
-  for (var i = 0; i < attempts.length; i++){
-    var ctl = new AbortController();
-    var to = setTimeout(function(){ ctl.abort(); }, 180000);
-    try{
-      var r = await fetch(U("/image/edit"), {
-        method:"POST", headers: hdr(), signal: ctl.signal,
-        body: JSON.stringify(attempts[i])
-      });
-      if (r.ok){
-        var j = await r.json();
-        var out = j.images && j.images[0];
-        if (!out) throw new Error("No image returned");
-        var id = uid();
-        await imgPut(id, b64ToBlob(out));
-        return id;
-      }
-      last = "HTTP " + r.status + " — " + (await r.text()).slice(0, 300);
-      if (r.status !== 400 && r.status !== 404 && r.status !== 422) break;
-    }catch(e){
-      last = e.message;
-    }finally{
-      clearTimeout(to);
-    }
-  }
-  throw new Error(last);
-}
-
-/* local colour adjust, no API call */
-function saturateBlob(blob, s){
-  return createImageBitmap(blob).then(function(bmp){
-    var cv = document.createElement("canvas");
-    cv.width = bmp.width; cv.height = bmp.height;
-    var cx = cv.getContext("2d");
-    cx.drawImage(bmp, 0, 0);
-    var im = cx.getImageData(0, 0, cv.width, cv.height);
-    var d = im.data;
-    for (var i = 0; i < d.length; i += 4){
-      var l = d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114;
-      d[i]   = Math.max(0, Math.min(255, l + (d[i]   - l) * s));
-      d[i+1] = Math.max(0, Math.min(255, l + (d[i+1] - l) * s));
-      d[i+2] = Math.max(0, Math.min(255, l + (d[i+2] - l) * s));
-    }
-    cx.putImageData(im, 0, 0);
-    return new Promise(function(res){ cv.toBlob(res, "image/png"); });
-  });
-}
-
-async function chatCall(messages, model){
-  if (!S.key) throw new Error("No API key in Settings");
-  var ctl = new AbortController();
-  var to = setTimeout(function(){ ctl.abort(); }, 150000);
-  try{
-    var r = await fetch(U("/chat/completions"), {
-      method:"POST", headers: hdr(), signal: ctl.signal,
-      body: JSON.stringify({
-        model: model || S.chatModel,
-        messages: messages,
-        temperature: 0.9,
-        max_tokens: 900,
-        safe_mode: false
-      })
-    });
-    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0,120));
-    var j = await r.json();
-    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "(no reply)";
-  } finally { clearTimeout(to); }
-}
-
-/* ============ nav ============ */
-var view = "home";
-var curChat = null;
-var busy = false;
-var rendering = false;
-var msgs = {};
-
-function nav(v, id){
-  var was = view;
-  if ((was === "cset" || was === "cview") && v !== was) save();
-  if (v === "create" && D && D.id) D = null;
-  if (v === "gen") genChar = null;
-  view = v;
-  curChat = id || null;
-  render();
-  if (v !== "chat") window.scrollTo(0, 0);
-}
-function render(){ document.getElementById("app").innerHTML = paint(); renderTabs(); hydrate(); }
-function renderKeep(){ document.getElementById("app").innerHTML = paint(); hydrate(); }
-
-function renderTabs(){
-  var t = document.getElementById("tabs");
-  if (view === "chat"){ t.innerHTML = ""; return; }
-  var tabs = [["home","Home",ICO.home],["chats","Chats",ICO.chat],["create","Create",ICO.plus],["gen","Generate",ICO.img],["chars","Characters",ICO.users]];
-  t.innerHTML = tabs.map(function(x){
-    return '<button class="' + (view === x[0] ? "on" : "") + '" onclick="nav(\'' + x[0] + '\')">' + x[2] + '<span>' + x[1] + '</span></button>';
-  }).join("");
-}
-
 function paint(){
-  if (view === "chat") return viewChat();
-  if (view === "chats") return viewChats();
-  if (view === "chars") return viewChars();
-  if (view === "cview") return viewChar();
-  if (view === "cset") return viewCharSheet();
-  if (view === "create") return viewCreate();
-  if (view === "gen") return viewGen();
-  if (view === "set") return viewSet();
+  if(view==="home")return viewHome();
+  if(view==="chars")return viewChars();
+  if(view==="cview")return viewChar();
+  if(view==="cset")return viewCharSheet();
+  if(view==="create")return viewCreate();
+  if(view==="gen")return viewGen();
+  if(view==="chat")return viewChat();
+  if(view==="chats")return viewChats();
+  if(view==="set")return viewSet();
   return viewHome();
 }
-
-/* ============ home ============ */
-function charCard(c){
-  return '<div class="ccard" onclick="openChat(\'' + c.id + '\')">' +
-    '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
-    '<div class="nm">' + esc(c.name) + '</div>' +
-    '<div class="mt"><span>' + (c.likes || 0) + ' ♥</span><span>' + (c.chats || 0) + ' chats</span></div></div>';
+function render(){
+  document.getElementById("app").innerHTML=paint()+tabs();
+  hydrate();save();
 }
 
-function heroHTML(){
-  return '<div class="hero"><div class="ph hatch" data-src="hero"></div>' +
-    '<div class="shade"></div>' +
-    '<div class="mist"><i></i><i></i><i></i></div>' +
-    '<button class="herogear" onclick="nav(\'set\')">' + ICO.gear + '</button>' +
-    '<h1 class="herotitle">Dreamline</h1></div>';
-}
-
+/* ---------- home ---------- */
 function viewHome(){
-  var h = heroHTML();
-  h += '<div class="pitch">' +
-    '<div class="pline">' + ICO.spark + '<span>Imagine your own character</span></div>' +
-    '<div class="pline">' + ICO.like + '<span>Breathe them to life</span></div>' +
-    '<div class="pline">' + ICO.arrow + '<span>Explore</span></div>' +
-    '</div>';
-  if (S.chats.length){
-    h += '<div class="sec" style="padding:0 14px">Recent</div>';
-    S.chats.slice(0, 4).forEach(function(c){
-      var last = (msgs[c.id] || []).slice(-1)[0];
-      h += '<div class="row" onclick="openChat(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
-        '<div class="mid"><div class="nm">' + esc(c.name) + '</div><div class="pv">' + esc(last ? last.content : (c.greeting || "")) + '</div></div></div>';
-    });
+  var h='<div class="hdr"><h1>Dreamline</h1></div>';
+  h+='<div class="hero"><div class="ph" data-src="hero"></div><div class="mist"><i></i><i></i><i></i><i></i></div>'+
+     '<button class="herogear" onclick="nav(\'set\')">'+ICO.gear+'</button></div>';
+  h+='<div class="pitch"><div class="pline">'+ICO.spark+'<span>Imagine your own character</span></div>'+
+     '<div class="pline">'+ICO.heart+'<span>Breathe them to life</span></div>'+
+     '<div class="pline">'+ICO.user+'<span>Explore</span></div></div>';
+  h+='<div class="sec">Recent</div>';
+  if(!S.chars.length){
+    h+='<div class="empty"><p>No characters yet.</p><button class="btn" onclick="tab(\'create\')">Create a character</button></div>';
+    return h;
   }
-  if (!S.chars.length){
-    h += '<div class="empty"><h2>No characters yet</h2><p>Build one to start chatting.</p><button class="btn" onclick="startCreate()">Create character</button></div>';
-  }
+  h+='<div class="cgrid">'+S.chars.slice(0,6).map(function(c){
+    return '<div class="ccard" onclick="openChar(\''+c.id+'\')"><div class="ph" data-img="'+(c.imgId||"")+'"></div><div class="nm">'+esc(c.name)+'</div></div>';
+  }).join("")+'</div>';
   return h;
 }
 
-/* ============ characters ============ */
+/* ---------- chars ---------- */
 function viewChars(){
-  var h = '<div class="hdr"><h1>Characters</h1><button class="gear" onclick="nav(\'set\')">' + ICO.gear + '</button></div>';
-  if (!S.chars.length) return h + '<div class="empty"><h2>No characters</h2><p>Build one to start.</p><button class="btn" onclick="startCreate()">Create character</button></div>';
-  h += '<div class="cgrid2">';
-  S.chars.forEach(function(c){
-    h += '<div class="ccard" onclick="openChar(\'' + c.id + '\')">' +
-      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
-      '<button class="icobtn del" onclick="event.stopPropagation();delChar(\'' + c.id + '\')">' + ICO.trash + '</button>' +
-      '<button class="icobtn pen" onclick="event.stopPropagation();editChar(\'' + c.id + '\')">' + ICO.pen + '</button>' +
-      '<div class="nm">' + esc(c.name) + '</div>' +
-      '<div class="mt"><span>' + (c.likes || 0) + ' ♥</span><span>' + (c.chats || 0) + ' chats</span></div>' +
-      '<div class="cbtnrow">' +
-        '<button onclick="event.stopPropagation();openGenFor(\'' + c.id + '\')">' + 'Generate</button>' +
-        '<button class="p" onclick="event.stopPropagation();openChat(\'' + c.id + '\')">Chat</button>' +
+  var h='<div class="hdr"><h1>Characters</h1><button class="gear" onclick="tab(\'create\')">'+ICO.plus+'</button></div>';
+  if(!S.chars.length)return h+'<div class="empty"><h2>No characters yet</h2><p>Build someone and she stays here.</p><button class="btn" onclick="tab(\'create\')">Create a character</button></div>';
+  h+='<div class="cgrid2">'+S.chars.map(function(c){
+    return '<div class="ccard" onclick="openChar(\''+c.id+'\')">'+
+      '<button class="corner tl" onclick="event.stopPropagation();delChar(\''+c.id+'\')">'+ICO.trash+'</button>'+
+      '<button class="corner tr" onclick="event.stopPropagation();editChar(\''+c.id+'\')">'+ICO.pen+'</button>'+
+      '<div class="ph" data-img="'+(c.imgId||"")+'"></div>'+
+      '<div class="nm">'+esc(c.name||"Unnamed")+'</div>'+
+      '<div class="mt"><span>'+esc(c.age||"")+'</span><span>'+esc(c.figure||"")+'</span></div>'+
+      '<div class="cbtnrow">'+
+        '<button class="cbtn pink" onclick="event.stopPropagation();openGenFor(\''+c.id+'\')">'+ICO.spark+'Generate</button>'+
+        '<button class="cbtn" onclick="event.stopPropagation();openChat(\''+c.id+'\')">'+ICO.chat+'Chat</button>'+
       '</div></div>';
-  });
-  h += '</div>';
+  }).join("")+'</div>';
   return h;
 }
-
 function delChar(id){
-  var c = S.chars.find(function(x){ return x.id === id; });
-  if (!c) return;
-  if (!confirm("Delete " + c.name + "?")) return;
-  S.chars = S.chars.filter(function(x){ return x.id !== id; });
-  S.chats = S.chats.filter(function(x){ return x.id !== id; });
-  if (D && D.id === id) D = null;
-  save();
-  render();
-  toast("Deleted");
+  var c=byId(id);if(!c)return;
+  if(!confirm("Delete "+c.name+"?"))return;
+  (c.gallery||[]).forEach(function(g){imgDel(g)});if(c.imgId)imgDel(c.imgId);
+  S.chars=S.chars.filter(function(x){return x.id!==id});
+  S.chats=S.chats.filter(function(x){return x.id!==id});
+  save();nav("chars");toast("Deleted");
 }
-
 function openChar(id){
-  var c = S.chars.find(function(x){ return x.id === id; });
-  if (!c) return;
-  c.gallery = c.gallery || [];
-  D = c;
-  nav("cview", id);
+  var c=byId(id);if(!c)return;
+  c.gallery=c.gallery||[];D=c;SUMTAB="appear";
+  view="cview";curChat=id;S.tab="chars";render();window.scrollTo(0,0);
 }
-
 function editChar(id){
-  var c = S.chars.find(function(x){ return x.id === id; });
-  if (!c) return;
-  c.gallery = c.gallery || [];
-  D = c;
-  SUMTAB = "appear";
-  nav("cset", id);
+  var c=byId(id);if(!c)return;
+  c.gallery=c.gallery||[];D=c;SUMTAB="appear";
+  view="cset";curChat=id;S.tab="chars";render();window.scrollTo(0,0);
 }
-
-/* ---- presentation ---- */
 function viewChar(){
-  var c = S.chars.find(function(x){ return x.id === curChat; });
-  if (!c) return '<div class="hdr"><h1>Character</h1></div>';
-  D = c;
-  var h = '<div class="hdr"><button class="back" onclick="nav(\'chars\')">' + ICO.back + '</button>' +
-    '<h1>' + esc(c.name) + '</h1><button class="gear" onclick="editChar(\'' + c.id + '\')">' + ICO.pen + '</button></div>';
-  h += '<div class="wz">';
-  h += '<div class="portrait"><div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div></div>';
-  h += '<h2 class="cname">' + esc(c.name) + (c.age ? ", " + esc(c.age) : "") + '</h2>';
-  var tags = [];
-  if (c.occupation) tags.push(c.occupation);
-  if (c.relationship) tags.push(c.relationship);
-  if (c.hobby) tags.push(c.hobby);
-  if (c.figure) tags.push(c.figure + " figure");
-  if (c.height) tags.push(c.height);
-  if (tags.length){
-    h += '<div class="tagrow">' + tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>';
+  var c=byId(curChat);if(!c)return viewChars();D=c;
+  var h='<div class="hdr"><button class="back" onclick="nav(\'chars\')">'+ICO.back+'</button><h1>'+esc(c.name)+'</h1>'+
+    '<button class="gear" onclick="editChar(\''+c.id+'\')">'+ICO.pen+'</button></div>';
+  h+='<div class="wz"><div class="portrait"><div class="ph" data-img="'+(c.imgId||"")+'"></div></div>';
+  h+='<h2 class="cname">'+esc(c.name)+(c.age?", "+esc(c.age):"")+'</h2>';
+  var tags=[c.occupation,c.relationship,c.hobby,c.figure&&c.figure+" figure",c.height].filter(Boolean);
+  if(tags.length)h+='<div class="tagrow">'+tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join("")+'</div>';
+  if(c.greeting)h+='<p class="cpara" style="font-style:italic;color:var(--dim);margin:8px 0">"'+esc(c.greeting)+'"</p>';
+  h+='<div class="pillbar"><button class="'+(SUMTAB==="appear"?"on":"")+'" onclick="SUMTAB=\'appear\';render()">Appearance</button>'+
+     '<button class="'+(SUMTAB==="pers"?"on":"")+'" onclick="SUMTAB=\'pers\';render()">Personality</button></div>';
+  if(SUMTAB==="appear"){
+    h+='<p class="ctitle">Body</p><p class="cpara">'+esc([c.skin,c.eyes,c.figure,c.breasts,c.butt,c.hair].filter(Boolean).join(" · ")||"—")+'</p>';
+    if(c.clothes){h+='<p class="ctitle">Clothes</p><p class="cpara">'+esc(c.clothes)+'</p>'}
+    if(c.environment){h+='<p class="ctitle">Environment</p><p class="cpara">'+esc(c.environment)+'</p>'}
+    if(c.extra){h+='<p class="ctitle">Physical details</p><p class="cpara">'+esc(c.extra)+'</p>'}
+  }else{
+    h+='<p class="ctitle">Personality</p><p class="cpara">'+esc(c.personality||"—")+'</p>';
+    if(c.scenario){h+='<p class="ctitle">Scenario</p><p class="cpara">'+esc(c.scenario)+'</p>'}
   }
-  if (c.greeting) h += '<p class="quote">“' + esc(c.greeting) + '”</p>';
-  if (c.personality) h += '<p class="cpara">' + esc(c.personality) + '</p>';
-  if (c.environment) h += '<p class="ctitle">Environment</p><p class="cpara">' + esc(c.environment) + '</p>';
-  if (c.extra) h += '<p class="ctitle">Physical details</p><p class="cpara">' + esc(c.extra) + '</p>';
-  h += '<p class="ctitle">Gallery</p>';
-  h += '<div class="gal2">';
-  (c.gallery || []).forEach(function(g){
-    h += '<div class="gitem"><div class="ph" data-img="' + g + '" onclick="setPortrait(\'' + g + '\')"></div>' +
-      '<button class="x" onclick="event.stopPropagation();delImg(\'' + g + '\')">' + ICO.x + '</button></div>';
+  h+='<p class="ctitle">Gallery</p><div class="gal2">';
+  (c.gallery||[]).forEach(function(g){
+    h+='<div class="gitem"><div class="ph" data-img="'+g+'" onclick="setPortrait(\''+g+'\')"></div>'+
+      '<button class="x" onclick="event.stopPropagation();delImg(\''+g+'\')">'+ICO.x+'</button></div>';
   });
-  h += '<div class="addtile" onclick="renderGallery()">' + ICO.plus + '</div>';
-  h += '</div>';
-  h += '<div class="btns" style="margin-top:18px">' +
-    '<button class="ghostbtn" onclick="openGenFor(\'' + c.id + '\')">Generate</button>' +
-    '<button class="nextbtn" onclick="openChat(\'' + c.id + '\')">Chat</button></div>';
-  h += '</div><div style="height:30px"></div>';
+  h+='<div class="addtile" onclick="renderGallery()">'+ICO.plus+'</div></div>';
+  h+='<div class="btns" style="margin-top:18px">'+
+     '<button class="ghostbtn" onclick="openGenFor(\''+c.id+'\')">Generate</button>'+
+     '<button class="nextbtn" onclick="openChat(\''+c.id+'\')">Chat</button></div>';
+  h+='</div><div style="height:30px"></div>';
   return h;
 }
-
 function setPortrait(id){
-  if (!D) return;
-  D.imgId = id;
-  save();
-  render();
-  toast("Set as portrait");
+  if(!D)return;D.imgId=id;save();render();toast("Set as portrait");
 }
-
 function delImg(id){
-  if (!D || !D.gallery) return;
-  D.gallery = D.gallery.filter(function(x){ return x !== id; });
-  if (D.imgId === id) D.imgId = D.gallery[0] || "";
-  imgDel(id);
-  save();
-  render();
-  toast("Removed");
+  if(!D||!D.gallery)return;
+  D.gallery=D.gallery.filter(function(x){return x!==id});
+  if(D.imgId===id)D.imgId=D.gallery[0]||"";
+  imgDel(id);save();render();toast("Removed");
 }
-
 async function renderGallery(){
-  if (!D || !D.id || rendering) return;
-  rendering = true;
-  genErr = "";
-  render();
+  if(!D||!D.id||rendering)return;
+  rendering=true;errbar("");render();
   try{
-    var id = await genImage(buildPrompt(D));
-    D.gallery = D.gallery || [];
-    D.gallery.unshift(id);
+    var b64=await genImage(buildPrompt(D));
+    var nid=uid();await imgPut(nid,b64ToBlob(b64));
+    D.gallery=D.gallery||[];D.gallery.unshift(nid);
+    if(!D.imgId)D.imgId=nid;
     save();
-  }catch(e){}
-  rendering = false;
-  render();
+  }catch(e){errbar(String(e.message||e).slice(0,300))}
+  rendering=false;render();
 }
 
-/* ---- edit sheet ---- */
+/* ---------- edit sheet ---------- */
 function viewCharSheet(){
-  var c = S.chars.find(function(x){ return x.id === curChat; });
-  if (!c) return '<div class="hdr"><h1>Character</h1></div>';
-  D = c;
-  var h = '<div class="hdr"><button class="back" onclick="openChar(\'' + c.id + '\')">' + ICO.back + '</button><h1>' + esc(c.name) + '</h1>' +
-    '<button class="gear" onclick="openChat(\'' + c.id + '\')">' + ICO.chat + '</button></div>';
-  var stars = "";
-  for (var i = 0; i < 14; i++){
-    stars += '<span style="left:' + (Math.random() * 92 + 4).toFixed(1) + '%;top:' + (Math.random() * 92 + 4).toFixed(1) + '%;animation-delay:' + (Math.random() * 2.4).toFixed(2) + 's"></span>';
-  }
-  h += '<div class="wz">';
-  h += '<div class="portrait' + (rendering ? " busy" : "") + '"><div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
-    (rendering ? '<div class="loader"><div class="glow"></div><div class="stars">' + stars + '</div><div class="lcap">Rendering</div></div>' : '') +
-    '</div>';
-  if (genErr) h += '<div class="errline">' + esc(genErr) + '</div>';
-  h += '<div class="topbtn"><button class="btn wide" id="rrb" onclick="makePortrait()">Render new portrait</button></div>';
-  h += '<div class="pillbar"><button class="' + (SUMTAB === "appear" ? "on" : "") + '" onclick="setSumTab(\'appear\')">Appearance</button>' +
-       '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
-  if (SUMTAB === "appear"){
-    h += '<div class="sumcard">';
-    h += '<div class="rows">';
-    h += rowInp("Name", "name", "Her name");
-    h += rowInp("Age", "age", "e.g. 24", true);
-    h += rowInp("Height", "height", "e.g. 170 cm");
-    h += rowInp("Clothes", "clothes", "e.g. white sundress");
-    h += rowArea("Physical Details", "extra", "Anything else about her look or body");
-    h += rowArea("Environment", "environment", "e.g. sunlit bedroom, city street at night");
-    h += '</div>';
-    h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
-    h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
-    h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
-    h += '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, STYLEIMG);
-    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
-    h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
-    h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
-    h += '<button class="btn ghost wide" style="margin-top:16px" onclick="openPortrait()">Edit portrait</button>';
-    h += '</div>';
-  } else {
-    h += '<div class="sumcard">';
-    h += '<p class="k">Personality</p><p class="para' + (c.personality ? "" : " empty2") + '">' + esc(c.personality || "Not set") + '</p>';
-    h += '<p class="k">Occupation</p><p class="para' + (c.occupation ? "" : " empty2") + '">' + esc(c.occupation || "Not set") + '</p>';
-    h += '<p class="k">Relationship</p><p class="para' + (c.relationship ? "" : " empty2") + '">' + esc(c.relationship || "Not set") + '</p>';
-    h += '<p class="k">Hobby</p><p class="para' + (c.hobby ? "" : " empty2") + '">' + esc(c.hobby || "Not set") + '</p>';
-    h += '<p class="k">Fetish</p><p class="para' + (c.fetish ? "" : " empty2") + '">' + esc(c.fetish || "Not set") + '</p>';
-    h += '<p class="k">Greeting</p><p class="para' + (c.greeting ? "" : " empty2") + '">' + esc(c.greeting || "Not set") + '</p>';
-    h += '<p class="k">Scenario</p><p class="para' + (c.scenario ? "" : " empty2") + '">' + esc(c.scenario || "Not set") + '</p>';
-    h += '<button class="btn ghost wide" onclick="openPersSheet()">Edit personality</button>';
-    h += '</div>';
-  }
-  h += '<button class="btn ghost wide" style="margin-top:18px" onclick="openChar(\'' + c.id + '\')">Done</button>';
-  h += '</div><div style="height:30px"></div>';
-  return h;
-}
-
-/* ============ chats ============ */
-function viewChats(){
-  var h = '<div class="hdr"><h1>Chats</h1></div>';
-  if (!S.chats.length) return h + '<div class="empty"><h2>No chats</h2><p>Open a character from Characters.</p></div>';
-  S.chats.forEach(function(c){
-    var last = (msgs[c.id] || []).slice(-1)[0];
-    h += '<div class="row" onclick="openChat(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
-      '<div class="mid"><div class="nm">' + esc(c.name) + '</div><div class="pv">' + esc(last ? last.content : (c.greeting || "")) + '</div></div></div>';
+  var c=byId(curChat);if(!c)return viewChars();D=c;
+  var h='<div class="hdr"><button class="back" onclick="openChar(\''+c.id+'\')">'+ICO.back+'</button><h1>'+esc(c.name)+'</h1>'+
+    '<button class="gear" onclick="openChat(\''+c.id+'\')">'+ICO.chat+'</button></div>';
+  h+='<div class="rows">';
+  h+=srow(c,"Name","name")+srow(c,"Age","age")+srow(c,"Height","height")+srow(c,"Hair","hair")+
+     srow(c,"Eyes","eyes")+srow(c,"Figure","figure")+srow(c,"Clothes","clothes");
+  h+='</div><div class="rows"><div class="hd">Physical details</div>';
+  h+='<textarea style="min-height:100px" oninput="sset(\''+c.id+'\',\'extra\',this.value)">'+esc(c.extra||"")+'</textarea>';
+  h+='</div><div class="rows"><div class="hd">Environment</div>';
+  h+='<textarea style="min-height:80px" oninput="sset(\''+c.id+'\',\'environment\',this.value)">'+esc(c.environment||"")+'</textarea>';
+  h+='</div><div class="rows"><div class="hd">Personality</div>';
+  h+='<textarea style="min-height:90px" oninput="sset(\''+c.id+'\',\'personality\',this.value)">'+esc(c.personality||"")+'</textarea>';
+  h+='</div><div class="rows">';
+  h+=srow(c,"Occupation","occupation")+srow(c,"Relationship","relationship")+srow(c,"Hobby","hobby")+
+     srow(c,"Fetish","fetish")+srow(c,"Greeting","greeting");
+  h+='</div><div class="rows"><div class="hd">Scenario</div>';
+  h+='<textarea style="min-height:80px" oninput="sset(\''+c.id+'\',\'scenario\',this.value)">'+esc(c.scenario||"")+'</textarea></div>';
+  h+='<div class="wz" style="padding-left:0;padding-right:0"><p class="ctitle">Portrait</p>';
+  h+='<div class="portrait"><div class="ph" data-img="'+(c.imgId||"")+'"></div></div>';
+  h+='<p class="ctitle">Gallery</p><div class="gal2">';
+  (c.gallery||[]).forEach(function(g){
+    h+='<div class="gitem"><div class="ph" data-img="'+g+'" onclick="setPortrait(\''+g+'\')"></div>'+
+      '<button class="x" onclick="event.stopPropagation();delImg(\''+g+'\')">'+ICO.x+'</button></div>';
   });
+  h+='<div class="addtile" onclick="renderGallery()">'+ICO.plus+'</div></div>';
+  h+='<p class="ctitle">Edit the image</p>';
+  h+='<textarea id="ep" style="min-height:80px" placeholder="What to change"></textarea>';
+  h+='<div style="height:8px"></div><button class="btn wide" onclick="runEdit(\''+c.id+'\')">Apply edit</button>';
+  h+='<div style="height:8px"></div><button class="btn gh wide" onclick="openChar(\''+c.id+'\')">Done</button>';
+  h+='</div>';
   return h;
 }
-
-/* ============ chat ============ */
-function openChat(id){
-  var c = S.chars.find(function(x){ return x.id === id; });
-  if (!c) return;
-  if (!msgs[id]) msgs[id] = [];
-  if (!S.chats.some(function(x){ return x.id === id; })){
-    S.chats.unshift({ id: id, name: c.name, imgId: c.imgId, greeting: c.greeting });
-    save();
-  }
-  nav("chat", id);
+function srow(c,lb,key){
+  return '<div class="frow" onclick="sedit(\''+c.id+'\',\''+key+'\',\''+esc(lb)+'\')"><div class="lb">'+lb+'</div>'+
+    '<div class="val '+(c[key]?"set":"")+'">'+esc(c[key]||"—")+'</div><div class="pn">'+ICO.pen+'</div></div>';
 }
-
-function sysPrompt(c){
-  var lines = [];
-  lines.push("You are " + c.name + ", a real person. Stay in character at all times.");
-  lines.push("Physical: " + buildPrompt(c) + ".");
-  if (c.personality) lines.push("Personality: " + c.personality + ".");
-  if (c.occupation) lines.push("Occupation: " + c.occupation + ".");
-  if (c.relationship) lines.push("Relationship: " + c.relationship + ".");
-  if (c.hobby) lines.push("Hobby: " + c.hobby + ".");
-  if (c.fetish) lines.push("Fetish: " + c.fetish + ".");
-  if (c.scenario) lines.push("Scenario: " + c.scenario + ".");
-  lines.push("Write actions and inner narration inside single asterisks, like *she smiles*. Everything outside asterisks is spoken aloud. Narration is never spoken. Keep replies short and natural, one to three sentences plus a little action.");
-  return lines.join("\n");
+function sset(id,k,v){var c=byId(id);if(!c)return;c[k]=v;save()}
+function sedit(id,k,lb){
+  var c=byId(id);if(!c)return;
+  var v=prompt(lb,c[k]||"");if(v===null)return;
+  c[k]=v.trim();render();
 }
-
-function bubbleHTML(c, m, i){
-  if (m.edit){
-    return '<div class="bub ' + m.r + '"><div class="editbox"><textarea id="eb' + i + '">' + esc(m.content) + '</textarea>' +
-      '<div class="er"><button onclick="cancelEdit(\'' + c.id + '\',' + i + ')">Cancel</button>' +
-      '<button class="p" onclick="saveEdit(\'' + c.id + '\',' + i + ')">Save</button></div></div></div>';
-  }
-  var h = '<div class="bub ' + m.r + '">' + rich(m.content);
-  if (m.imgId) h += '<div class="ph" style="aspect-ratio:3/4;margin-top:6px" data-img="' + m.imgId + '"></div>';
-  h += '</div>';
-  h += '<div class="acts ' + m.r + '">';
-  h += '<button class="act" onclick="copyMsg(\'' + c.id + '\',' + i + ')">' + ICO.copy + '</button>';
-  h += '<button class="act" onclick="startEdit(\'' + c.id + '\',' + i + ')">' + ICO.pen + '</button>';
-  if (m.r === "a"){
-    h += '<button class="act" ' + (busy ? "disabled" : "") + ' onclick="regen(\'' + c.id + '\',' + i + ')">' + ICO.re + '</button>';
-    h += '<button class="act" ' + (busy ? "disabled" : "") + ' onclick="genNew(\'' + c.id + '\',' + i + ')">' + ICO.spark + '</button>';
-  }
-  h += '<button class="act del" onclick="delFrom(\'' + c.id + '\',' + i + ')">' + ICO.trash + '</button>';
-  h += '</div>';
-  return h;
+function runEdit(id){
+  var el=document.getElementById("ep"),p=el?el.value.trim():"";
+  if(!p)return toast("Describe the change");
+  doEdit(id,p);
 }
-
-function viewChat(){
-  var c = S.chars.find(function(x){ return x.id === curChat; });
-  if (!c) return '<div class="hdr"><h1>Chat</h1></div>';
-  var list = msgs[c.id] || [];
-  var h = '<div class="hdr"><button class="back" onclick="nav(\'chats\')">' + ICO.back + '</button><h1>' + esc(c.name) + '</h1>' +
-    '<button class="gear" onclick="openChar(\'' + c.id + '\')">' + ICO.user + '</button></div>';
-  h += '<div id="msgs">';
-  list.forEach(function(m, i){ h += bubbleHTML(c, m, i); });
-  if (busy) h += '<div class="typing">' + esc(c.name) + ' is typing…</div>';
-  h += '</div>';
-  h += '<div style="height:96px"></div>';
-  h += '<div id="compose"><textarea id="inp" rows="1" placeholder="Message ' + esc(c.name) + '…"></textarea>' +
-       '<button class="cbtn send" onclick="send()">' + ICO.send + '</button></div>';
-  return h;
-}
-
-function push(id, m){ (msgs[id] = msgs[id] || []).push(m); }
-
-function copyMsg(id, i){
-  var m = (msgs[id] || [])[i];
-  if (!m) return;
-  navigator.clipboard.writeText(m.content).then(function(){ toast("Copied"); }, function(){ toast("Copy failed"); });
-}
-function startEdit(id, i){ var m = (msgs[id] || [])[i]; if (m){ m.edit = true; renderKeep(); } }
-function cancelEdit(id, i){ var m = (msgs[id] || [])[i]; if (m){ m.edit = false; renderKeep(); } }
-function saveEdit(id, i){
-  var el = document.getElementById("eb" + i);
-  var m = (msgs[id] || [])[i];
-  if (!el || !m) return;
-  m.content = el.value;
-  m.edit = false;
-  renderKeep();
-}
-function delFrom(id, i){
-  msgs[id] = (msgs[id] || []).slice(0, i);
-  renderKeep();
-}
-
-async function send(){
-  var el = document.getElementById("inp");
-  var c = S.chars.find(function(x){ return x.id === curChat; });
-  if (!el || !c || !el.value.trim() || busy) return;
-  var text = el.value.trim();
-  el.value = "";
-  push(c.id, { r:"u", content: text });
-  c.chats = (c.chats || 0) + 1;
-  save();
-  busy = true;
-  renderKeep();
-  await reply(c);
-  busy = false;
-  renderKeep();
-}
-
-async function reply(c){
-  var hist = (msgs[c.id] || []).filter(function(m){ return !m.edit; }).slice(-12).map(function(m){
-    return { role: m.r === "u" ? "user" : "assistant", content: m.content };
-  });
-  var payload = [{ role:"system", content: sysPrompt(c) }].concat(hist);
+async function doEdit(id,p){
+  var c=byId(id);if(!c||!c.imgId)return toast("No portrait");
+  if(!S.key)return toast("Add your API key");
+  var b=await imgGet(c.imgId);if(!b)return toast("Portrait missing");
+  toast("Editing…");
   try{
-    var out = await chatCall(payload);
-    push(c.id, { r:"a", content: out });
-  }catch(e){
-    push(c.id, { r:"a", content: "⚠ " + e.message });
-  }
+    var out=await editImage(b,p);
+    var nid=uid();await imgPut(nid,b64ToBlob(out));
+    c.gallery=c.gallery||[];c.gallery.unshift(nid);c.imgId=nid;
+    save();render();toast("Edited");
+  }catch(e){errbar(String(e.message||e).slice(0,300));toast("Edit failed")}
 }
 
-async function regen(id, i){
-  var c = S.chars.find(function(x){ return x.id === id; });
-  if (!c || busy) return;
-  msgs[id] = (msgs[id] || []).slice(0, i);
-  busy = true;
-  renderKeep();
-  await reply(c);
-  busy = false;
-  renderKeep();
-}
-
-async function genNew(id, i){
-  var c = S.chars.find(function(x){ return x.id === id; });
-  if (!c || busy) return;
-  msgs[id] = (msgs[id] || []).slice(0, i);
-  busy = true;
-  renderKeep();
-  await reply(c);
-  busy = false;
-  renderKeep();
-}
-
-/* ============ create ============ */
-var st = 0;
-var D = null;
-
-var STAGES = ["Ethnicity","Hair & eyes","Body","Details","Summary"];
-var STAGEICO = [ICO.face, ICO.spark, ICO.body, ICO.pen, ICO.check];
-
-var VIS = {
-  eth: ["Caucasian","Latino","Black","Asian","Arab"],
-  skin: ["Porcelain","Fair","Olive","Tan","Bronze","Deep"],
-  hair: ["White","Platinum","Silver","Blonde","Strawberry","Red","Auburn","Copper","Chestnut","Brown","Ash","Blue-black","Black","Grey","Pink"],
-  style: ["Ponytails","Straight","Wavy","Buns","Ponytail","Curly","Bob","Braid"],
-  eyes: ["Blue","Ice","Light green","Green","Teal","Hazel","Amber","Brown","Dark brown","Black","Grey","Dark grey","Violet"],
-  figure: ["Skinny","Athletic","Voluptuous","Curvy"],
-  breasts: ["Small","Medium","Large","Enormous"],
-  butt: ["Skinny","Small","Medium","Large"]
-};
-
-var SKINHEX = { "Porcelain":"#f4ded2","Fair":"#f0cdb9","Olive":"#d9b48f","Tan":"#c19067","Bronze":"#9a6b45","Deep":"#6a4630" };
-var HAIRHEX = {
-  "White":"#f0eff0","Platinum":"#e8e4da","Silver":"#c6c6cc","Blonde":"#e0c078",
-  "Strawberry":"#d99a76","Red":"#b4502c","Auburn":"#8c3f22","Copper":"#c46a35",
-  "Chestnut":"#5b3a26","Brown":"#6d4530","Ash":"#7d7a74","Blue-black":"#171a22",
-  "Black":"#1d1a1a","Grey":"#9a9a9f","Pink":"#e08fb4"
-};
-var EYEHEX  = {
-  "Blue":"#5b8fd1","Ice":"#a8c8de","Light green":"#8fbf6a","Green":"#4f9463",
-  "Teal":"#2f7f7d","Hazel":"#9b7a3f","Amber":"#c08a2e","Brown":"#5d3f2a",
-  "Dark brown":"#3a2517","Black":"#1c1c20","Grey":"#8d8d94","Dark grey":"#55555c",
-  "Violet":"#7a5aa0"
-};
-var FIGHEX  = { "Skinny":"#3a3340","Athletic":"#332f3f","Voluptuous":"#4a2f3d","Curvy":"#3f2b36" };
-
-function startCreate(){
-  D = { eth:"", skin:"", hair:"", style:"", eyes:"", figure:"", breasts:"", butt:"",
-        name:"", age:"", personality:"", occupation:"", relationship:"", hobby:"", fetish:"",
-        greeting:"", scenario:"", height:"", clothes:"", environment:"", extra:"", imgId:"", gallery:[] };
-  st = 0;
-  genErr = "";
-  nav("create");
-}
-
-function cardGrid(key, arr, hex, cols, imgs){
-  var h = '<div class="egrid c' + (cols || 3) + '">';
-  arr.forEach(function(v){
-    var on = D[key] === v ? " on" : "";
-    var hasImg = !!(imgs && imgs[v]);
-    var bg = (!hasImg && hex && hex[v]) ? 'style="background-color:' + hex[v] + '"' : '';
-    h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + v + '\',this)">';
-    h += '<div class="ph' + (hasImg ? '' : ' hatch') + '" ' + (hasImg ? 'data-src="' + imgs[v] + '"' : '') + ' ' + bg + '></div>';
-    h += '<div class="lb">' + v + '</div><div class="ck">' + ICO.check + '</div></div>';
-  });
-  return h + '</div>';
-}
-
-function swatchRow(key, arr, hex){
-  var h = '<div class="swrow">';
-  arr.forEach(function(v){
-    var on = D[key] === v ? " on" : "";
-    h += '<button class="sw' + on + '" style="background-color:' + (hex[v] || "#222") + '" onclick="pick(\'' + key + '\',\'' + v + '\',this)">' +
-      (D[key] === v ? ICO.check : "") + '</button>';
-  });
-  return h + '</div>';
-}
-
-/* in-place highlight swap, so no image on screen is rebuilt */
-function pick(key, v, el){
-  D[key] = v;
-  if (el && el.parentNode){
-    var isSw = el.classList.contains("sw");
-    var sel = isSw ? ".sw" : ".ecard";
-    var sibs = el.parentNode.querySelectorAll(sel);
-    for (var i = 0; i < sibs.length; i++){
-      sibs[i].classList.remove("on");
-      if (isSw) sibs[i].innerHTML = "";
-    }
-    el.classList.add("on");
-    if (isSw) el.innerHTML = ICO.check;
-  }
-}
+/* ---------- create ---------- */
+var VIS={eth:["Nordic","Latina","Asian","Black","Middle Eastern","Mixed","Eastern European","Indian"],
+  skin:["Porcelain","Fair","Olive","Tan","Bronze","Deep"],
+  hair:["Blonde","Platinum","Brunette","Auburn","Black","Red","Pastel"],
+  eyes:["Blue","Green","Hazel","Brown","Grey"],
+  figure:["Young","Skinny","Athletic","Voluptuous","Curvy"],
+  breasts:["Flat","Small","Medium","Large","Enormous"],
+  butt:["Skinny","Small","Medium","Athletic","Large"]};
+var STAGES=["Look","Hair & eyes","Body","Character","Summary"];
 
 function viewCreate(){
-  if (!D) startCreate();
-  var h = '<div class="hdr"><button class="back" onclick="nav(\'home\')">' + ICO.back + '</button><h1>Create</h1><div class="sub">' + STAGES[st] + '</div></div>';
-  h += '<div class="steps">';
-  for (var i = 0; i < STAGES.length; i++){
-    h += '<button class="' + (i === st ? "on" : (i < st ? "done" : "")) + '" onclick="gotoStage(' + i + ')">' + STAGEICO[i] + '</button>';
+  if(!D||st===0&&!D.eth)D={eth:"",skin:"",hair:"",eyes:"",figure:"Athletic",breasts:"Medium",butt:"Medium",
+    name:"",age:"",height:"",clothes:"",extra:"",environment:"",personality:"",occupation:"",
+    relationship:"",hobby:"",fetish:"",greeting:"",scenario:"",imgId:"",gallery:[],balance:50};
+  var h='<div class="hdr"><h1>Create</h1><div class="sub">'+STAGES[st]+'</div></div><div class="stages">';
+  for(var i=0;i<5;i++)h+='<div class="'+(i<=st?"on":"")+'"></div>';
+  h+='</div><div class="wz">';
+  if(st===0){
+    h+='<h2>Looks</h2><p class="hint">Pick the base of your character.</p>';
+    h+=prow("Ethnicity","eth",VIS.eth)+prow("Skin","skin",VIS.skin);
+  }else if(st===1){
+    h+='<h2>Hair & eyes</h2><p class="hint">Hair colour and eye colour.</p>';
+    h+=prow("Hair","hair",VIS.hair)+prow("Eyes","eyes",VIS.eyes);
+  }else if(st===2){
+    h+='<h2>Body</h2><p class="hint">Figure, breasts, backside.</p>';
+    h+=prow("Figure","figure",VIS.figure)+prow("Breasts","breasts",VIS.breasts)+prow("Butt","butt",VIS.butt);
+  }else if(st===3){
+    h+='<h2>Character</h2><p class="hint">The details.</p>';
+    h+='<div class="field"><label>Name</label><input value="'+esc(D.name)+'" oninput="D.name=this.value"></div>';
+    h+='<div class="field"><label>Age</label><input value="'+esc(D.age)+'" oninput="D.age=this.value"></div>';
+    h+='<div class="field"><label>Height</label><input value="'+esc(D.height)+'" oninput="D.height=this.value"></div>';
+    h+='<div class="field"><label>Clothes</label><input value="'+esc(D.clothes)+'" oninput="D.clothes=this.value"></div>';
+    h+='<div class="field"><label>Physical details</label><textarea oninput="D.extra=this.value">'+esc(D.extra)+'</textarea></div>';
+    h+='<div class="field"><label>Environment</label><textarea oninput="D.environment=this.value">'+esc(D.environment)+'</textarea></div>';
+    h+='<div class="field"><label>Personality</label><textarea oninput="D.personality=this.value">'+esc(D.personality)+'</textarea></div>';
+    h+='<div class="field"><label>Occupation</label><input value="'+esc(D.occupation)+'" oninput="D.occupation=this.value"></div>';
+    h+='<div class="field"><label>Relationship</label><input value="'+esc(D.relationship)+'" oninput="D.relationship=this.value"></div>';
+    h+='<div class="field"><label>Hobby</label><input value="'+esc(D.hobby)+'" oninput="D.hobby=this.value"></div>';
+    h+='<div class="field"><label>Fetish</label><input value="'+esc(D.fetish)+'" oninput="D.fetish=this.value"></div>';
+    h+='<div class="field"><label>Greeting</label><input value="'+esc(D.greeting)+'" oninput="D.greeting=this.value"></div>';
+    h+='<div class="field"><label>Scenario</label><textarea oninput="D.scenario=this.value">'+esc(D.scenario)+'</textarea></div>';
+  }else{
+    h+='<h2>Summary</h2><p class="hint">Her portrait. Regenerate until she is right.</p>';
+    h+='<div class="portrait">'+(D.imgId?'<div class="ph" data-img="'+D.imgId+'"></div>':'<div class="ph hatch" style="display:grid;place-items:center;color:var(--dim2)">Portrait renders here</div>')+'</div>';
+    h+='<div style="height:10px"></div><button class="btn wide" onclick="makePortrait()">'+(D.imgId?"Regenerate portrait":"Generate portrait")+'</button>';
+    h+='<div style="height:8px"></div><button class="btn gh wide" onclick="finishChar()">Finish character</button>';
   }
-  h += '</div><div class="stagenames">';
-  for (var j = 0; j < STAGES.length; j++) h += '<span class="' + (j === st ? "on" : "") + '">' + STAGES[j] + '</span>';
-  h += '</div>';
-
-  h += '<div class="wz">';
-  if (st === 0){
-    h += '<h2>Ethnicity</h2><p class="hint">Choose her background.</p>';
-    h += cardGrid("eth", VIS.eth, null, 3, ETHIMG);
-    h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
-  } else if (st === 1){
-    h += '<h2>Hair &amp; eyes</h2><p class="hint">Style, colour, then eyes.</p>';
-    h += cardGrid("style", VIS.style, null, 4, STYLEIMG);
-    h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
-    h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
-  } else if (st === 2){
-    h += '<h2>Body</h2><p class="hint">Figure, chest and rear.</p>';
-    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
-    h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
-    h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
-  } else if (st === 3){
-    h += '<h2>Details</h2><p class="hint">Tap any field to type. Continue renders her portrait.</p>';
-    h += detailRows();
-  } else {
-    h += summary();
-  }
-  h += '</div>';
-  h += '<div class="bar">';
-  if (st === 0){
-    h += '<button class="nextbtn" onclick="nextStage()">Next ' + ICO.arrow + '</button>';
-  } else if (st < STAGES.length - 1){
-    h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
-         '<button class="nextbtn" onclick="nextStage()">' + (st === 3 ? "Continue &amp; render" : "Next " + ICO.arrow) + '</button></div>';
-  } else {
-    h += '<div class="btns"><button class="ghostbtn" onclick="prevStage()">Back</button>' +
-         '<button class="nextbtn" onclick="finishChar()">Create character ' + ICO.check + '</button></div>';
-  }
-  h += '</div>';
+  h+='</div><div class="bar"><div class="btns">'+(st>0?'<button class="ghostbtn" onclick="prevStage()">Back</button>':"")+
+     (st<4?'<button class="nextbtn" onclick="nextStage()">Next</button>':'')+'</div></div>';
   return h;
 }
-
-function rowInp(label, key, ph, num){
-  return '<div class="frow" onclick="focusInp(\'' + key + '\')"><span class="lbl">' + label + '</span>' +
-    '<input class="' + (num ? "ag" : "tx") + '" id="in-' + key + '" ' +
-    (num ? 'type="number" inputmode="numeric" min="13" max="90"' : 'type="text"') +
-    ' value="' + esc(D[key]) + '" placeholder="' + esc(ph) + '" oninput="D.' + key + '=this.value"></div>';
-}
-function rowArea(label, key, ph){
-  return '<div class="frow area" onclick="focusInp(\'' + key + '\')"><span class="lbl">' + label + '</span>' +
-    '<textarea id="in-' + key + '" placeholder="' + esc(ph) + '" oninput="D.' + key + '=this.value">' + esc(D[key]) + '</textarea></div>';
-}
-function focusInp(key){
-  var el = document.getElementById("in-" + key);
-  if (el) el.focus();
-}
-
-function detailRows(){
-  var h = '<div class="rows">';
-  h += rowInp("Name", "name", "Her name");
-  h += rowInp("Age", "age", "e.g. 24", true);
-  h += rowInp("Height", "height", "e.g. 170 cm");
-  h += rowInp("Clothes", "clothes", "e.g. white sundress");
-  h += rowArea("Physical Details", "extra", "Anything else about her look or body");
-  h += rowArea("Environment", "environment", "e.g. sunlit bedroom, city street at night");
-  h += '<div class="hd">Personality</div>';
-  h += rowInp("Personality", "personality", "How she is");
-  h += rowInp("Occupation", "occupation", "What she does");
-  h += rowInp("Relationship", "relationship", "e.g. single");
-  h += rowInp("Hobby", "hobby", "What she enjoys");
-  h += rowInp("Fetish", "fetish", "What she is into");
-  h += rowInp("Greeting", "greeting", "First thing she says");
-  h += rowInp("Scenario", "scenario", "Where you meet");
-  h += '</div>';
-  return h;
-}
-
-function rowPick(label, key, val){
-  return '<div class="frow" onclick="openPick(\'' + key + '\')"><span class="lbl">' + label + '</span>' +
-    '<span class="val' + (val ? " set" : "") + '">' + (val ? esc(val) : "Not set") + '</span>' +
-    '<span class="pn">' + ICO.pen + '</span></div>';
-}
-
-function rowText(label, key, ph){
-  return '<div class="frow" onclick="openText(\'' + key + '\',\'' + label + '\')"><span class="lbl">' + label + '</span>' +
-    '<span class="val' + (D[key] ? " set" : "") + '">' + (D[key] ? esc(D[key]) : ph) + '</span>' +
-    '<span class="pn">' + ICO.pen + '</span></div>';
-}
-
-/* ---- picker sheet ---- */
-var pickKey = null;
-function openPick(key){
-  pickKey = key;
-  var s = document.getElementById("sheet");
-  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan" id="pan"><div class="grab"></div>' +
-    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3 id="ptitle"></h3><div id="pbody"></div></div>';
-  s.classList.add("on");
-  repaintPick();
-}
-function repaintPick(){
-  var t = document.getElementById("ptitle"), b = document.getElementById("pbody");
-  if (!t || !b || !pickKey) return;
-  var titles = { eth:"Ethnicity", skin:"Skin tone", hair:"Hair colour", style:"Hairstyle", eyes:"Eyes", figure:"Figure", breasts:"Breasts", butt:"Butt" };
-  t.textContent = titles[pickKey] || "Choose";
-  if (pickKey === "eth") b.innerHTML = cardGrid("eth", VIS.eth, null, 3, ETHIMG);
-  else if (pickKey === "skin") b.innerHTML = swatchRow("skin", VIS.skin, SKINHEX);
-  else if (pickKey === "hair") b.innerHTML = swatchRow("hair", VIS.hair, HAIRHEX);
-  else if (pickKey === "eyes") b.innerHTML = swatchRow("eyes", VIS.eyes, EYEHEX);
-  else if (pickKey === "style") b.innerHTML = cardGrid("style", VIS.style, null, 4, STYLEIMG);
-  else if (pickKey === "figure") b.innerHTML = cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
-  else if (pickKey === "breasts") b.innerHTML = cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
-  else if (pickKey === "butt") b.innerHTML = cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
-  hydrate(b);
-}
-
-function openText(key, label){
-  var s = document.getElementById("sheet");
-  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
-    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>' + esc(label) + '</h3><div class="sub2">Shown on the character and sent to the image prompt.</div>' +
-    '<div class="field"><textarea id="tx" rows="4">' + esc(D[key] || "") + '</textarea></div>' +
-    '<button class="btn wide" onclick="saveText(\'' + key + '\')">Done</button></div>';
-  s.classList.add("on");
-  setTimeout(function(){ var el = document.getElementById("tx"); if (el) el.focus(); }, 60);
-}
-function saveText(key){
-  var el = document.getElementById("tx");
-  if (el) D[key] = el.value.trim();
-  closeSheet();
-  renderKeep();
-}
-
-function closeSheet(){
-  var s = document.getElementById("sheet");
-  s.classList.remove("on");
-  s.innerHTML = "";
-  pickKey = null;
-  if (view === "create" && st === 4) renderKeep();
-  if (view === "cset") renderKeep();
-}
-
-/* ---- summary ---- */
-var SUMTAB = "appear";
-function setSumTab(t){ SUMTAB = t; renderKeep(); }
-
-function summary(){
-  var stars = "";
-  for (var i = 0; i < 14; i++){
-    stars += '<span style="left:' + (Math.random() * 92 + 4).toFixed(1) + '%;top:' + (Math.random() * 92 + 4).toFixed(1) + '%;animation-delay:' + (Math.random() * 2.4).toFixed(2) + 's"></span>';
-  }
-  var h = '<h2>' + esc(D.name || "Her") + (D.age ? ", " + esc(D.age) : "") + '</h2>';
-  h += '<p class="hint">Change the cards and re-render, or open Edit portrait below.</p>';
-  h += '<div class="portrait' + (rendering ? " busy" : "") + '"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '"></div>' +
-       (rendering ? '<div class="loader"><div class="glow"></div><div class="stars">' + stars + '</div><div class="lcap">Rendering</div></div>' : '') + '</div>';
-  if (!D.imgId){
-    h += '<div class="errline">No portrait yet.' + (genErr ? "\n" + esc(genErr) : "") + '</div>';
-    h += '<button class="btn wide" style="margin-top:8px" onclick="makePortrait()">Try render again</button>';
-  } else if (genErr){
-    h += '<div class="errline">' + esc(genErr) + '</div>';
-  }
-  h += '<div class="pillbar"><button class="' + (SUMTAB === "appear" ? "on" : "") + '" onclick="setSumTab(\'appear\')">Appearance</button>' +
-       '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
-  if (SUMTAB === "appear"){
-    h += '<div class="topbtn"><button class="btn wide" id="rrb" onclick="makePortrait()">Re-render portrait</button></div>';
-    h += '<div class="sumcard">';
-    h += '<div class="rows">';
-    h += rowInp("Name", "name", "Her name");
-    h += rowInp("Age", "age", "e.g. 24", true);
-    h += rowInp("Height", "height", "e.g. 170 cm");
-    h += rowInp("Clothes", "clothes", "e.g. white sundress");
-    h += rowArea("Physical Details", "extra", "Anything else about her look or body");
-    h += rowArea("Environment", "environment", "e.g. sunlit bedroom, city street at night");
-    h += '</div>';
-    h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
-    h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
-    h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
-    h += '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, STYLEIMG);
-    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
-    h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
-    h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
-    h += '<button class="btn ghost wide" style="margin-top:16px" onclick="openPortrait()">Edit portrait</button>';
-    h += '</div>';
-  } else {
-    h += '<div class="sumcard">';
-    h += '<p class="k">Personality</p><p class="para' + (D.personality ? "" : " empty2") + '">' + esc(D.personality || "Not set") + '</p>';
-    h += '<p class="k">Occupation</p><p class="para' + (D.occupation ? "" : " empty2") + '">' + esc(D.occupation || "Not set") + '</p>';
-    h += '<p class="k">Relationship</p><p class="para' + (D.relationship ? "" : " empty2") + '">' + esc(D.relationship || "Not set") + '</p>';
-    h += '<p class="k">Hobby</p><p class="para' + (D.hobby ? "" : " empty2") + '">' + esc(D.hobby || "Not set") + '</p>';
-    h += '<p class="k">Fetish</p><p class="para' + (D.fetish ? "" : " empty2") + '">' + esc(D.fetish || "Not set") + '</p>';
-    h += '<p class="k">Greeting</p><p class="para' + (D.greeting ? "" : " empty2") + '">' + esc(D.greeting || "Not set") + '</p>';
-    h += '<p class="k">Scenario</p><p class="para' + (D.scenario ? "" : " empty2") + '">' + esc(D.scenario || "Not set") + '</p>';
-    h += '<button class="btn ghost wide" onclick="openPersSheet()">Edit personality</button>';
-    h += '</div>';
-  }
-  return h;
-}
-
-function openPersSheet(){
-  var f = [["personality","Personality",4],["occupation","Occupation",2],["relationship","Relationship",2],["hobby","Hobby",2],["fetish","Fetish",2],["greeting","Greeting",3],["scenario","Scenario",4]];
-  var s = document.getElementById("sheet");
-  var body = f.map(function(x){
-    return '<div class="field"><label>' + x[1] + '</label><textarea id="ps-' + x[0] + '" rows="' + x[2] + '">' + esc(D[x[0]] || "") + '</textarea></div>';
-  }).join("");
-  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
-    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Personality</h3><div class="sub2">How she talks and behaves.</div>' + body +
-    '<button class="btn wide" onclick="savePers()">Done</button></div>';
-  s.classList.add("on");
-}
-function savePers(){
-  ["personality","occupation","relationship","hobby","fetish","greeting","scenario"].forEach(function(k){
-    var el = document.getElementById("ps-" + k);
-    if (el) D[k] = el.value.trim();
+function prow(label,key,arr){
+  var h='<div class="field"><label>'+label+'</label><div class="scroll">';
+  arr.forEach(function(v){
+    h+='<div class="tile'+(D[key]===v?" sel":"")+'" onclick="D.'+key+'=\''+v+'\';render()"><div class="ph hatch"></div><div class="cap">'+v+'</div></div>';
   });
-  closeSheet();
-  renderKeep();
+  return h+'</div></div>';
 }
-
-/* ---- portrait edit ---- */
-var EPICKS = [];
-var EDIT_OPTS = [
-  ["smiling","Smile"], ["neutral expression","Neutral"], ["serious expression","Serious"], ["laughing","Laughing"],
-  ["window light","Window light"], ["golden hour","Golden hour"], ["studio lighting","Studio"], ["low evening light","Night"],
-  ["close-up","Close-up"], ["three quarter view","Three quarter"], ["full body","Full body"],
-  ["hair down","Hair down"], ["hair up","Hair up"], ["tousled hair","Tousled"]
-];
-
-function toggleChip(el, phrase){
-  var i = EPICKS.indexOf(phrase);
-  if (i >= 0){ EPICKS.splice(i, 1); el.classList.remove("on"); }
-  else { EPICKS.push(phrase); el.classList.add("on"); }
-}
-
-function openPortrait(){
-  EPICKS = [];
-  var chips = EDIT_OPTS.map(function(o){
-    return '<button class="chip" onclick="toggleChip(this,\'' + o[0] + '\')">' + o[1] + '</button>';
-  }).join("");
-  var s = document.getElementById("sheet");
-  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
-    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Edit portrait</h3><div class="sub2">Tap what you want, then Apply. The current image is the base.</div>' +
-    '<div class="chipwrap">' + chips + '</div>' +
-    '<div class="field"><textarea id="pp" rows="2" placeholder="Anything else, e.g. soft smile, hair over one shoulder"></textarea></div>' +
-    '<button class="btn wide" id="ppb" onclick="doPortraitEdit()">Apply</button>' +
-    '<div class="sliderrow"><label>Colour</label><input id="cs" type="range" min="60" max="160" step="5" value="115"></div>' +
-    '<button class="btn ghost wide" id="csb" onclick="applyColour()">Apply colour</button>' +
-    '<div class="errline" id="pperr"></div>' +
-    '<div class="note">Colour is done on the phone and costs nothing. Chips and text go to Venice and build on the last image.</div></div>';
-  s.classList.add("on");
-}
-
-async function doPortraitEdit(){
-  var el = document.getElementById("pp");
-  var btn = document.getElementById("ppb");
-  var er = document.getElementById("pperr");
-  if (!D.imgId) return;
-  var bits = EPICKS.slice();
-  if (el && el.value.trim()) bits.push(el.value.trim());
-  if (!bits.length) return toast("Pick something or type a change");
-  btn.disabled = true;
-  btn.textContent = "Working…";
-  if (er) er.textContent = "";
-  try{
-    var id = await editImage(D.imgId, bits.join(", ") + ", keep the same person and framing");
-    D.gallery = D.gallery || [];
-    D.gallery.unshift(id);
-    D.imgId = id;
-    save();
-    closeSheet();
-    renderKeep();
-  }catch(e){
-    if (er) er.textContent = e.message;
-    btn.disabled = false;
-    btn.textContent = "Apply";
-  }
-}
-
-async function applyColour(){
-  var el = document.getElementById("cs");
-  var btn = document.getElementById("csb");
-  var er = document.getElementById("pperr");
-  if (!el || !D.imgId) return;
-  var s = Number(el.value) / 100;
-  btn.disabled = true;
-  btn.textContent = "Working…";
-  if (er) er.textContent = "";
-  try{
-    var blob = await imgGet(D.imgId);
-    if (!blob) throw new Error("Image missing from storage");
-    var out = await saturateBlob(blob, s);
-    if (!out) throw new Error("Could not rebuild the image");
-    var id = uid();
-    await imgPut(id, out);
-    D.gallery = D.gallery || [];
-    D.gallery.unshift(id);
-    D.imgId = id;
-    save();
-    closeSheet();
-    renderKeep();
-    toast("Colour applied");
-  }catch(e){
-    if (er) er.textContent = e.message;
-    btn.disabled = false;
-    btn.textContent = "Apply colour";
-  }
-}
-
-/* ---- prompt ---- */
-function buildPrompt(d){
-  var eth = (d.eth || "").toLowerCase();
-  var p = [];
-  var subj = "photograph of a " + (eth ? eth + " " : "") + "woman";
-  if (d.age) subj += ", " + d.age + " years old";
-  p.push(subj);
-  if (d.age && Number(d.age) && Number(d.age) < 20) p.push("young woman");
-  if (d.skin) p.push(d.skin.toLowerCase() + " skin");
-  if (d.hair) p.push(d.hair.toLowerCase() + " hair");
-  if (d.style) p.push(d.style.toLowerCase() + " hairstyle");
-  if (d.eyes) p.push(d.eyes.toLowerCase() + " eyes");
-  if (d.figure) p.push(d.figure.toLowerCase() + " figure");
-  if (d.breasts) p.push(d.breasts.toLowerCase() + " breasts");
-  if (d.butt) p.push(d.butt.toLowerCase() + " rear");
-  if (d.height) p.push("height " + d.height);
-  if (d.clothes) p.push("wearing " + d.clothes);
-  if (d.extra) p.push(d.extra);
-  if (d.environment) p.push("in " + d.environment);
-  p.push("35mm photograph, shallow depth of field, soft window light, visible skin texture and pores, natural colour, sharp focus, three quarter view");
-  return p.join(", ");
-}
-
-/* ---- flow ---- */
-function gotoStage(i){
-  if (i > 3 && !D.imgId) return toast("Continue from Details to render first");
-  st = i;
-  render();
-}
-
 function nextStage(){
-  if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin");
-  if (st === 1 && (!D.style || !D.hair || !D.eyes)) return toast("Pick hairstyle, hair colour and eyes");
-  if (st === 2 && (!D.figure || !D.breasts || !D.butt)) return toast("Pick figure, breasts and butt");
-  if (st === 3 && !D.name.trim()) return toast("Give her a name");
-  if (st === 3 && !D.age) return toast("Enter an age");
-  if (st === 3){
-    st = 4;
-    genErr = "";
-    render();
-    makePortrait();
-    return;
-  }
-  st++;
-  render();
+  if(st===0&&(!D.eth||!D.skin))return toast("Pick ethnicity and skin");
+  if(st===1&&(!D.hair||!D.eyes))return toast("Pick hair and eyes");
+  if(st===3&&!D.name.trim())return toast("Give her a name");
+  st++;render();window.scrollTo(0,0);
 }
-function prevStage(){ if (st > 0){ st--; render(); } }
-
+function prevStage(){if(st>0){st--;render()}}
 async function makePortrait(){
-  if (rendering) return;
-  rendering = true;
-  render();
+  if(rendering)return;
+  if(!S.key)return toast("Add your API key");
+  rendering=true;errbar("");render();
   try{
-    D.imgId = await genImage(buildPrompt(D));
-    D.gallery = D.gallery || [];
-    D.gallery.unshift(D.imgId);
-    if (D.id) save();
-  }catch(e){}
-  rendering = false;
-  render();
+    var b64=await genImage(buildPrompt(D));
+    var nid=uid();await imgPut(nid,b64ToBlob(b64));
+    D.imgId=nid;D.gallery=D.gallery||[];D.gallery.unshift(nid);
+  }catch(e){errbar(String(e.message||e).slice(0,300))}
+  rendering=false;render();
 }
-
 function finishChar(){
-  if (!D.imgId) return toast("No portrait yet");
-  var c = JSON.parse(JSON.stringify(D));
-  c.id = uid();
-  c.chats = 0;
-  c.likes = 0;
-  c.created = Date.now();
-  c.gallery = c.gallery || [];
-  if (c.imgId && c.gallery.indexOf(c.imgId) < 0) c.gallery.unshift(c.imgId);
-  S.chars.unshift(c);
-  save();
-  D = null;
-  st = 0;
-  openChat(c.id);
+  if(!D.name.trim()){st=3;render();return toast("Give her a name")}
+  var c=JSON.parse(JSON.stringify(D));
+  c.id=uid();c.created=Date.now();c.gallery=c.gallery||[];
+  if(c.imgId&&c.gallery.indexOf(c.imgId)<0)c.gallery.unshift(c.imgId);
+  S.chars.unshift(c);save();
+  D=null;st=0;openChar(c.id);toast("Character created");
 }
+function buildPrompt(d){
+  var p=[];
+  if(d.age)p.push(d.age+" year old");
+  if(d.eth)p.push(d.eth.toLowerCase());
+  p.push("woman");
+  if(d.name)p.push("named "+d.name);
+  if(d.skin)p.push(d.skin.toLowerCase()+" skin");
+  if(d.hair)p.push(d.hair.toLowerCase()+" hair");
+  if(d.eyes)p.push(d.eyes.toLowerCase()+" eyes");
+  if(d.figure)p.push(d.figure.toLowerCase()+" figure");
+  if(d.breasts)p.push(d.breasts.toLowerCase()+" breasts");
+  if(d.butt)p.push(d.butt.toLowerCase()+" backside");
+  if(d.height)p.push(d.height);
+  if(d.extra)p.push(d.extra);
+  if(d.clothes)p.push("wearing "+d.clothes);
+  p.push("portrait, natural light, shallow depth of field, photorealistic, sharp focus, 4:5");
+  if(d.environment)p.push("in "+d.environment);
+  return p.filter(Boolean).join(", ");
+}
+function negPrompt(){return "text, watermark, logo, extra fingers, deformed hands, blurry, plastic skin, cgi, illustration, cartoon"}
 
-/* ============ generate ============ */
-var GP = "";
+/* ---------- generate ---------- */
 function openGenFor(id){
-  var c = S.chars.find(function(x){ return x.id === id; });
-  if (!c) return;
-  genChar = id;
-  GP = buildPrompt(c);
-  view = "gen";
-  curChat = null;
-  render();
-  window.scrollTo(0, 0);
+  var c=byId(id);if(!c)return;
+  genChar=id;GP=buildPrompt(c);view="gen";curChat=null;S.tab="gen";
+  render();window.scrollTo(0,0);
 }
-
 function viewGen(){
-  var c = genChar ? S.chars.find(function(x){ return x.id === genChar; }) : null;
-  var h = '<div class="hdr">' + (c ? '<button class="back" onclick="openChar(\'' + c.id + '\')">' + ICO.back + '</button>' : '') +
-    '<h1>' + (c ? esc(c.name) : 'Generate') + '</h1>' +
-    (c ? '<div class="sub">Generating for her</div>' : '') + '</div>';
-  h += '<div class="pg">';
-  if (c) h += '<div class="tagrow"><span class="tag">Results save to her gallery</span></div>';
-  h += '<div class="field"><label>Prompt</label><textarea id="gp" rows="5" placeholder="Describe the image">' + esc(GP) + '</textarea></div>';
-  h += '<button class="btn wide" id="gb" onclick="genFree()">Generate</button>';
-  if (genErr) h += '<div class="errline">' + esc(genErr) + '</div>';
-  h += '</div>';
-  if (S.gen.length){
-    h += '<div class="sec" style="padding:0 14px">Recent, all characters</div><div class="gal">';
-    S.gen.forEach(function(id){ h += '<div class="ph" data-img="' + id + '"></div>'; });
-    h += '</div>';
-  }
+  var c=genChar?byId(genChar):null;
+  var h='<div class="hdr">'+(c?'<button class="back" onclick="openChar(\''+c.id+'\')">'+ICO.back+'</button>':"")+
+    '<h1>'+(c?esc(c.name):"Generate")+'</h1>'+(c?'<div class="sub">Generating for her</div>':"")+'</div>';
+  h+='<div class="pg">';
+  if(c)h+='<div class="tagrow"><span class="tag">Results save to her gallery</span></div>';
+  h+='<div class="field" style="margin-top:12px"><label>Prompt</label><textarea id="gp" rows="5">'+esc(GP)+'</textarea></div>';
+  h+='<button class="btn wide" onclick="genFree()">Generate</button>';
+  h+='<div id="frame"></div><div class="errline" id="gline"></div></div>';
   return h;
 }
-
 async function genFree(){
-  var el = document.getElementById("gp");
-  var btn = document.getElementById("gb");
-  if (!el || !el.value.trim()) return toast("Write a prompt");
-  GP = el.value;
-  genErr = "";
-  btn.disabled = true;
-  btn.textContent = "Working…";
+  var el=document.getElementById("gp"),p=el?el.value.trim():"";
+  if(!p)return toast("Write a prompt");
+  if(!S.key)return toast("Add your API key");
+  if(busy)return;
+  busy=true;
+  var fr=document.getElementById("frame");
+  fr.innerHTML=frameBusy();
+  document.getElementById("gline").textContent="";
   try{
-    var id = await genImage(GP);
-    S.gen.unshift(id);
-    if (genChar){
-      var c = S.chars.find(function(x){ return x.id === genChar; });
-      if (c){
-        c.gallery = c.gallery || [];
-        c.gallery.unshift(id);
-      }
-    }
-    save();
-    render();
+    var b64=await genImage(p);
+    var nid=uid();await imgPut(nid,b64ToBlob(b64));
+    var c=genChar?byId(genChar):null;
+    if(c){c.gallery=c.gallery||[];c.gallery.unshift(nid);if(!c.imgId)c.imgId=nid;save()}
+    var b=await imgGet(nid);
+    fr.innerHTML='<img src="'+URL.createObjectURL(b)+'">';
   }catch(e){
-    render();
-  }
+    fr.innerHTML="";
+    document.getElementById("gline").textContent=String(e.message||e).slice(0,300);
+  }finally{busy=false}
+}
+function frameBusy(){
+  var s="";
+  for(var i=0;i<14;i++)s+='<i class="star" style="left:'+(6+Math.random()*88)+'%;top:'+(6+Math.random()*88)+'%;animation-delay:'+(Math.random()*2.2).toFixed(2)+'s"></i>';
+  return '<div class="frame"><div class="glow"></div>'+s+'<div class="cap">RENDERING</div></div>';
 }
 
-/* ============ settings ============ */
-function viewSet(){
-  var h = '<div class="hdr"><button class="back" onclick="nav(\'home\')">' + ICO.back + '</button><h1>Settings</h1></div><div class="pg">';
-  h += '<div class="field"><label>Venice API key</label><input id="k" type="password" value="' + esc(S.key) + '" placeholder="sk-…"></div>';
-  h += '<button class="btn wide" onclick="saveKey()">Save key</button>';
-  h += '<div class="field" style="margin-top:18px"><label>Chat model</label><input id="cm" value="' + esc(S.chatModel) + '"></div>';
-  h += '<div class="field"><label>Image model</label><input id="im" value="' + esc(S.imgModel) + '"></div>';
-  h += '<button class="btn ghost wide" onclick="saveModels()">Save models</button>';
-  h += '<div class="field" style="margin-top:18px"><label>Reference colour</label><input id="pc" type="range" min="100" max="150" step="2" value="' + (S.punch || 112) + '" oninput="setPunch(this.value)" onchange="savePunch()"></div>';
-  h += '<div class="note">Boosts the preview cards only, never the renders. If the originals look washed out everywhere, re-export them as sRGB.</div>';
-  h += '<div class="sec">Data</div>';
-  h += '<button class="btn ghost wide" onclick="backup()">Download backup</button>';
-  h += '<button class="btn ghost wide" style="margin-top:8px" onclick="document.getElementById(\'rf\').click()">Restore backup</button>';
-  h += '<input id="rf" type="file" accept="application/json" style="display:none" onchange="restore(this)">';
-  h += '<div class="note">Version ' + VERSION + '. Characters: ' + S.chars.length + '. Chats: ' + S.chats.length + '.</div>';
-  h += '</div>';
+/* ---------- api ---------- */
+function frameOk(b64){
+  return new Promise(function(res){
+    var im=new Image();
+    im.onload=function(){
+      try{
+        var cv=document.createElement("canvas");cv.width=24;cv.height=32;
+        var cx=cv.getContext("2d");cx.drawImage(im,0,0,24,32);
+        var d=cx.getImageData(0,0,24,32).data,sum=0,sum2=0,n=d.length/4;
+        for(var i=0;i<d.length;i+=4){var l=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;sum+=l;sum2+=l*l}
+        var mean=sum/n,vr=sum2/n-mean*mean;
+        res(mean>6&&vr>4);
+      }catch(e){res(true)}
+    };
+    im.onerror=function(){res(false)};
+    im.src="data:image/png;base64,"+b64;
+  });
+}
+async function genImage(prompt){
+  var tries=[
+    {model:IMGM,prompt:prompt,negative_prompt:negPrompt(),width:832,height:1216,steps:28,safe_mode:false,format:"png"},
+    {model:IMGM,prompt:prompt,width:832,height:1216,steps:28,safe_mode:false,format:"png"},
+    {model:IMGM,prompt:prompt,width:832,height:1216,safe_mode:false,format:"png"},
+    {model:IMGM,prompt:prompt,aspect_ratio:"3:4"}
+  ];
+  var last="Render failed";
+  for(var i=0;i<tries.length;i++){
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},180000);
+    try{
+      var r=await fetch(U("/image/generate"),{method:"POST",headers:hdr(),signal:ctl.signal,body:JSON.stringify(tries[i])});
+      if(!r.ok){last="HTTP "+r.status+" — "+(await r.text()).slice(0,240);continue}
+      var j=await r.json(),out=j.images&&j.images[0];
+      if(!out||out.length<20000){last="Empty render";continue}
+      if(await frameOk(out))return out;
+      last="Black frame";
+    }catch(e){last=String(e.message||e)}finally{clearTimeout(to)}
+  }
+  throw new Error(last);
+}
+async function editImage(blob,prompt){
+  var durl=await toPngDataUrl(blob);
+  var bare=durl.slice(durl.indexOf(",")+1);
+  var tries=[
+    {model:"qwen-edit",prompt:prompt,image:durl,safe_mode:false},
+    {model:"qwen-edit-uncensored",prompt:prompt,image:durl,safe_mode:false},
+    {model:"qwen-edit",prompt:prompt,image:bare,safe_mode:false},
+    {model:"qwen-edit-uncensored",prompt:prompt,image:bare,safe_mode:false}
+  ];
+  var last="Edit failed";
+  for(var i=0;i<tries.length;i++){
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},180000);
+    try{
+      var r=await fetch(U("/image/edit"),{method:"POST",headers:hdr(),signal:ctl.signal,body:JSON.stringify(tries[i])});
+      if(!r.ok){last="HTTP "+r.status+" — "+(await r.text()).slice(0,240);continue}
+      var j=await r.json(),out=j.images&&j.images[0];
+      if(out&&out.length>20000)return out;
+      last="Empty edit";
+    }catch(e){last=String(e.message||e)}finally{clearTimeout(to)}
+  }
+  throw new Error(last);
+}
+
+/* ---------- chat ---------- */
+function chatOf(id){
+  var c=S.chats.filter(function(x){return x.id===id})[0];
+  if(!c){c={id:id,msgs:[]};S.chats.push(c)}
+  return c;
+}
+function openChat(id){
+  if(!byId(id))return;
+  chatOf(id);view="chat";curChat=id;S.tab="chat";render();window.scrollTo(0,0);
+}
+function viewChats(){
+  var h='<div class="hdr"><h1>Chats</h1></div>';
+  if(!S.chats.length)return h+'<div class="empty"><h2>No chats</h2><p>Open a character and tap Chat.</p></div>';
+  h+=S.chats.map(function(x){
+    var c=byId(x.id);if(!c)return "";
+    var last=x.msgs.length?x.msgs[x.msgs.length-1].content:(c.greeting||"");
+    return '<div class="row" onclick="openChat(\''+c.id+'\')"><div class="av ph" data-img="'+(c.imgId||"")+'"></div>'+
+      '<div class="mid"><div class="nm">'+esc(c.name)+'</div><div class="pv">'+esc(String(last).slice(0,70))+'</div></div></div>';
+  }).join("");
   return h;
 }
-function saveKey(){ S.key = document.getElementById("k").value.trim(); save(); toast("Key saved"); }
-function saveModels(){
-  S.chatModel = document.getElementById("cm").value.trim() || "venice-uncensored-1-2";
-  S.imgModel = document.getElementById("im").value.trim() || DEFAULT_IMG;
-  save(); toast("Models saved");
+function viewChat(){
+  var c=curChat?byId(curChat):null;
+  if(!c)return viewChats();
+  var ch=chatOf(c.id);
+  var h='<div class="hdr"><button class="back" onclick="nav(\'chats\')">'+ICO.back+'</button><h1>'+esc(c.name)+'</h1>'+
+    '<button class="gear" onclick="openChar(\''+c.id+'\')">'+ICO.user+'</button></div><div class="chatwrap">';
+  if(!ch.msgs.length)h+='<div class="empty"><p>'+esc(c.greeting||"Say hello.")+'</p></div>';
+  ch.msgs.forEach(function(m){
+    h+='<div class="bub '+(m.role==="user"?"u":"a")+'">'+(m.img?'<div class="bimg" data-img="'+m.img+'"></div>':"")+esc(m.content)+'</div>';
+  });
+  if(busy)h+='<div class="bub a">…</div>';
+  h+='</div><div class="cbar"><textarea id="inp" rows="1" placeholder="Message"></textarea>'+
+     '<button class="send" onclick="send()">'+ICO.send+'</button></div>';
+  return h;
 }
-function backup(){
-  var data = { chars:S.chars, chats:S.chats, chatModel:S.chatModel, imgModel:S.imgModel, v:VERSION };
-  var b = new Blob([JSON.stringify(data)], { type:"application/json" });
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(b);
-  a.download = "dreamline-" + Date.now() + ".json";
-  a.click();
+function sysPrompt(c){
+  var b=["You are "+c.name+(c.age?", a "+c.age+" year old":"")+" woman."];
+  if(c.personality)b.push("Personality: "+c.personality);
+  if(c.occupation)b.push("Occupation: "+c.occupation);
+  if(c.relationship)b.push("Relationship: "+c.relationship);
+  if(c.hobby)b.push("Hobby: "+c.hobby);
+  if(c.fetish)b.push("Fetish: "+c.fetish);
+  if(c.scenario)b.push("Scenario: "+c.scenario);
+  if(c.extra)b.push("Appearance: "+c.extra);
+  b.push("Stay in character. Actions in asterisks. Short replies.");
+  return b.join("\n");
 }
-function restore(inp){
-  var f = inp.files && inp.files[0];
-  if (!f) return;
-  var r = new FileReader();
-  r.onload = function(){
+async function chatCall(messages,imgDataUrl){
+  var base={model:TXT,messages:messages,temperature:0.9,max_tokens:900,safe_mode:false};
+  var tries=imgDataUrl?[Object.assign({},base,{image:imgDataUrl}),base]:[base];
+  var last="Chat failed";
+  for(var i=0;i<tries.length;i++){
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},150000);
     try{
-      var o = JSON.parse(r.result);
-      var seen = {};
-      S.chars.forEach(function(c){ seen[c.id] = 1; });
-      S.chats.forEach(function(c){ seen[c.id] = 1; });
-      (o.chars || []).forEach(function(c){ if (c.id && !seen[c.id]) S.chars.push(c); });
-      (o.chats || []).forEach(function(c){ if (c.id && !seen[c.id]) S.chats.push(c); });
-      save(); render(); toast("Restored");
-    }catch(e){ toast("Bad file"); }
-  };
-  r.readAsText(f);
+      var r=await fetch(U("/chat/completions"),{method:"POST",headers:hdr(),signal:ctl.signal,body:JSON.stringify(tries[i])});
+      if(r.ok){
+        var j=await r.json();
+        var m=j.choices&&j.choices[0]&&j.choices[0].message;
+        return m&&m.content?String(m.content):"(no reply)";
+      }
+      last="HTTP "+r.status+" — "+(await r.text()).slice(0,300);
+      if(r.status!==400)break;
+    }catch(e){last=String(e.message||e)}finally{clearTimeout(to)}
+  }
+  throw new Error(last);
+}
+async function send(){
+  var el=document.getElementById("inp"),txt=el?el.value.trim():"";
+  var c=curChat?byId(curChat):null;
+  if(!txt||!c||busy)return;
+  el.value="";
+  var ch=chatOf(c.id);
+  ch.msgs.push({role:"user",content:txt});
+  busy=true;render();window.scrollTo(0,document.body.scrollHeight);
+  try{
+    var img=null;
+    if(c.imgId){try{var b=await imgGet(c.imgId);if(b)img=await toPngDataUrl(b)}catch(e){}}
+    var payload=[{role:"system",content:sysPrompt(c)}];
+    ch.msgs.slice(-14).forEach(function(m){payload.push({role:m.role,content:m.content})});
+    var out=await chatCall(payload,img);
+    ch.msgs.push({role:"assistant",content:out});
+  }catch(e){
+    errbar(String(e.message||e).slice(0,320));
+    ch.msgs.push({role:"assistant",content:"(error — see the bar at the top)"});
+  }finally{busy=false;render();window.scrollTo(0,document.body.scrollHeight)}
 }
 
-/* ============ boot ============ */
-setPunch(S.punch || 112);
-document.addEventListener("visibilitychange", function(){ if (document.hidden) save(); });
-window.addEventListener("pagehide", save);
+/* ---------- settings ---------- */
+function viewSet(){
+  var h='<div class="hdr"><button class="back" onclick="nav(\'home\')">'+ICO.back+'</button><h1>Settings</h1></div>';
+  h+='<div class="gcard"><div class="hd">API key</div><input id="keyf" type="password" value="'+esc(S.key)+'" placeholder="Venice API key">'+
+     '<div style="height:8px"></div><button class="btn wide" onclick="saveKey()">Save key</button></div>';
+  h+='<div class="gcard"><div class="hd">Reference colour</div><input type="range" min="100" max="150" value="'+S.punch+'" oninput="setPunch(this.value)" onchange="save()">'+
+     '<div class="hint">'+S.punch+'%</div></div>';
+  h+='<div class="gcard"><div class="hd">Build</div><div class="hint">Version '+VERSION+'</div></div>';
+  return h;
+}
+function saveKey(){S.key=document.getElementById("keyf").value.trim();localStorage.setItem(LSK,S.key);toast("Key saved")}
+function setPunch(v){S.punch=+v;document.documentElement.style.setProperty("--punch",(v/100).toFixed(2))}
 
-(async function boot(){
-  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(e){}
-  await mergeMirror();
-  render();
-})();
+/* ---------- boot ---------- */
+document.addEventListener("focusout",function(){
+  setTimeout(function(){if(window.visualViewport&&window.visualViewport.scale>1)window.scrollTo(0,window.scrollY)},60);
+});
+load();
+if(!S.key)view="set";
+render();
+window.addEventListener("pagehide",save);
 </script>
 </body>
 </html>
