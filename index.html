@@ -212,7 +212,33 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .nextbtn:disabled{opacity:.5}
 /* generate */
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 14px 20px}
-.gal .ph{aspect-ratio:3/4}
+.gal .ph{aspect-ratio:3/4;border-radius:10px}
+.gtabs{display:flex;gap:9px;padding:2px 14px 0}
+.gtabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 0;border-radius:22px;font-size:13.5px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--dim)}
+.gtabs button.on{background:var(--card2);color:var(--txt);border-color:var(--dim2)}
+.gtabs .ico{width:13px;height:13px;stroke-width:2.4}
+.sec2{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:18px 14px 9px;color:var(--txt)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 14px}
+.scard{position:relative;aspect-ratio:1/1.18;border-radius:16px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 8px 16px;text-align:center}
+.scard .sico{position:absolute;top:36%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--dim)}
+.scard .sico .ico{width:19px;height:19px}
+.scard .slb{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--txt);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard .ssub{font-size:11px;color:var(--dim2);margin-top:3px}
+.scard.on{border-color:var(--acc2);box-shadow:0 0 24px rgba(231,140,159,.35)}
+.scard.on .sico{color:var(--acc2);border-color:rgba(231,140,159,.6)}
+.secrow{display:flex;align-items:center;justify-content:space-between;padding:20px 14px 9px}
+.secrow .sec2{padding:0}
+.badge{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:4px 9px;border-radius:12px;background:var(--grad);color:#fff;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.28)}
+.badge .ico{width:10px;height:10px;stroke-width:2.8}
+.gpwrap{padding:0 14px}
+.gpwrap textarea{min-height:88px;border-radius:14px}
+.gbar{position:fixed;left:0;right:0;bottom:calc(120px + env(safe-area-inset-bottom));display:flex;gap:9px;padding:0 14px;z-index:38}
+.gbar button{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:22px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:13.5px;font-weight:650}
+.gbar .ico{width:16px;height:16px}
+.gcta{position:fixed;left:14px;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:39}
+.gcta button{width:100%;padding:15px;border-radius:26px;background:var(--grad);color:#fff;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 26px rgba(140,34,71,.5)}
+.gcta button:disabled{opacity:.55}
+.gcta .ico{width:16px;height:16px;stroke-width:2.4}
 /* sheet */
 #sheet{position:fixed;inset:0;z-index:60;display:none}
 #sheet.on{display:block}
@@ -230,7 +256,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .chipwrap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .chip{padding:7px 11px;border-radius:16px;background:var(--card2);border:1px solid var(--line);font-size:12.5px;color:var(--dim)}
 .chip.on{background:var(--grad);border-color:rgba(231,140,159,.3);color:var(--acc2)}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:80;background:#2f262a;border:1px solid #46383f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(180px + env(safe-area-inset-bottom));z-index:80;background:#2f262a;border:1px solid #46383f;color:var(--txt);font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1}
 </style>
 </head>
@@ -243,7 +269,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.22.0";
+var VERSION = "1.23.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -281,7 +307,10 @@ var ICO = {
   home:  I('M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
   like:  I('M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z'),
   body:  I('M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 9h6l1 6h-2v6h-1v-6h-2v6H9v-6H8z'),
-  face:  I('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 10h.01M15 10h.01M9 15c.8.7 1.8 1 3 1s2.2-.3 3-1')
+  face:  I('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 10h.01M15 10h.01M9 15c.8.7 1.8 1 3 1s2.2-.3 3-1'),
+  hanger: I('M12 7a2 2 0 1 1 2 2l-2 2-9 7h18l-9-7z'),
+  layers: I('M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5'),
+  sliders: I('M4 7h9M17 7h3M4 17h4M11 17h9M15 4v6M8 14v6')
 };
 
 /* ============ state ============ */
@@ -761,6 +790,10 @@ var view = "home";
 var curChat = null;
 var busy = false;
 var rendering = false;
+var genning = false;
+var GENMODE = "create";
+var GENCOUNT = 1;
+var genSlots = { pose:"", outfit:"", scene:"" };
 
 function nav(v, id){
   var was = view;
@@ -1511,6 +1544,7 @@ function closeSheet(){
   pickKey = null;
   if (view === "create" && st === 4) renderKeep();
   if (view === "cset") renderKeep();
+  if (view === "gen") renderKeep();
 }
 
 /* ---- summary ---- */
@@ -1765,60 +1799,153 @@ function finishChar(){
 
 /* ============ generate ============ */
 var GP = "";
+
 function openGenFor(id){
   var c = S.chars.find(function(x){ return x.id === id; });
   if (!c) return;
   genChar = id;
-  GP = buildPrompt(c);
+  GP = "";
   view = "gen";
   curChat = null;
   render();
   window.scrollTo(0, 0);
 }
 
+function scard(ico, label, sub, on, click){
+  return '<button class="scard' + (on ? " on" : "") + '" onclick="' + click + '">' +
+    '<span class="sico">' + ico + '</span>' +
+    '<span class="slb">' + esc(label) + '</span><span class="ssub">(' + sub + ')</span></button>';
+}
+
 function viewGen(){
   var c = genChar ? S.chars.find(function(x){ return x.id === genChar; }) : null;
-  var h = '<div class="hdr">' + (c ? '<button class="back" onclick="openChar(\'' + c.id + '\')">' + ICO.back + '</button>' : '') +
-    '<h1>' + (c ? esc(c.name) : 'Generate') + '</h1>' +
-    (c ? '<div class="sub">Generating for her</div>' : '') + '</div>';
-  h += '<div class="pg">';
-  if (c) h += '<div class="tagrow"><span class="tag">Keeps her face, saves to her gallery</span></div>';
-  h += '<div class="field"><label>Prompt</label><textarea id="gp" rows="5" placeholder="Describe the image">' + esc(GP) + '</textarea></div>';
-  h += '<button class="btn wide" id="gb" onclick="genFree()">Generate</button>';
-  if (genErr) h += '<div class="errline">' + esc(genErr) + '</div>';
+  var h = '<div class="hdr"><button class="back" onclick="' + (c ? 'openChar(\'' + c.id + '\')' : 'nav(\'home\')') + '">' + ICO.back + '</button><h1>Generate</h1></div>';
+
+  h += '<div class="gtabs">' +
+    '<button class="' + (GENMODE === "create" ? "on" : "") + '" onclick="setGenMode(\'create\')">Create image</button>' +
+    '<button class="' + (GENMODE === "edit" ? "on" : "") + '" onclick="setGenMode(\'edit\')">Edit image' + ICO.like + '</button>' +
+    '</div>';
+
+  h += '<div class="sec2">Imagine</div>';
+  h += '<div class="sgrid">';
+  h += scard(ICO.user, c ? c.name : "Character", "required", !!c, "openCharPick()");
+  h += scard(ICO.body, "Pose", "optional", !!genSlots.pose, "openSlot(\'pose\',\'Pose\')");
+  h += scard(ICO.hanger, "Outfit", "optional", !!genSlots.outfit, "openSlot(\'outfit\',\'Outfit\')");
+  h += scard(ICO.img, "Scene", "optional", !!genSlots.scene, "openSlot(\'scene\',\'Scene\')");
   h += '</div>';
+
+  h += '<div class="secrow"><span class="sec2">Custom prompt</span><span class="badge">' + ICO.like + 'Premium</span></div>';
+  h += '<div class="gpwrap"><textarea id="gp" rows="3" placeholder="Extra detail for this image" oninput="GP=this.value">' + esc(GP) + '</textarea></div>';
+
   if (S.gen.length){
-    h += '<div class="sec" style="padding:0 14px">Recent, all characters</div><div class="gal">';
+    h += '<div class="sec2" style="padding:20px 14px 9px">Recent</div><div class="gal">';
     S.gen.forEach(function(id){ h += '<div class="ph" data-img="' + id + '" onclick="openViewer(\'' + id + '\')"></div>'; });
     h += '</div>';
   }
+  h += '<div style="height:200px"></div>';
+
+  h += '<div class="gbar">' +
+    '<button onclick="cycleCount()">' + ICO.layers + '<span>' + GENCOUNT + '</span></button>' +
+    '<button onclick="openGenSet()">' + ICO.sliders + '<span>Settings</span></button>' +
+    '</div>';
+  h += '<div class="gcta"><button id="gbtn" ' + (genning ? "disabled" : "") + ' onclick="doGen()">' +
+    (genning ? "Working…" : 'Generate' + ICO.spark + '<span>' + (GENCOUNT * 5) + '</span>') + '</button></div>';
   return h;
 }
 
-async function genFree(){
-  var el = document.getElementById("gp");
-  var btn = document.getElementById("gb");
-  if (!el || !el.value.trim()) return toast("Write a prompt");
-  GP = el.value;
-  genErr = "";
-  btn.disabled = true;
-  btn.textContent = "Working…";
+function setGenMode(m){ GENMODE = m; renderKeep(); }
+function cycleCount(){ GENCOUNT = GENCOUNT >= 4 ? 1 : GENCOUNT + 1; renderKeep(); }
+
+function openCharPick(){
+  var s = document.getElementById("sheet");
+  var body = S.chars.length
+    ? S.chars.map(function(c){
+        return '<div class="row" onclick="pickGenChar(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
+          '<div class="mid"><div class="nm">' + esc(c.name) + '</div><div class="pv">' + esc(c.occupation || "") + '</div></div></div>';
+      }).join("")
+    : '<p class="note">No characters yet.</p>';
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Character</h3><div class="sub2">Who is in the picture.</div>' + body + '</div>';
+  s.classList.add("on");
+  hydrate(s);
+}
+function pickGenChar(id){ genChar = id; closeSheet(); renderKeep(); }
+
+function openSlot(key, label){
+  var ph = key === "pose" ? "e.g. sitting on the floor, leaning back"
+    : key === "outfit" ? "e.g. oversized knit sweater"
+    : "e.g. rainy rooftop at dusk";
+  var s = document.getElementById("sheet");
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>' + esc(label) + '</h3><div class="sub2">Optional, only used for these images.</div>' +
+    '<div class="field"><textarea id="sl" rows="3" placeholder="' + ph + '">' + esc(genSlots[key]) + '</textarea></div>' +
+    '<button class="btn wide" onclick="saveSlot(\'' + key + '\')">Done</button></div>';
+  s.classList.add("on");
+  setTimeout(function(){ var el = document.getElementById("sl"); if (el) el.focus(); }, 60);
+}
+function saveSlot(key){
+  var el = document.getElementById("sl");
+  if (el) genSlots[key] = el.value.trim();
+  closeSheet();
+  renderKeep();
+}
+
+function openGenSet(){
+  var s = document.getElementById("sheet");
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Settings</h3><div class="sub2">Image model for this page.</div>' +
+    '<div class="field"><label>Image model</label><input id="gm" value="' + esc(S.imgModel) + '"></div>' +
+    '<button class="btn wide" onclick="saveGenSet()">Save</button></div>';
+  s.classList.add("on");
+}
+function saveGenSet(){
+  var el = document.getElementById("gm");
+  if (el) S.imgModel = el.value.trim() || DEFAULT_IMG;
+  save(); closeSheet(); renderKeep(); toast("Model saved");
+}
+
+function composeGen(){
+  var c = genChar ? S.chars.find(function(x){ return x.id === genChar; }) : null;
+  var p = [];
+  if (c) p.push(buildPrompt(c, { skipClothes: !!genSlots.outfit }));
+  else p.push("photograph of a woman");
+  if (genSlots.outfit) p.push("wearing " + genSlots.outfit);
+  if (genSlots.pose) p.push(genSlots.pose);
+  if (genSlots.scene) p.push("in " + genSlots.scene);
+  if (GP.trim()) p.push(GP.trim());
+  return p.join(", ");
+}
+
+async function doGen(){
+  if (genning) return;
+  var c = genChar ? S.chars.find(function(x){ return x.id === genChar; }) : null;
+  if (GENMODE === "edit" && (!c || !c.imgId)) return toast("Edit needs a character with a portrait");
+  if (!c && !GP.trim()) return toast("Pick a character or write a prompt");
+  var prompt = composeGen();
+  genning = true;
+  renderKeep();
+  var made = 0;
   try{
-    var id;
-    var c = genChar ? S.chars.find(function(x){ return x.id === genChar; }) : null;
-    if (c){
-      id = await renderFor(c, GP);
-      c.gallery = c.gallery || [];
-      c.gallery.unshift(id);
-    } else {
-      id = await genImage(GP);
+    for (var i = 0; i < GENCOUNT; i++){
+      var id;
+      if (GENMODE === "edit") id = await editImage(c.imgId, prompt + ", keep the same person and framing");
+      else if (c) id = await renderFor(c, prompt);
+      else id = await genImage(prompt);
+      S.gen.unshift(id);
+      if (c){ c.gallery = c.gallery || []; c.gallery.unshift(id); }
+      made++;
+      save();
+      renderKeep();
     }
-    S.gen.unshift(id);
-    save();
-    render();
+    toast(made === 1 ? "Image made" : made + " images made");
   }catch(e){
-    render();
+    toast("Failed: " + e.message);
   }
+  genning = false;
+  renderKeep();
 }
 
 /* ============ settings ============ */
