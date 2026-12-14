@@ -243,7 +243,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.21.0";
+var VERSION = "1.22.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -431,6 +431,7 @@ async function mergeMirror(){
 }
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function newSeed(){ return Math.floor(Math.random() * 1000000000); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 /* spoken text is wrapped so it can differ from narration */
@@ -583,14 +584,14 @@ async function frameOk(b64){
 var RATIO_ONLY = ["qwen-image","qwen-image-2","qwen-image-2-1-pro","qwen-image-2-1-turbo","qwen-image-2-pro","qwen-image-3","qwen-image-3-pro"];
 var STEPS = { "chroma":10, "z-image-turbo":8, "venice-sd35":14, "lustify-v8":24, "lustify-sdxl":24 };
 
-function buildBody(model, prompt, o){
+function buildBody(model, prompt, o, seed){
   var body = {
     model: model,
     prompt: prompt,
     safe_mode: false,
     format: "png",
     variants: 1,
-    seed: Math.floor(Math.random() * 1000000000)
+    seed: seed || Math.floor(Math.random() * 1000000000)
   };
   if (o.neg) body.negative_prompt = o.neg;
   if (o.ratio || RATIO_ONLY.indexOf(model) >= 0){
@@ -604,7 +605,7 @@ function buildBody(model, prompt, o){
 }
 
 /* one model, four goes. each go strips a little more of the payload. */
-async function genImage(prompt){
+async function genImage(prompt, seed){
   if (!S.key) throw new Error("No API key in Settings");
   var model = S.imgModel || DEFAULT_IMG;
   var tries = [
@@ -620,7 +621,7 @@ async function genImage(prompt){
     try{
       var r = await fetch(U("/image/generate"), {
         method:"POST", headers: hdr(), signal: ctl.signal,
-        body: JSON.stringify(buildBody(model, prompt, tries[a]))
+        body: JSON.stringify(buildBody(model, prompt, tries[a], seed))
       });
       if (!r.ok){
         last = "HTTP " + r.status + " — " + (await r.text()).slice(0, 220);
@@ -689,6 +690,17 @@ async function editImage(srcId, prompt){
     }
   }
   throw new Error(last);
+}
+
+/* her pinned portrait is the base, so the face carries instead of re-rolling */
+async function renderFor(c, prompt){
+  if (!c.seed) c.seed = newSeed();
+  if (c.imgId){
+    try{
+      return await editImage(c.imgId, prompt + ", the same woman as in the reference photo, keep her face identical, new pose and setting");
+    }catch(e){}
+  }
+  return await genImage(prompt, c.seed);
 }
 
 /* local colour adjust, no API call */
@@ -785,13 +797,6 @@ function paint(){
 }
 
 /* ============ home ============ */
-function charCard(c){
-  return '<div class="ccard" onclick="openChat(\'' + c.id + '\')">' +
-    '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
-    '<div class="nm">' + esc(c.name) + '</div>' +
-    '<div class="mt"><span>' + (c.likes || 0) + ' ♥</span><span>' + (c.chats || 0) + ' chats</span></div></div>';
-}
-
 function heroHTML(){
   return '<div class="hero"><div class="ph hatch" data-src="hero"></div>' +
     '<div class="shade"></div>' +
@@ -886,6 +891,7 @@ function viewChar(){
   if (c.greeting) h += '<p class="quote">“' + esc(c.greeting) + '”</p>';
   if (c.personality) h += '<p class="cpara">' + esc(c.personality) + '</p>';
   if (c.environment) h += '<p class="ctitle">Environment</p><p class="cpara">' + esc(c.environment) + '</p>';
+  if (c.looks) h += '<p class="ctitle">Looks like</p><p class="cpara">' + esc(c.looks) + '</p>';
   if (c.extra) h += '<p class="ctitle">Physical details</p><p class="cpara">' + esc(c.extra) + '</p>';
   h += '<p class="ctitle">Gallery</p>';
   h += '<div class="gal2">';
@@ -950,7 +956,7 @@ async function renderGallery(){
   genErr = "";
   render();
   try{
-    var id = await genImage(buildPrompt(D));
+    var id = await renderFor(D, buildPrompt(D));
     D.gallery = D.gallery || [];
     D.gallery.unshift(id);
     save();
@@ -985,6 +991,7 @@ function viewCharSheet(){
     h += rowInp("Age", "age", "e.g. 24", true);
     h += rowInp("Height", "height", "e.g. 170 cm");
     h += rowInp("Clothes", "clothes", "e.g. white sundress");
+    h += rowArea("Looks like", "looks", "Features to keep, e.g. round tortoiseshell glasses, short auburn bob, pale freckled skin. A name can go here too.");
     h += rowArea("Physical Details", "extra", "Anything else about her look or body");
     h += rowArea("Environment", "environment", "e.g. sunlit bedroom, city street at night");
     h += '</div>';
@@ -1041,6 +1048,7 @@ function openChat(id){
     msgs[id].push({ r:"a", content: c.greeting });
     fresh = true;
   }
+  if (!c.seed){ c.seed = newSeed(); fresh = true; }
   if (fresh) save();
   nav("chat", id);
 }
@@ -1261,7 +1269,7 @@ async function sceneShot(){
     ]);
     desc = String(desc).replace(/\*+/g, "").replace(/^["'\s]+|["'\s]+$/g, "").split("\n")[0];
     var dressed = mentionsClothes(desc);
-    var id = await genImage(buildPrompt(c, { skipClothes: dressed }) + ", " + desc);
+    var id = await renderFor(c, buildPrompt(c, { skipClothes: dressed }) + ", " + desc);
     push(c.id, { r:"a", content:"**snaps a photo of this**", imgId: id });
     c.gallery = c.gallery || [];
     c.gallery.unshift(id);
@@ -1311,7 +1319,8 @@ var FIGHEX  = { "Skinny":"#3a3340", "Athletic":"#332f3f", "Voluptuous":"#4a2f3d"
 function startCreate(){
   D = { eth:"", skin:"", hair:"", style:"", eyes:"", figure:"", breasts:"", butt:"",
         name:"", age:"", personality:"", occupation:"", relationship:"", hobby:"", fetish:"",
-        greeting:"", scenario:"", height:"", clothes:"", environment:"", extra:"", imgId:"", gallery:[] };
+        greeting:"", scenario:"", height:"", clothes:"", environment:"", extra:"", looks:"",
+        imgId:"", gallery:[], seed: newSeed() };
   st = 0;
   genErr = "";
   nav("create");
@@ -1424,6 +1433,7 @@ function detailRows(){
   h += rowInp("Age", "age", "e.g. 24", true);
   h += rowInp("Height", "height", "e.g. 170 cm");
   h += rowInp("Clothes", "clothes", "e.g. white sundress");
+  h += rowArea("Looks like", "looks", "Features to keep, e.g. round tortoiseshell glasses, short auburn bob, pale freckled skin. A name can go here too.");
   h += rowArea("Physical Details", "extra", "Anything else about her look or body");
   h += rowArea("Environment", "environment", "e.g. sunlit bedroom, city street at night");
   h += '<div class="hd">Personality</div>';
@@ -1532,6 +1542,7 @@ function summary(){
     h += rowInp("Age", "age", "e.g. 24", true);
     h += rowInp("Height", "height", "e.g. 170 cm");
     h += rowInp("Clothes", "clothes", "e.g. white sundress");
+    h += rowArea("Looks like", "looks", "Features to keep, e.g. round tortoiseshell glasses, short auburn bob, pale freckled skin. A name can go here too.");
     h += rowArea("Physical Details", "extra", "Anything else about her look or body");
     h += rowArea("Environment", "environment", "e.g. sunlit bedroom, city street at night");
     h += '</div>';
@@ -1677,6 +1688,7 @@ function buildPrompt(d, opts){
   var subj = "photograph of a " + (eth ? eth + " " : "") + "woman";
   if (d.age) subj += ", " + d.age + " years old";
   p.push(subj);
+  if (d.looks) p.push(d.looks);
   if (d.age && Number(d.age) && Number(d.age) < 20) p.push("young woman");
   if (d.skin) p.push(d.skin.toLowerCase() + " skin");
   if (d.hair) p.push(d.hair.toLowerCase() + " hair");
@@ -1718,12 +1730,14 @@ function nextStage(){
 }
 function prevStage(){ if (st > 0){ st--; render(); } }
 
+/* text only, so you can roll a fresh face */
 async function makePortrait(){
   if (rendering) return;
+  if (!D.seed) D.seed = newSeed();
   rendering = true;
   render();
   try{
-    D.imgId = await genImage(buildPrompt(D));
+    D.imgId = await genImage(buildPrompt(D), D.seed);
     D.gallery = D.gallery || [];
     D.gallery.unshift(D.imgId);
     if (D.id) save();
@@ -1740,6 +1754,7 @@ function finishChar(){
   c.likes = 0;
   c.created = Date.now();
   c.gallery = c.gallery || [];
+  if (!c.seed) c.seed = newSeed();
   if (c.imgId && c.gallery.indexOf(c.imgId) < 0) c.gallery.unshift(c.imgId);
   S.chars.unshift(c);
   save();
@@ -1767,7 +1782,7 @@ function viewGen(){
     '<h1>' + (c ? esc(c.name) : 'Generate') + '</h1>' +
     (c ? '<div class="sub">Generating for her</div>' : '') + '</div>';
   h += '<div class="pg">';
-  if (c) h += '<div class="tagrow"><span class="tag">Results save to her gallery</span></div>';
+  if (c) h += '<div class="tagrow"><span class="tag">Keeps her face, saves to her gallery</span></div>';
   h += '<div class="field"><label>Prompt</label><textarea id="gp" rows="5" placeholder="Describe the image">' + esc(GP) + '</textarea></div>';
   h += '<button class="btn wide" id="gb" onclick="genFree()">Generate</button>';
   if (genErr) h += '<div class="errline">' + esc(genErr) + '</div>';
@@ -1789,15 +1804,16 @@ async function genFree(){
   btn.disabled = true;
   btn.textContent = "Working…";
   try{
-    var id = await genImage(GP);
-    S.gen.unshift(id);
-    if (genChar){
-      var c = S.chars.find(function(x){ return x.id === genChar; });
-      if (c){
-        c.gallery = c.gallery || [];
-        c.gallery.unshift(id);
-      }
+    var id;
+    var c = genChar ? S.chars.find(function(x){ return x.id === genChar; }) : null;
+    if (c){
+      id = await renderFor(c, GP);
+      c.gallery = c.gallery || [];
+      c.gallery.unshift(id);
+    } else {
+      id = await genImage(GP);
     }
+    S.gen.unshift(id);
     save();
     render();
   }catch(e){
