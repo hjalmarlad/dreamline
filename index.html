@@ -22,10 +22,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #errbar{display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#3d1220;color:#f6bccb;font-size:11.5px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
 #app{min-height:100vh;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .hdr{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
-.hdr h1{font-size:25px;margin:0;letter-spacing:-.6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr h1{font-size:25px;margin:0;letter-spacing:-.6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .hdr .sub{font-size:11.5px;color:var(--dim2);margin-left:auto;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
 .hdr .back,.hdr .gear{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--dim);flex:none}
 .hdr .gear{margin-left:auto}
+.hdr.sticky{position:fixed;top:0;left:0;right:0;z-index:44;background:rgba(18,14,17,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding-top:calc(14px + env(safe-area-inset-top))}
 /* hero */
 .hero{position:relative;margin:10px 14px 0;height:520px;height:calc(100svh - 185px);min-height:460px;max-height:900px;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .hero .ph{position:absolute;inset:0;border-radius:0}
@@ -93,6 +94,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .btn.ghost{background:var(--card2);color:var(--txt);border-color:var(--line)}
 .btn.wide{display:block;width:100%}
 .pg{padding:0 14px 20px}
+/* persona */
+.pbar{display:flex;gap:9px;padding:0 14px 12px}
+.pbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:16px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:12.5px;font-weight:650;max-width:52vw}
+.pbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn .ico{width:14px;height:14px;flex:none;color:var(--acc2)}
+.pface{width:100%;aspect-ratio:1/1;border-radius:14px;background-size:cover;background-position:center top;background-color:var(--card);border:1px solid var(--line);margin-bottom:10px}
+/* chat */
 #msgs{padding:6px 12px 0}
 .bub{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
 .bub.u{margin-left:auto;background:var(--ubub);color:#f8dfe6;border-bottom-right-radius:5px}
@@ -269,7 +277,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.23.0";
+var VERSION = "1.24.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -301,7 +309,7 @@ var ICO = {
   trash: I('M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5'),
   x:     I('M18 6L6 18M6 6l12 12'),
   img:   I('M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6'),
-  send:  I('M12 19V5M5 12l7-7 7-7'),
+  send:  I('M4 12h15M13 6l6 6-6 6'),
   check: I('M20 6L9 17l-5-5'),
   arrow: I('M5 12h14M13 6l6 6-6 6'),
   home:  I('M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
@@ -310,7 +318,8 @@ var ICO = {
   face:  I('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 10h.01M15 10h.01M9 15c.8.7 1.8 1 3 1s2.2-.3 3-1'),
   hanger: I('M12 7a2 2 0 1 1 2 2l-2 2-9 7h18l-9-7z'),
   layers: I('M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5'),
-  sliders: I('M4 7h9M17 7h3M4 17h4M11 17h9M15 4v6M8 14v6')
+  sliders: I('M4 7h9M17 7h3M4 17h4M11 17h9M15 4v6M8 14v6'),
+  mask: I('M4 6h16v6a8 8 0 0 1-8 8 8 8 0 0 1-8-8zM8 11h.01M16 11h.01')
 };
 
 /* ============ state ============ */
@@ -320,7 +329,7 @@ var CHARSBK = "dreamline.charsbackup";
 var MSGLS   = "dreamline.msgs.v1";
 var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
 
-function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:DEFAULT_IMG, punch:112, chars:[], chats:[], gen:[] }; }
+function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:DEFAULT_IMG, punch:112, chars:[], chats:[], gen:[], personas:[] }; }
 
 function loadState(){
   var b = blank(), seen = {};
@@ -335,6 +344,7 @@ function loadState(){
     (o.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } });
     (o.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chats.push(c); } });
     (o.gen || []).forEach(function(g){ if (g && !seen[g]){ seen[g] = 1; b.gen.push(g); } });
+    (o.personas || []).forEach(function(p){ if (p && p.id && !seen[p.id]){ seen[p.id] = 1; b.personas.push(p); } });
     if (o.chatModel && b.chatModel === "venice-uncensored-1-2") b.chatModel = o.chatModel;
     if (o.imgModel) b.imgModel = o.imgModel;
     if (o.punch) b.punch = o.punch;
@@ -414,7 +424,7 @@ function imgGet(id){
 }
 function imgDel(id){ return tx("imgs", "readwrite", function(s){ s.delete(id); }); }
 
-function mirror(){ return tx("meta", "readwrite", function(s){ s.put({chars:S.chars, chats:S.chats, msgs:msgs, t:Date.now()}, "state"); }); }
+function mirror(){ return tx("meta", "readwrite", function(s){ s.put({chars:S.chars, chats:S.chats, msgs:msgs, personas:S.personas, t:Date.now()}, "state"); }); }
 function readMirror(){
   return idb().then(function(d){
     if (!d) return null;
@@ -428,9 +438,9 @@ function readMirror(){
 
 function save(){
   var ok = true;
-  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, chars:S.chars, chats:S.chats, gen:S.gen})); }
-  catch(e){ ok = false; }
   try { localStorage.setItem(MSGLS, JSON.stringify(msgs)); }
+  catch(e){ ok = false; }
+  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, chars:S.chars, chats:S.chats, gen:S.gen, personas:S.personas})); }
   catch(e){ ok = false; }
   try { localStorage.setItem(CHARSBK, JSON.stringify(S.chars)); } catch(e){}
   try { localStorage.setItem(KEYLS, S.key); } catch(e){}
@@ -444,8 +454,10 @@ async function mergeMirror(){
   var seen = {}, added = 0;
   S.chars.forEach(function(c){ seen[c.id] = 1; });
   S.chats.forEach(function(c){ seen[c.id] = 1; });
+  S.personas.forEach(function(p){ seen[p.id] = 1; });
   (m.chars || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chars.push(c); seen[c.id] = 1; added++; } });
   (m.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ S.chats.push(c); seen[c.id] = 1; } });
+  (m.personas || []).forEach(function(p){ if (p && p.id && !seen[p.id]){ S.personas.push(p); seen[p.id] = 1; } });
   if (m.msgs && typeof m.msgs === "object"){
     Object.keys(m.msgs).forEach(function(k){
       if (!msgs[k] || !msgs[k].length){
@@ -453,9 +465,22 @@ async function mergeMirror(){
       }
     });
   }
-  if (added){
-    try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, chars:S.chars, chats:S.chats, gen:S.gen})); } catch(e){}
-  }
+  return added;
+}
+
+/* any chat with messages but no list entry gets one back */
+function reconcileChats(){
+  var known = {}, added = 0;
+  S.chats.forEach(function(c){ known[c.id] = 1; });
+  Object.keys(msgs).forEach(function(id){
+    if (known[id]) return;
+    var c = S.chars.find(function(x){ return x.id === id; });
+    if (!c) return;
+    S.chats.push({ id: id, name: c.name, imgId: c.imgId, greeting: c.greeting });
+    known[id] = 1;
+    added++;
+  });
+  if (added) save();
   return added;
 }
 
@@ -794,6 +819,7 @@ var genning = false;
 var GENMODE = "create";
 var GENCOUNT = 1;
 var genSlots = { pose:"", outfit:"", scene:"" };
+var PD = null;
 
 function nav(v, id){
   var was = view;
@@ -854,6 +880,10 @@ function viewHome(){
 /* ============ characters ============ */
 function viewChars(){
   var h = '<div class="hdr"><h1>Characters</h1><button class="gear" onclick="nav(\'set\')">' + ICO.gear + '</button></div>';
+  h += '<div class="pbar">' +
+    '<button class="pbtn" onclick="newPersona()">' + ICO.plus + '<span>Create persona</span></button>' +
+    (S.personas.length ? '<button class="pbtn" onclick="openPersonaPick()">' + ICO.mask + '<span>' + S.personas.length + ' personas</span></button>' : '') +
+    '</div>';
   if (!S.chars.length) return h + '<div class="empty"><h2>No characters</h2><p>Build one to start.</p><button class="btn" onclick="startCreate()">Create character</button></div>';
   h += '<div class="cgrid2">';
   S.chars.forEach(function(c){
@@ -1054,8 +1084,128 @@ function viewCharSheet(){
   return h;
 }
 
+/* ============ personas ============ */
+function personaById(id){ return (S.personas || []).find(function(p){ return p.id === id; }); }
+function personaFor(chatId){
+  var ch = S.chats.find(function(x){ return x.id === chatId; });
+  return ch && ch.personaId ? personaById(ch.personaId) : null;
+}
+
+function newPersona(){
+  PD = { id: "", name:"", age:"", character:"", appearance:"", imgId:"" };
+  openPersonaSheet();
+}
+function editPersona(id){
+  var p = personaById(id);
+  if (!p) return;
+  PD = JSON.parse(JSON.stringify(p));
+  openPersonaSheet();
+}
+
+function openPersonaSheet(){
+  var s = document.getElementById("sheet");
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Persona</h3><div class="sub2">Who you are in the story. Separate from your characters.</div>' +
+    '<div class="pface' + (PD.imgId ? '' : ' hatch') + '" id="pface" ' + (PD.imgId ? 'data-img="' + PD.imgId + '"' : '') + '></div>' +
+    '<button class="btn ghost wide" id="pfbtn" onclick="genPersonaFace()">Generate portrait</button>' +
+    '<div class="field" style="margin-top:16px"><label>Name</label><input id="pd-name" value="' + esc(PD.name) + '" placeholder="Their name"></div>' +
+    '<div class="field"><label>Age</label><input id="pd-age" type="number" inputmode="numeric" min="13" max="99" value="' + esc(PD.age) + '" placeholder="e.g. 31"></div>' +
+    '<div class="field"><label>Character</label><textarea id="pd-character" rows="4" placeholder="Who they are, how they talk, what they do">' + esc(PD.character) + '</textarea></div>' +
+    '<div class="field"><label>Appearance</label><textarea id="pd-appearance" rows="3" placeholder="Height, build, hair, clothes">' + esc(PD.appearance) + '</textarea></div>' +
+    '<button class="btn wide" onclick="savePersona()">Save persona</button>' +
+    (PD.id ? '<button class="btn ghost wide" style="margin-top:8px" onclick="delPersona(\'' + PD.id + '\')">Delete persona</button>' : '') +
+    '</div>';
+  s.classList.add("on");
+  hydrate(s);
+}
+
+function collectPersona(){
+  ["name","age","character","appearance"].forEach(function(k){
+    var el = document.getElementById("pd-" + k);
+    if (el) PD[k] = el.value.trim();
+  });
+}
+
+async function genPersonaFace(){
+  collectPersona();
+  var btn = document.getElementById("pfbtn");
+  var bits = ["photograph of a person"];
+  if (PD.age) bits.push(PD.age + " years old");
+  if (PD.appearance) bits.push(PD.appearance);
+  bits.push("head and shoulders portrait, plain background, soft natural light, 35mm photograph, visible skin texture");
+  btn.disabled = true;
+  btn.textContent = "Working…";
+  try{
+    PD.imgId = await genImage(bits.join(", "));
+    var el = document.getElementById("pface");
+    if (el){
+      el.classList.remove("hatch");
+      imgGet(PD.imgId).then(function(b){ if (b) el.style.backgroundImage = "url('" + URL.createObjectURL(b) + "')"; });
+    }
+    btn.disabled = false;
+    btn.textContent = "Generate another";
+  }catch(e){
+    btn.disabled = false;
+    btn.textContent = "Generate portrait";
+    toast("Failed: " + e.message);
+  }
+}
+
+function savePersona(){
+  collectPersona();
+  if (!PD.name) return toast("Give them a name");
+  if (PD.id){
+    var i = S.personas.findIndex(function(p){ return p.id === PD.id; });
+    if (i >= 0) S.personas[i] = PD;
+  } else {
+    PD.id = uid();
+    S.personas.unshift(PD);
+  }
+  save();
+  closeSheet();
+  renderKeep();
+  toast("Persona saved");
+}
+
+function delPersona(id){
+  S.personas = S.personas.filter(function(p){ return p.id !== id; });
+  S.chats.forEach(function(c){ if (c.personaId === id) delete c.personaId; });
+  save();
+  closeSheet();
+  renderKeep();
+  toast("Persona deleted");
+}
+
+function openPersonaPick(){
+  var s = document.getElementById("sheet");
+  var rows = '<div class="row" onclick="setPersona(\'\')"><div class="av ph hatch"></div>' +
+    '<div class="mid"><div class="nm">Just you</div><div class="pv">No persona</div></div></div>';
+  rows += S.personas.map(function(p){
+    return '<div class="row" onclick="setPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '></div>' +
+      '<div class="mid"><div class="nm">' + esc(p.name) + '</div><div class="pv">' + esc(p.character || (p.age ? p.age + " years old" : "")) + '</div></div>' +
+      '<button class="act" onclick="event.stopPropagation();editPersona(\'' + p.id + '\')">' + ICO.pen + '</button></div>';
+  }).join("");
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Play as</h3><div class="sub2">Only this chat is affected.</div>' + rows +
+    '<div style="padding:12px 0 0"><button class="btn ghost wide" onclick="newPersona()">' + 'Create persona</button></div></div>';
+  s.classList.add("on");
+  hydrate(s);
+}
+
+function setPersona(id){
+  var ch = S.chats.find(function(x){ return x.id === curChat; });
+  if (!ch) return;
+  if (id) ch.personaId = id; else delete ch.personaId;
+  save();
+  closeSheet();
+  renderKeep();
+}
+
 /* ============ chats ============ */
 function viewChats(){
+  reconcileChats();
   var h = '<div class="hdr"><h1>Chats</h1></div>';
   if (!S.chats.length) return h + '<div class="empty"><h2>No chats</h2><p>Open a character from Characters.</p></div>';
   S.chats.forEach(function(c){
@@ -1086,7 +1236,7 @@ function openChat(id){
   nav("chat", id);
 }
 
-function sysPrompt(c){
+function sysPrompt(c, p){
   var lines = [];
   lines.push("You are " + c.name + ", a real person. Stay in character at all times.");
   lines.push("Physical: " + buildPrompt(c) + ".");
@@ -1096,6 +1246,13 @@ function sysPrompt(c){
   if (c.hobby) lines.push("Hobby: " + c.hobby + ".");
   if (c.fetish) lines.push("Fetish: " + c.fetish + ".");
   if (c.scenario) lines.push("Scenario: " + c.scenario + ".");
+  if (p){
+    var who = "The person in front of her is " + p.name + (p.age ? ", " + p.age + " years old" : "") + ".";
+    if (p.character) who += " They are " + p.character + ".";
+    if (p.appearance) who += " They look like this: " + p.appearance + ".";
+    who += " Treat them as this person and use their name sometimes.";
+    lines.push(who);
+  }
   lines.push("Put everything she does, thinks or notices inside double asterisks, like **she smiles and leans back**. Everything outside the asterisks is spoken aloud. Narration is never spoken. Keep replies short and natural, one to three sentences plus a little action.");
   return lines.join("\n");
 }
@@ -1127,8 +1284,11 @@ function viewChat(){
   var c = S.chars.find(function(x){ return x.id === curChat; });
   if (!c) return '<div class="hdr"><h1>Chat</h1></div>';
   var list = msgs[c.id] || [];
-  var h = '<div class="hdr"><button class="back" onclick="nav(\'chats\')">' + ICO.back + '</button><h1>' + esc(c.name) + '</h1>' +
-    '<button class="gear" onclick="openChar(\'' + c.id + '\')">' + ICO.user + '</button></div>';
+  var p = personaFor(c.id);
+  var h = '<div class="hdr sticky"><button class="back" onclick="nav(\'chats\')">' + ICO.back + '</button>' +
+    '<h1 onclick="openChar(\'' + c.id + '\')">' + esc(c.name) + '</h1>' +
+    '<button class="pbtn" onclick="openPersonaPick()">' + ICO.mask + '<span>' + esc(p ? p.name : "You") + '</span></button></div>';
+  h += '<div style="height:64px"></div>';
   h += '<div id="msgs">';
   list.forEach(function(m, i){ h += bubbleHTML(c, m, i); });
   if (busy && !typingNow) h += '<div class="typing">' + esc(c.name) + ' is typing…</div>';
@@ -1239,7 +1399,7 @@ async function reply(c){
   var hist = (msgs[c.id] || []).filter(function(m){ return !m.edit; }).slice(-12).map(function(m){
     return { role: m.r === "u" ? "user" : "assistant", content: m.content };
   });
-  var payload = [{ role:"system", content: sysPrompt(c) }].concat(hist);
+  var payload = [{ role:"system", content: sysPrompt(c, personaFor(c.id)) }].concat(hist);
   try{
     var out = await chatCall(payload);
     var i = (msgs[c.id] = msgs[c.id] || []).length;
@@ -1962,7 +2122,7 @@ function viewSet(){
   h += '<button class="btn ghost wide" onclick="backup()">Download backup</button>';
   h += '<button class="btn ghost wide" style="margin-top:8px" onclick="document.getElementById(\'rf\').click()">Restore backup</button>';
   h += '<input id="rf" type="file" accept="application/json" style="display:none" onchange="restore(this)">';
-  h += '<div class="note">Version ' + VERSION + '. Characters: ' + S.chars.length + '. Chats: ' + S.chats.length + '.</div>';
+  h += '<div class="note">Version ' + VERSION + '. Characters: ' + S.chars.length + '. Chats: ' + S.chats.length + '. Personas: ' + S.personas.length + '.</div>';
   h += '</div>';
   return h;
 }
@@ -1973,7 +2133,7 @@ function saveModels(){
   save(); toast("Models saved");
 }
 function backup(){
-  var data = { chars:S.chars, chats:S.chats, msgs:msgs, chatModel:S.chatModel, imgModel:S.imgModel, v:VERSION };
+  var data = { chars:S.chars, chats:S.chats, msgs:msgs, personas:S.personas, chatModel:S.chatModel, imgModel:S.imgModel, v:VERSION };
   var b = new Blob([JSON.stringify(data)], { type:"application/json" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(b);
@@ -1990,8 +2150,10 @@ function restore(inp){
       var seen = {};
       S.chars.forEach(function(c){ seen[c.id] = 1; });
       S.chats.forEach(function(c){ seen[c.id] = 1; });
+      S.personas.forEach(function(p){ seen[p.id] = 1; });
       (o.chars || []).forEach(function(c){ if (c.id && !seen[c.id]) S.chars.push(c); });
       (o.chats || []).forEach(function(c){ if (c.id && !seen[c.id]) S.chats.push(c); });
+      (o.personas || []).forEach(function(p){ if (p.id && !seen[p.id]) S.personas.push(p); });
       if (o.msgs && typeof o.msgs === "object"){
         Object.keys(o.msgs).forEach(function(k){
           if (!msgs[k] || !msgs[k].length) msgs[k] = o.msgs[k];
@@ -2011,6 +2173,7 @@ window.addEventListener("pagehide", save);
 (async function boot(){
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(e){}
   await mergeMirror();
+  reconcileChats();
   render();
 })();
 </script>
