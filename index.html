@@ -278,7 +278,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.25.2";
+var VERSION = "1.25.3";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -1166,10 +1166,10 @@ function delPersona(id){
 
 function openPersonaPick(){
   var s = document.getElementById("sheet");
-  var rows = '<div class="row" onclick="setPersona(\'\')"><div class="av ph hatch"></div>' +
+  var rows = '<div class="row" data-pid="" onclick="setPersona(\'\')"><div class="av ph hatch"></div>' +
     '<div class="mid"><div class="nm">Just you</div><div class="pv">No persona</div></div></div>';
   rows += S.personas.map(function(p){
-    return '<div class="row" onclick="setPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
+    return '<div class="row" data-pid="' + p.id + '" onclick="setPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
       '<div class="mid"><div class="nm">' + esc(p.name) + '</div><div class="pv">' + esc(p.character || (p.age ? p.age + " years old" : "")) + '</div></div>' +
       '<button class="act" onclick="event.stopPropagation();editPersona(\'' + p.id + '\')">' + ICO.pen + '</button></div>';
   }).join("");
@@ -1181,13 +1181,18 @@ function openPersonaPick(){
   hydrate(s);
 }
 
-function setPersona(id){
+function setPersona(id, keep){
   var ch = S.chats.find(function(x){ return x.id === curChat; });
   if (!ch) return;
   if (id) ch.personaId = id; else delete ch.personaId;
   save();
-  closeSheet();
-  renderKeep();
+  var rows = document.querySelectorAll("#sheet .row[data-pid]");
+  for (var i = 0; i < rows.length; i++){
+    if (rows[i].getAttribute("data-pid") === id) rows[i].classList.add("sel");
+    else rows[i].classList.remove("sel");
+  }
+  if (keep) renderKeep();
+  else closeSheet();
 }
 
 /* ============ chats ============ */
@@ -1235,12 +1240,12 @@ function openChatSet(id){
   if (view === "chat"){
     var rows = S.personas.map(function(p){
       var on = ch.personaId === p.id ? " sel" : "";
-      return '<div class="row' + on + '" onclick="setPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
+      return '<div class="row' + on + '" data-pid="' + p.id + '" onclick="setPersona(\'' + p.id + '\',1)"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
         '<div class="mid"><div class="nm">' + esc(p.name) + '</div><div class="pv">' + esc(p.character || "") + '</div></div>' +
         '<button class="act" onclick="event.stopPropagation();editPersona(\'' + p.id + '\')">' + ICO.pen + '</button></div>';
     }).join("");
     extra = '<div class="stitle">Play as</div>' +
-      (rows || '<div class="note" style="margin:0 0 10px">No personas yet. Make them under Characters.</div>') + rows;
+      (rows || '<div class="note" style="margin:0 0 4px">No personas yet. Make them under Characters.</div>');
   }
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
