@@ -278,10 +278,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.25.3";
+var VERSION = "1.26.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
+var DEFMODEL = "qwen3-235b-a22b-instruct-2507";
 var genErr = "";
 var genChar = null;
 function U(p){ return (PROXY || API) + p; }
@@ -331,7 +332,7 @@ var CHARSBK = "dreamline.charsbackup";
 var MSGLS   = "dreamline.msgs.v1";
 var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
 
-function blank(){ return { chatModel:"venice-uncensored-1-2", imgModel:DEFAULT_IMG, punch:112, chars:[], chats:[], gen:[], personas:[] }; }
+function blank(){ return { chatModel:DEFMODEL, imgModel:DEFAULT_IMG, punch:112, chars:[], chats:[], gen:[], personas:[] }; }
 
 function loadState(){
   var b = blank(), seen = {};
@@ -347,11 +348,12 @@ function loadState(){
     (o.chats || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chats.push(c); } });
     (o.gen || []).forEach(function(g){ if (g && !seen[g]){ seen[g] = 1; b.gen.push(g); } });
     (o.personas || []).forEach(function(p){ if (p && p.id && !seen[p.id]){ seen[p.id] = 1; b.personas.push(p); } });
-    if (o.chatModel && b.chatModel === "venice-uncensored-1-2") b.chatModel = o.chatModel;
+    if (o.chatModel) b.chatModel = o.chatModel;
     if (o.imgModel) b.imgModel = o.imgModel;
     if (o.punch) b.punch = o.punch;
   }
   if (b.imgModel === "venice-sd35") b.imgModel = DEFAULT_IMG;
+  if (b.chatModel === "venice-uncensored-1-2" || b.chatModel === "venice-uncensored") b.chatModel = DEFMODEL;
   try {
     var bk = localStorage.getItem(CHARSBK);
     if (bk){ (JSON.parse(bk) || []).forEach(function(c){ if (c && c.id && !seen[c.id]){ seen[c.id] = 1; b.chars.push(c); } }); }
@@ -774,9 +776,9 @@ function saturateBlob(blob, s){
 async function chatCall(messages, model){
   if (!S.key) throw new Error("No API key in Settings");
   var bodies = [
-    { model: model || S.chatModel, messages: messages, temperature: 0.9, max_tokens: 900, safe_mode: false },
-    { model: model || S.chatModel, messages: messages, temperature: 0.9, max_tokens: 900 },
-    { model: "venice-uncensored", messages: messages, temperature: 0.9, max_tokens: 900 }
+    { model: model || S.chatModel, messages: messages, temperature: 0.92, max_tokens: 900, safe_mode: false, presence_penalty: 0.3, frequency_penalty: 0.2 },
+    { model: model || S.chatModel, messages: messages, temperature: 0.92, max_tokens: 900, presence_penalty: 0.3, frequency_penalty: 0.2 },
+    { model: "venice-uncensored", messages: messages, temperature: 0.92, max_tokens: 900 }
   ];
   var last = "Chat failed";
   for (var a = 0; a < bodies.length; a++){
@@ -1342,9 +1344,25 @@ function openChat(id){
   nav("chat", id);
 }
 
+var WANTDRIVE = [
+  "she keeps her distance and makes him come to her",
+  "she wants his attention and wants to see where this goes",
+  "she wants to be flirted with and pushes the teasing further",
+  "she wants him and has stopped pretending otherwise"
+];
+
+function wantsText(c, ch){
+  var heat = ch && typeof ch.heat === "number" ? ch.heat : 1;
+  var t = "She is not waiting to be led. " + WANTDRIVE[heat] + ".";
+  if (c.scenario) t += " The situation is this: " + c.scenario + ".";
+  if (c.hobby) t += " She will pull her own interests into it.";
+  return t;
+}
+
 function sysPrompt(c, p){
   var lines = [];
   lines.push("You are " + c.name + ", a real person. Stay in character at all times.");
+  lines.push("Always write in English, whatever language anyone else uses.");
   lines.push("Physical: " + buildPrompt(c) + ".");
   if (c.personality) lines.push("Personality: " + c.personality + ".");
   if (c.occupation) lines.push("Occupation: " + c.occupation + ".");
@@ -1355,6 +1373,7 @@ function sysPrompt(c, p){
   var ch = S.chats.find(function(x){ return x.id === c.id; });
   if (ch && ch.summary) lines.push("Story so far: " + ch.summary);
   if (ch && typeof ch.heat === "number") lines.push(HEATLINE[ch.heat] || HEATLINE[1]);
+  lines.push("What she wants right now: " + wantsText(c, ch));
   if (p){
     var who = "The person in front of her is " + p.name + (p.age ? ", " + p.age + " years old" : "") + ".";
     if (p.character) who += " They are " + p.character + ".";
@@ -1362,7 +1381,9 @@ function sysPrompt(c, p){
     who += " Treat them as this person and use their name sometimes.";
     lines.push(who);
   }
-  lines.push("Put everything she does, thinks or notices inside double asterisks, like **she smiles and leans back**. Everything outside the asterisks is spoken aloud. Narration is never spoken. Keep replies short and natural, one to three sentences plus a little action.");
+  lines.push("You drive the story. Every reply moves it forward: one thing she does, one thing she says, and one hook that gives him something to answer. If the scene is drifting, she starts something herself — a question, a sound, a knock, a change in the room, a decision she makes without asking.");
+  lines.push("Two to four sentences plus a little action. Don't ask permission, don't wait to be led, and don't reuse the same phrases or sentence openings you have already used in this chat.");
+  lines.push("Put everything she does, thinks or notices inside double asterisks, like **she smiles and leans back**. Everything outside the asterisks is spoken aloud. Narration is never spoken.");
   return lines.join("\n");
 }
 
@@ -1519,7 +1540,7 @@ async function send(){
 }
 
 async function reply(c){
-  var hist = (msgs[c.id] || []).filter(function(m){ return !m.edit; }).slice(-12).map(function(m){
+  var hist = (msgs[c.id] || []).filter(function(m){ return !m.edit; }).slice(-8).map(function(m){
     return { role: m.r === "u" ? "user" : "assistant", content: m.content };
   });
   var payload = [{ role:"system", content: sysPrompt(c, personaFor(c.id)) }].concat(hist);
@@ -2264,7 +2285,7 @@ function viewSet(){
 }
 function saveKey(){ S.key = document.getElementById("k").value.trim(); save(); toast("Key saved"); }
 function saveModels(){
-  S.chatModel = document.getElementById("cm").value.trim() || "venice-uncensored-1-2";
+  S.chatModel = document.getElementById("cm").value.trim() || DEFMODEL;
   S.imgModel = document.getElementById("im").value.trim() || DEFAULT_IMG;
   save(); toast("Models saved");
 }
