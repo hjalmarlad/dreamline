@@ -304,7 +304,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.27.1";
+var VERSION = "1.27.2";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -2429,7 +2429,7 @@ function viewGen(){
 
   h += '<div class="sec2">Custom prompt</div>';
   h += '<div class="gpwrap"><textarea id="gp" rows="3" placeholder="Extra detail for this image" oninput="GP=this.value">' + esc(GP) + '</textarea></div>';
-  h += '<div class="gpnote">Mention a cock in here and it belongs to him — forearm length, far thicker than her wrist, and she is the one taking it.</div>';
+  h += '<div class="gpnote">Mention a cock in here and the shot flips to first person from his eyes — his, not hers, short and far thicker than her wrist, and she is the one taking it.</div>';
 
   if (S.gen.length){
     h += '<div class="sec2" style="padding:20px 14px 9px">Recent</div><div class="gal">';
@@ -2503,10 +2503,11 @@ function delGen(id){
   renderKeep();
 }
 
-/* His, not hers. Any prompt that mentions a cock gets the same note, and which
+/* His, not hers. Short on length, heavy on girth, first person camera, and which
    hole she is taking it in follows the pose. */
 var COCK_RE = /\bcocks?\b/i;
-var COCK_LEAD = "a man with her, his cock unrealistically enormous, as long as her whole forearm and far thicker than her wrist, her fingers do not meet around it, veins standing out";
+var POV = "first person view from his eyes, camera at his eyeline looking down over her, her body filling the frame, her face turned up toward the lens";
+var COCK_LEAD = "a man with her, his cock not especially long but enormously thick, far thicker than her wrist, her fingers do not meet around it, heavy and veined, too thick to take easily";
 var COCK_USE = {
   mouth: "she is taking it in her mouth, jaw stretched wide around it",
   pussy: "he is inside her pussy, stretched wide around it",
@@ -2522,8 +2523,11 @@ function cockTarget(hint){
 
 function withCock(p, hint){
   if (!COCK_RE.test(p)) return p;
-  if (/forearm/i.test(p)) return p;
-  return p + ", " + COCK_LEAD + ", " + COCK_USE[cockTarget(hint)];
+  var out = String(p).replace(/,\s*three quarter view/gi, "");
+  var bits = [];
+  if (!/first person|point of view|\bpov\b/i.test(out)) bits.push(POV);
+  if (!/thicker than her wrist|fingers do not meet/i.test(out)) bits.push(COCK_LEAD + ", " + COCK_USE[cockTarget(hint)]);
+  return out + (bits.length ? ", " + bits.join(", ") : "");
 }
 
 function composeGen(){
