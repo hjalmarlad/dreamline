@@ -303,7 +303,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.26.6";
+var VERSION = "1.26.7";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -2110,6 +2110,17 @@ function savePers(){
   });
   closeSheet();
   renderKeep();
+}
+
+function closeSheet(){
+  var s = document.getElementById("sheet");
+  s.classList.remove("on");
+  s.innerHTML = "";
+  sheetUrls = revokeList(sheetUrls);
+  if (view === "create" && st === 4) renderKeep();
+  if (view === "cset") renderKeep();
+  if (view === "gen") renderKeep();
+  if (view === "chats" || view === "chat" || view === "explore") renderKeep();
 }
 
 var EPICKS = [];
