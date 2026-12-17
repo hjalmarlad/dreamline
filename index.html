@@ -259,6 +259,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .secrow .sec2{padding:0}
 .gpwrap{padding:0 14px}
 .gpwrap textarea{min-height:88px;border-radius:12px}
+.gpnote{padding:7px 14px 0;color:var(--dim2);font-size:11.5px;line-height:1.45}
 .gcta{position:fixed;left:14px;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:39}
 .gcta .grow{display:flex;gap:8px}
 .gcta .cnt{flex:none;padding:0 14px;border-radius:12px;background:rgba(18,14,17,.92);border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:700;backdrop-filter:blur(8px);white-space:nowrap}
@@ -303,7 +304,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.26.7";
+var VERSION = "1.27.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -1065,7 +1066,7 @@ function viewChars(){
   h += '<div class="cgrid2">';
   S.chars.forEach(function(c){
     h += '<div class="ccard" onclick="openChar(\'' + c.id + '\')">' +
-      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
+      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
       '<button class="icobtn del" onclick="event.stopPropagation();delChar(\'' + c.id + '\')">' + ICO.trash + '</button>' +
       '<button class="icobtn pen" onclick="event.stopPropagation();editChar(\'' + c.id + '\')">' + ICO.pen + '</button>' +
       '<div class="nm">' + esc(c.name) + '</div>' +
@@ -1411,7 +1412,7 @@ function openPersonaPick(){
   var rows = '<div class="row" data-pid="" onclick="setPersona(\'\')"><div class="av ph hatch"></div>' +
     '<div class="mid"><div class="nm">Just you</div><div class="pv">No persona</div></div></div>';
   rows += S.personas.map(function(p){
-    return '<div class="row" data-pid="' + p.id + '" onclick="setPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '></div>' +
+    return '<div class="row" data-pid="' + p.id + '" onclick="setPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
       '<div class="mid"><div class="nm">' + esc(p.name) + '</div><div class="pv">' + esc(p.character || (p.age ? p.age + " years old" : "")) + '</div></div>' +
       '<button class="act" onclick="event.stopPropagation();editPersona(\'' + p.id + '\')">' + ICO.pen + '</button></div>';
   }).join("");
@@ -1855,7 +1856,7 @@ async function sceneShot(){
     ]);
     desc = String(desc).replace(/\*+/g, "").replace(/^["'\s]+|["'\s]+$/g, "").split("\n")[0];
     var dressed = mentionsClothes(desc);
-    var id = await renderFor(c, buildPrompt(c, { skipClothes: dressed }) + ", " + desc);
+    var id = await renderFor(c, withCock(buildPrompt(c, { skipClothes: dressed }) + ", " + desc));
     push(c.id, { r:"a", content:"**snaps a photo of this**", imgId: id });
     c.gallery = c.gallery || [];
     c.gallery.unshift(id);
@@ -2298,20 +2299,50 @@ var GP = "";
 
 var SLOT_OPTS = {
   pose: [
-    "Standing, weight on one hip",
-    "Sitting cross-legged",
-    "Kneeling upright",
-    "Leaning against a wall",
-    "Walking toward the camera",
-    "Looking over her shoulder",
-    "Lying on her back, propped on elbows",
-    "Sitting on the floor, knees up",
-    "Stretching, arms above her head",
-    "Perched on the edge of a table",
-    "Turning away, glancing back",
-    "Close-up, face and shoulders",
-    "Full body, standing straight",
-    "Reclining, one arm behind her head"
+    "Arched back, hands in her own hair, chest pushed out",
+    "Hands behind her back, chest forward, chin up",
+    "Twisting at the waist, looking back at her own hip",
+    "Pulling her top up over her chest",
+    "Thumb hooked in her waistband, pulling it down",
+    "Underwear pulled aside, fingers holding it",
+    "Bra strap off one shoulder, cup pulled down",
+    "On tiptoe, arms stretched overhead, body long",
+    "Lying on her back, back arched off the surface, one arm above her head",
+    "Lying on her front, propped on her elbows, ankles crossed in the air",
+    "Lying on her front, hips lifted, legs together",
+    "On her side, one leg drawn up, head resting on her arm",
+    "Hanging off the edge of the bed, hair down toward the floor",
+    "Sitting with her legs spread, one arm behind her",
+    "Sitting on the floor, knees wide, leaning back on her hands",
+    "Sitting on a low stool, knees apart, leaning forward on her elbows",
+    "Crouched low, knees wide, one hand on the floor",
+    "Kneeling, thighs wide apart, hands on her thighs",
+    "Kneeling upright, back arched, hands behind her head",
+    "Kneeling, leaning back on her hands, chest pushed forward",
+    "Squatting over him, hands on his chest",
+    "On her knees between his legs, looking up",
+    "On all fours, back arched, looking back over her shoulder",
+    "On all fours, head down, hips high",
+    "Bent at the waist, looking back between her legs",
+    "Bent over the edge of the bed, forearms down, hips raised",
+    "Bent over a table, cheek against the surface",
+    "Bent over the back of a sofa, hands gripping the cushions",
+    "Standing bent over, hands on her ankles",
+    "Against the wall, lifted, legs round his waist",
+    "Pinned against the wall, one leg hooked over his hip",
+    "Lying on her back, knees up and wide apart",
+    "Lying on her back, legs over his shoulders",
+    "Lying on her back, one knee raised, hand between her thighs",
+    "Legs up in the air, ankles crossed, hips tilted",
+    "Prone on the bed, hips raised on a pillow",
+    "Spooned from behind, one leg lifted over his",
+    "Straddling him, sitting upright, hands on his chest",
+    "Straddling him, leaning down over him, hair falling",
+    "Riding, reversed, looking back over her shoulder",
+    "Sitting on his lap facing him, legs wrapped round his waist",
+    "Sitting on his lap, back to his chest, his hands on her hips",
+    "Leaning back against his chest, hips rolled forward",
+    "Rolling onto her hip, one leg draped over his"
   ],
   outfit: [
     "White shirt, black pencil skirt",
@@ -2327,7 +2358,11 @@ var SLOT_OPTS = {
     "Leather jacket over a band tee",
     "Unbuttoned flannel over a tank",
     "Cocktail dress with a high slit",
-    "Nothing but a bedsheet"
+    "Nothing but a bedsheet",
+    "Matching bra and knickers",
+    "Thong and a cropped tee",
+    "Just a man's shirt",
+    "Nothing at all"
   ],
   scene: [
     "Sunlit bedroom",
@@ -2343,7 +2378,10 @@ var SLOT_OPTS = {
     "Dim crowded bar",
     "Back seat of a car",
     "Balcony at night",
-    "Studio, seamless backdrop"
+    "Studio, seamless backdrop",
+    "Living room floor, clothes kicked aside",
+    "Up against a hallway wall",
+    "Tangle of white sheets"
   ]
 };
 
@@ -2391,6 +2429,7 @@ function viewGen(){
 
   h += '<div class="sec2">Custom prompt</div>';
   h += '<div class="gpwrap"><textarea id="gp" rows="3" placeholder="Extra detail for this image" oninput="GP=this.value">' + esc(GP) + '</textarea></div>';
+  h += '<div class="gpnote">Mention a cock in here and he is always built like her forearm.</div>';
 
   if (S.gen.length){
     h += '<div class="sec2" style="padding:20px 14px 9px">Recent</div><div class="gal">';
@@ -2464,6 +2503,16 @@ function delGen(id){
   renderKeep();
 }
 
+/* Any prompt that mentions a cock gets the same size note, every time. */
+var COCK_RE = /\bcocks?\b/i;
+var COCK_SIZE = "his cock is unrealistically enormous, as long and as thick as her whole forearm, heavy and veined, far too big for her";
+
+function withCock(p){
+  if (!COCK_RE.test(p)) return p;
+  if (/forearm/i.test(p)) return p;
+  return p + ", " + COCK_SIZE;
+}
+
 function composeGen(){
   var c = genChar ? S.chars.find(function(x){ return x.id === genChar; }) : null;
   var p = [];
@@ -2473,7 +2522,7 @@ function composeGen(){
   if (genSlots.pose) p.push(genSlots.pose);
   if (genSlots.scene) p.push("in " + genSlots.scene);
   if (GP.trim()) p.push(GP.trim());
-  return p.join(", ");
+  return withCock(p.join(", "));
 }
 
 async function doGen(){
