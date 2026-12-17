@@ -304,7 +304,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.27.0";
+var VERSION = "1.27.1";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -1066,7 +1066,7 @@ function viewChars(){
   h += '<div class="cgrid2">';
   S.chars.forEach(function(c){
     h += '<div class="ccard" onclick="openChar(\'' + c.id + '\')">' +
-      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
+      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
       '<button class="icobtn del" onclick="event.stopPropagation();delChar(\'' + c.id + '\')">' + ICO.trash + '</button>' +
       '<button class="icobtn pen" onclick="event.stopPropagation();editChar(\'' + c.id + '\')">' + ICO.pen + '</button>' +
       '<div class="nm">' + esc(c.name) + '</div>' +
@@ -1856,7 +1856,7 @@ async function sceneShot(){
     ]);
     desc = String(desc).replace(/\*+/g, "").replace(/^["'\s]+|["'\s]+$/g, "").split("\n")[0];
     var dressed = mentionsClothes(desc);
-    var id = await renderFor(c, withCock(buildPrompt(c, { skipClothes: dressed }) + ", " + desc));
+    var id = await renderFor(c, withCock(buildPrompt(c, { skipClothes: dressed }) + ", " + desc, desc));
     push(c.id, { r:"a", content:"**snaps a photo of this**", imgId: id });
     c.gallery = c.gallery || [];
     c.gallery.unshift(id);
@@ -2046,7 +2046,7 @@ function summary(){
   }
   var h = '<h2>' + esc(D.name || "Her") + (D.age ? ", " + esc(D.age) : "") + '</h2>';
   h += '<p class="hint">Change the cards and re-render, or open Edit portrait below.</p>';
-  h += '<div class="portrait' + (rendering ? " busy" : "") + '"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '></div>' +
+  h += '<div class="portrait' + (rendering ? " busy" : "") + '"><div class="ph" ' + (D.imgId ? 'data-img="' + D.imgId + '"' : '') + '"></div>' +
        (rendering ? '<div class="loader"><div class="glow"></div><div class="stars">' + stars + '</div><div class="lcap">Rendering</div></div>' : '') + '</div>';
   if (!D.imgId){
     h += '<div class="errline">No portrait yet.' + (genErr ? "\n" + esc(genErr) : "") + '</div>';
@@ -2429,7 +2429,7 @@ function viewGen(){
 
   h += '<div class="sec2">Custom prompt</div>';
   h += '<div class="gpwrap"><textarea id="gp" rows="3" placeholder="Extra detail for this image" oninput="GP=this.value">' + esc(GP) + '</textarea></div>';
-  h += '<div class="gpnote">Mention a cock in here and he is always built like her forearm.</div>';
+  h += '<div class="gpnote">Mention a cock in here and it belongs to him — forearm length, far thicker than her wrist, and she is the one taking it.</div>';
 
   if (S.gen.length){
     h += '<div class="sec2" style="padding:20px 14px 9px">Recent</div><div class="gal">';
@@ -2503,14 +2503,27 @@ function delGen(id){
   renderKeep();
 }
 
-/* Any prompt that mentions a cock gets the same size note, every time. */
+/* His, not hers. Any prompt that mentions a cock gets the same note, and which
+   hole she is taking it in follows the pose. */
 var COCK_RE = /\bcocks?\b/i;
-var COCK_SIZE = "his cock is unrealistically enormous, as long and as thick as her whole forearm, heavy and veined, far too big for her";
+var COCK_LEAD = "a man with her, his cock unrealistically enormous, as long as her whole forearm and far thicker than her wrist, her fingers do not meet around it, veins standing out";
+var COCK_USE = {
+  mouth: "she is taking it in her mouth, jaw stretched wide around it",
+  pussy: "he is inside her pussy, stretched wide around it",
+  ass:   "he is inside her ass, stretched wide around it"
+};
 
-function withCock(p){
+function cockTarget(hint){
+  var p = String(hint || "").toLowerCase();
+  if (/between his legs|in her mouth|sucking|blowjob/.test(p)) return "mouth";
+  if (/all fours|prone|bent|spoon|from behind|hips high|over the back of|over the edge|over a table/.test(p)) return "ass";
+  return "pussy";
+}
+
+function withCock(p, hint){
   if (!COCK_RE.test(p)) return p;
   if (/forearm/i.test(p)) return p;
-  return p + ", " + COCK_SIZE;
+  return p + ", " + COCK_LEAD + ", " + COCK_USE[cockTarget(hint)];
 }
 
 function composeGen(){
@@ -2522,7 +2535,7 @@ function composeGen(){
   if (genSlots.pose) p.push(genSlots.pose);
   if (genSlots.scene) p.push("in " + genSlots.scene);
   if (GP.trim()) p.push(GP.trim());
-  return withCock(p.join(", "));
+  return withCock(p.join(", "), genSlots.pose + " " + GP);
 }
 
 async function doGen(){
