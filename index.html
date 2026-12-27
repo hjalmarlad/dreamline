@@ -156,6 +156,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #speak .spk{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:20px;background:var(--card2);border:1px solid rgba(163,45,84,.6);font-size:12.5px;font-weight:650;flex:none;color:var(--txt)}
 #speak .spk .av{width:25px;height:25px;border-radius:50%;background-size:cover;background-position:center top;background-color:var(--card);flex:none}
 #speak .spk .ico{width:13px;height:13px;color:var(--acc2)}
+/* speaker chooser popup */
+#pick{position:fixed;inset:0;z-index:66;display:none}
+#pick.on{display:block}
+#pick .bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#pick .box{position:absolute;left:16px;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));background:#1d1519;border:1px solid var(--line);border-radius:16px;padding:12px;max-height:56vh;overflow-y:auto;box-shadow:0 12px 44px rgba(0,0,0,.66)}
+#pick .ttl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--dim2);padding:2px 4px 9px}
+#pick .opt{display:flex;align-items:center;gap:11px;padding:10px 6px;border-radius:11px;border-bottom:1px solid rgba(59,48,54,.7)}
+#pick .opt:last-child{border-bottom:0}
+#pick .opt:active{background:var(--card2)}
+#pick .opt .av{width:38px;height:38px;border-radius:50%;flex:none;background-size:cover;background-position:center top;background-color:var(--card)}
+#pick .opt .nm{flex:1;min-width:0;font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pick .opt .ico{width:15px;height:15px;color:var(--acc2);flex:none}
+#pick .can{width:100%;margin-top:10px;padding:11px;border-radius:11px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:650;color:var(--dim)}
 .steps{display:flex;gap:6px;padding:0 14px 7px}
 .steps button{flex:1;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--dim2)}
 .steps button.done{color:var(--dim);background:var(--card2)}
@@ -315,11 +328,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="app"></div>
 <div id="tabs"></div>
 <div id="sheet"></div>
+<div id="pick"></div>
 <div id="viewer"></div>
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.34.0";
+var VERSION = "1.35.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -581,7 +595,7 @@ var STYLEIMG = {
   "Bob":"style-bob", "Braid":"style-braid"
 };
 
-var appUrls = [], sheetUrls = [], viewerUrls = [];
+var appUrls = [], sheetUrls = [], viewerUrls = [], pickUrls = [];
 function revokeList(a){ a.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); return []; }
 
 function hydrate(root, bucket){
@@ -872,12 +886,14 @@ var PD = null;
 var CSID = null;
 var pickFor = null;
 var typingName = "";
+var PICK = null;
 
 function nav(v, id){
   var was = view;
   if ((was === "cset" || was === "cview") && v !== was) save();
   if (v === "create" && D && D.id) D = null;
   if (v === "gen"){ genChar = null; resetGen(); }
+  closePick();
   view = v;
   curChat = id || null;
   render();
@@ -1544,6 +1560,7 @@ function delChat(id){
   delete msgs[id];
   delete drafts[id];
   if (pickFor === id) pickFor = null;
+  if (PICK && PICK.id === id) closePick();
   save();
   render();
   toast("Chat deleted");
@@ -1945,7 +1962,7 @@ function viewChat(){
     var castAll = [c].concat(others);
     h += '<div id="speak"><span class="lbl">Who answers</span>' + castAll.map(function(o){
       return '<button class="spk" onclick="answer(\'' + c.id + '\',\'' + o.id + '\')">' +
-        '<div class="av' + (o.imgId ? '' : ' hatch') + '"' + (o.imgId ? ' data-img="' + o.imgId + '"' : '') + '></div>' +
+        '<div class="av' + (o.imgId ? '' : ' hatch') + '"' + (o.imgId ? ' data-img="' + o.imgId + '"' : '') + '"></div>' +
         esc(o.name) + ICO.send + '</button>';
     }).join("") + '</div>';
   }
@@ -2075,29 +2092,48 @@ async function answer(id, who){
 }
 
 /* ---- play ahead ---- */
-function aheadOpen(id, i){
-  var c = S.chars.find(function(x){ return x.id === id; });
-  if (!c || busy) return;
-  var ch = S.chats.find(function(x){ return x.id === id; });
-  var cast = chatCast(ch);
-  if (cast.length < 2) return aheadGo(id, c.id);
-  var s = document.getElementById("sheet");
-  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan mini"><div class="grab"></div>' +
-    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Who speaks next</h3><div class="sub2">Carry the scene on from here.</div>' +
-    cast.map(function(o){
-      return '<div class="row" onclick="aheadPick(\'' + id + '\',\'' + o.id + '\')">' +
-        '<div class="av ph' + (o.imgId ? '' : ' hatch') + '"' + (o.imgId ? ' data-img="' + o.imgId + '"' : '') + '></div>' +
-        '<div class="mid"><div class="nm">' + esc(o.name) + '</div><div class="pv">' + esc(o.relationship || "") + '</div></div>' +
-        '<div class="act ahead">' + ICO.ahead + '</div></div>';
-    }).join("") + '</div>';
-  s.classList.add("on");
-  hydrate(s, sheetUrls);
+function closePick(){
+  var el = document.getElementById("pick");
+  if (!el) return;
+  el.classList.remove("on");
+  el.innerHTML = "";
+  pickUrls = revokeList(pickUrls);
+  PICK = null;
 }
 
-function aheadPick(id, who){
-  closeSheet();
-  aheadGo(id, who);
+/* Decided from the chat's own cast list, not from what resolves, so a chooser
+   can't be skipped by a lookup that comes back short. */
+function aheadOpen(id, i){
+  var chatId = id || curChat;
+  var c = S.chars.find(function(x){ return x.id === chatId; });
+  if (!c || busy) return;
+  var ch = S.chats.find(function(x){ return x.id === chatId; }) || { id: chatId, cast: [] };
+  var listed = (ch.cast || []).filter(function(x){
+    return S.chars.some(function(y){ return y.id === x; });
+  });
+  if (!listed.length) return aheadGo(chatId, c.id);
+
+  PICK = { id: chatId, i: i };
+  var roster = [c].concat(listed.map(function(x){
+    return S.chars.find(function(y){ return y.id === x; });
+  }).filter(Boolean));
+  var el = document.getElementById("pick");
+  el.innerHTML = '<div class="bg" onclick="closePick()"></div><div class="box">' +
+    '<div class="ttl">Who speaks next</div>' +
+    roster.map(function(o){
+      return '<div class="opt" onclick="aheadPick(\'' + o.id + '\')">' +
+        '<div class="av' + (o.imgId ? '' : ' hatch') + '"' + (o.imgId ? ' data-img="' + o.imgId + '"' : '') + '></div>' +
+        '<div class="nm">' + esc(o.name) + '</div>' + ICO.ahead + '</div>';
+    }).join("") +
+    '<button class="can" onclick="closePick()">Cancel</button></div>';
+  el.classList.add("on");
+  hydrate(el, pickUrls);
+}
+
+function aheadPick(who){
+  var p = PICK;
+  closePick();
+  if (p) aheadGo(p.id, who);
 }
 
 async function aheadGo(id, who){
