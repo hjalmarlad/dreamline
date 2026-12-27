@@ -317,7 +317,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.32.0";
+var VERSION = "1.33.0";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -371,7 +371,7 @@ var CHARSBK = "dreamline.charsbackup";
 var MSGLS   = "dreamline.msgs.v1";
 var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
 
-function blank(){ return { chatModel:DEFMODEL, imgModel:DEFAULT_IMG, punch:112, chars:[], chats:[], gen:[], personas:[] }; }
+function blank(){ return { chatModel:DEFMODEL, imgModel:DEFAULT_IMG, punch:112, defaultPersona:"", chars:[], chats:[], gen:[], personas:[] }; }
 
 function loadState(){
   var b = blank(), seen = {};
@@ -390,6 +390,7 @@ function loadState(){
     if (o.chatModel) b.chatModel = o.chatModel;
     if (o.imgModel) b.imgModel = o.imgModel;
     if (o.punch) b.punch = o.punch;
+    if (o.defaultPersona) b.defaultPersona = o.defaultPersona;
   }
   if (b.imgModel === "venice-sd35") b.imgModel = DEFAULT_IMG;
   if (b.chatModel === "venice-uncensored-1-2" || b.chatModel === "venice-uncensored") b.chatModel = DEFMODEL;
@@ -484,7 +485,7 @@ function save(){
   var ok = true;
   try { localStorage.setItem(MSGLS, JSON.stringify(msgs)); }
   catch(e){ ok = false; }
-  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, chars:S.chars, chats:S.chats, gen:S.gen, personas:S.personas})); }
+  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, defaultPersona:S.defaultPersona, chars:S.chars, chats:S.chats, gen:S.gen, personas:S.personas})); }
   catch(e){ ok = false; }
   try { localStorage.setItem(CHARSBK, JSON.stringify(S.chars)); } catch(e){}
   try { localStorage.setItem(KEYLS, S.key); } catch(e){}
@@ -563,7 +564,7 @@ function toast(m){
 var EXTS = [".jpg",".jpeg",".png",".webp"];
 var ETHIMG = {
   "Caucasian":"eth-caucasian", "Latino":"eth-latino", "Black":"eth-black",
-  "Asian":"eth-asian", "Arab":"eth-arab"
+  "Asian":"eth-asia", "Arab":"eth-arab"
 };
 var FIGIMG = {
   "Skinny":"figure-skinny", "Athletic":"figure-athletic",
@@ -1422,6 +1423,13 @@ function savePersona(){
     PD.id = uid();
     S.personas.unshift(PD);
   }
+  /* A persona created from inside a chat becomes that chat's persona straight away,
+     so you never have to go and pick it twice. */
+  var target = CSID || curChat;
+  if (target){
+    var tch = S.chats.find(function(x){ return x.id === target; });
+    if (tch && !tch.personaId) tch.personaId = PD.id;
+  }
   save();
   closeSheet();
   renderKeep();
@@ -1433,32 +1441,39 @@ function delPersona(id){
   if (p && p.imgId) imgDel(p.imgId);
   S.personas = S.personas.filter(function(x){ return x.id !== id; });
   S.chats.forEach(function(c){ if (c.personaId === id) delete c.personaId; });
+  if (S.defaultPersona === id) delete S.defaultPersona;
   save();
   closeSheet();
   renderKeep();
   toast("Persona deleted");
 }
 
+/* ---- per chat ---- */
 function openPersonaPick(){
+  var chatId = CSID || curChat;
+  var ch = S.chats.find(function(x){ return x.id === chatId; });
   var s = document.getElementById("sheet");
-  var rows = '<div class="row" data-pid="" onclick="setPersona(\'\')"><div class="av ph hatch"></div>' +
-    '<div class="mid"><div class="nm">Just you</div><div class="pv">No persona</div></div></div>';
+  var rows = '<div class="row' + (ch && ch.personaId ? "" : " sel") + '" data-pid="" onclick="setPersona(\'\')"><div class="av ph hatch"></div>' +
+    '<div class="mid"><div class="nm">Just you</div><div class="pv">No persona in this chat</div></div></div>';
   rows += S.personas.map(function(p){
-    return '<div class="row" data-pid="' + p.id + '" onclick="setPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
+    var on = ch && ch.personaId === p.id ? " sel" : "";
+    return '<div class="row' + on + '" data-pid="' + p.id + '" onclick="setPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
       '<div class="mid"><div class="nm">' + esc(p.name) + '</div><div class="pv">' + esc(p.character || (p.age ? p.age + " years old" : "")) + '</div></div>' +
       '<button class="act" onclick="event.stopPropagation();editPersona(\'' + p.id + '\')">' + ICO.pen + '</button></div>';
   }).join("");
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
-    '<h3>Play as</h3><div class="sub2">Only this chat is affected.</div>' + rows +
+    '<h3>Play as</h3><div class="sub2">Only this chat is affected, and it stays set.</div>' + rows +
     '<div style="padding:12px 0 0"><button class="btn ghost wide" onclick="newPersona()">' + 'Create persona' + '</button></div></div>';
   s.classList.add("on");
   hydrate(s, sheetUrls);
 }
 
+/* Works from the chat header sheet or the chat list, because it reads CSID first. */
 function setPersona(id, keep){
-  var ch = S.chats.find(function(x){ return x.id === curChat; });
-  if (!ch) return;
+  var chatId = CSID || curChat;
+  var ch = S.chats.find(function(x){ return x.id === chatId; });
+  if (!ch) return toast("Open a chat first");
   if (id) ch.personaId = id; else delete ch.personaId;
   save();
   var rows = document.querySelectorAll("#sheet .row[data-pid]");
@@ -1466,8 +1481,38 @@ function setPersona(id, keep){
     if (rows[i].getAttribute("data-pid") === id) rows[i].classList.add("sel");
     else rows[i].classList.remove("sel");
   }
-  if (keep) renderKeep();
-  else closeSheet();
+  renderKeep();
+  if (!keep) closeSheet();
+}
+
+/* ---- default ---- */
+function openDefaultPick(){
+  var s = document.getElementById("sheet");
+  var rows = '<div class="row' + (S.defaultPersona ? "" : " sel") + '" onclick="setDefaultPersona(\'\')"><div class="av ph hatch"></div>' +
+    '<div class="mid"><div class="nm">Nobody</div><div class="pv">New chats start without a persona</div></div></div>';
+  rows += S.personas.map(function(p){
+    var on = S.defaultPersona === p.id ? " sel" : "";
+    return '<div class="row' + on + '" onclick="setDefaultPersona(\'' + p.id + '\')"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
+      '<div class="mid"><div class="nm">' + esc(p.name) + '</div><div class="pv">' + esc(p.character || (p.age ? p.age + " years old" : "")) + '</div></div></div>';
+  }).join("");
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Default persona</h3><div class="sub2">Used for every new chat and every chat with nothing set.</div>' +
+    (S.personas.length ? rows : '<p class="note">No personas yet. Make one under Characters.</p>') + '</div>';
+  s.classList.add("on");
+  hydrate(s, sheetUrls);
+}
+
+function setDefaultPersona(id){
+  if (id) S.defaultPersona = id; else delete S.defaultPersona;
+  var dp = personaById(id);
+  S.chats.forEach(function(ch){
+    if (!ch.personaId && id) ch.personaId = id;
+  });
+  save();
+  closeSheet();
+  renderKeep();
+  toast(dp ? "Default persona: " + dp.name : "No default persona");
 }
 
 /* ============ chats ============ */
@@ -1477,9 +1522,10 @@ function viewChats(){
   if (!S.chats.length) return h + '<div class="empty"><h2>No chats</h2><p>Open a character from Characters or Explore.</p></div>';
   S.chats.forEach(function(c){
     var last = (msgs[c.id] || []).slice(-1)[0];
+    var pr = c.personaId ? personaById(c.personaId) : null;
     h += '<div class="crow" onclick="openChat(\'' + c.id + '\')"><div class="av ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
       '<div class="mid"><div class="nm">' + esc(c.name) + (c.cast && c.cast.length ? ' <span class="plus">+' + c.cast.length + '</span>' : '') + '</div>' +
-      '<div class="pv">' + esc(last ? last.content : (c.greeting || "")) + '</div></div>' +
+      '<div class="pv">' + (pr ? 'as ' + esc(pr.name) + ' · ' : '') + esc(last ? last.content : (c.greeting || "")) + '</div></div>' +
       '<button class="act" onclick="event.stopPropagation();openChatSet(\'' + c.id + '\')">' + ICO.pen + '</button>' +
       '<button class="act del" onclick="event.stopPropagation();delChat(\'' + c.id + '\')">' + ICO.trash + '</button></div>';
   });
@@ -1535,17 +1581,15 @@ function openChatSet(id){
   if (!ch) return;
   var heat = typeof ch.heat === "number" ? ch.heat : 1;
   var s = document.getElementById("sheet");
-  var extra = "";
-  if (view === "chat"){
-    var rows = S.personas.map(function(p){
-      var on = ch.personaId === p.id ? " sel" : "";
-      return '<div class="row' + on + '" data-pid="' + p.id + '" onclick="setPersona(\'' + p.id + '\',1)"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
-        '<div class="mid"><div class="nm">' + esc(p.name) + '</div><div class="pv">' + esc(p.character || "") + '</div></div>' +
-        '<button class="act" onclick="event.stopPropagation();editPersona(\'' + p.id + '\')">' + ICO.pen + '</button></div>';
-    }).join("");
-    extra = '<div class="stitle">Play as</div>' +
-      (rows || '<div class="note" style="margin:0 0 4px">No personas yet. Make them under Characters.</div>');
-  }
+  var active = ch.personaId ? personaById(ch.personaId) : null;
+  var rows = '<div class="row' + (ch.personaId ? "" : " sel") + '" data-pid="" onclick="setPersona(\'\',1)"><div class="av ph hatch"></div>' +
+    '<div class="mid"><div class="nm">Just you</div><div class="pv">No persona in this chat</div></div></div>';
+  rows += S.personas.map(function(p){
+    var on = ch.personaId === p.id ? " sel" : "";
+    return '<div class="row' + on + '" data-pid="' + p.id + '" onclick="setPersona(\'' + p.id + '\',1)"><div class="av ph" ' + (p.imgId ? 'data-img="' + p.imgId + '"' : '') + '"></div>' +
+      '<div class="mid"><div class="nm">' + esc(p.name) + '</div><div class="pv">' + esc(p.character || "") + '</div></div>' +
+      '<button class="act" onclick="event.stopPropagation();editPersona(\'' + p.id + '\')">' + ICO.pen + '</button></div>';
+  }).join("");
   var castIds = [ch.id].concat(ch.cast || []);
   var castRows = castIds.map(function(cid){
     var cc = S.chars.find(function(x){ return x.id === cid; });
@@ -1558,6 +1602,10 @@ function openChatSet(id){
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
     '<h3>' + esc(ch.name) + '</h3><div class="sub2">Story controls for this chat only.</div>' +
+    '<div class="stitle">Who you are</div>' +
+    '<div class="note" style="margin:0 0 6px">' + (active ? 'Playing as ' + esc(active.name) + '. This sticks to the chat until you change it.' : 'No persona set. She will talk to you as yourself.') + '</div>' +
+    (rows || '<div class="note">No personas yet.</div>') +
+    '<button class="btn ghost wide" style="margin-top:10px" onclick="newPersona()">Create persona</button>' +
     '<div class="stitle">Summary</div>' +
     '<div class="field"><textarea id="csum" rows="4" placeholder="What has happened so far" oninput="saveSummary(this.value)">' + esc(ch.summary || "") + '</textarea></div>' +
     '<button class="btn ghost wide" id="sumbtn" onclick="summariseChat()">Summarise from chat</button>' +
@@ -1565,7 +1613,6 @@ function openChatSet(id){
     '<p class="heatlab" id="heatlab">' + HEATNAME[heat] + '</p>' +
     '<input id="heat" type="range" min="0" max="3" step="1" value="' + heat + '" oninput="setHeat(this.value)">' +
     '<div class="note">Indifferent, normal, teasing, hungry. Shapes how forward she is.</div>' +
-    extra +
     '<div class="stitle">Cast</div>' + castRows +
     '<button class="btn ghost wide" style="margin-top:10px" onclick="openAddCast()">Add another character</button>' +
     '<div class="stitle">Story setup</div>' +
@@ -1573,7 +1620,7 @@ function openChatSet(id){
     '<div class="note">Everybody in the scene reads this. The more specific the relationships, the better they hold the story.</div>' +
     '<div class="stitle">Reset</div>' +
     '<button class="btn ghost wide" onclick="resetChat()">Reset chat</button>' +
-    '<div class="note">Clears every message here and starts again from her greeting. The chat stays in your list.</div>' +
+    '<div class="note">Clears every message here and starts again from her greeting. The persona stays.</div>' +
     '</div>';
   s.classList.add("on");
   hydrate(s, sheetUrls);
@@ -1743,6 +1790,9 @@ function openChat(id){
   }
   var ch = S.chats.find(function(x){ return x.id === id; });
   if (ch && !ch.cast) ch.cast = [];
+  /* Repair a persona that has been deleted, then fall back to the default. */
+  if (ch && ch.personaId && !personaById(ch.personaId)){ delete ch.personaId; fresh = true; }
+  if (ch && !ch.personaId && S.defaultPersona && personaById(S.defaultPersona)){ ch.personaId = S.defaultPersona; fresh = true; }
   if (!msgs[id].length && c.greeting){
     msgs[id].push({ r:"a", who: c.id, content: c.greeting });
     fresh = true;
@@ -1892,7 +1942,7 @@ function viewChat(){
     var castAll = [c].concat(others);
     h += '<div id="speak"><span class="lbl">Who answers</span>' + castAll.map(function(o){
       return '<button class="spk" onclick="answer(\'' + c.id + '\',\'' + o.id + '\')">' +
-        '<div class="av' + (o.imgId ? '' : ' hatch') + '"' + (o.imgId ? ' data-img="' + o.imgId + '"' : '') + '></div>' +
+        '<div class="av' + (o.imgId ? '' : ' hatch') + '"' + (o.imgId ? ' data-img="' + o.imgId + '"' : '') + '"></div>' +
         esc(o.name) + ICO.send + '</button>';
     }).join("") + '</div>';
   }
@@ -2899,12 +2949,16 @@ async function doGen(){
 
 /* ============ settings ============ */
 function viewSet(){
+  var dp = S.defaultPersona ? personaById(S.defaultPersona) : null;
   var h = '<div class="hdr"><button class="back" onclick="nav(\'home\')">' + ICO.back + '</button><h1>Settings</h1></div><div class="pg">';
   h += '<div class="field"><label>Venice API key</label><input id="k" type="password" value="' + esc(S.key) + '" placeholder="sk-…"></div>';
   h += '<button class="btn wide" onclick="saveKey()">Save key</button>';
   h += '<div class="field" style="margin-top:18px"><label>Chat model</label><input id="cm" value="' + esc(S.chatModel) + '"></div>';
   h += '<div class="field"><label>Image model</label><input id="im" value="' + esc(S.imgModel) + '"></div>';
   h += '<button class="btn ghost wide" onclick="saveModels()">Save models</button>';
+  h += '<div class="sec">Persona</div>';
+  h += '<button class="btn ghost wide" onclick="openDefaultPick()">' + (dp ? 'Default: ' + esc(dp.name) : 'Choose a default persona') + '</button>';
+  h += '<div class="note">New chats start with this persona already set, and any chat with nothing set falls back to it. Per-chat choices in chat Settings override it.</div>';
   h += '<div class="field" style="margin-top:18px"><label>Reference colour</label><input id="pc" type="range" min="100" max="150" step="2" value="' + (S.punch || 112) + '" oninput="setPunch(this.value)" onchange="savePunch()"></div>';
   h += '<div class="note">Boosts the preview cards only, never the renders. If the originals look washed out everywhere, re-export them as sRGB.</div>';
   h += '<div class="sec">Data</div>';
@@ -2922,7 +2976,7 @@ function saveModels(){
   save(); toast("Models saved");
 }
 function backup(){
-  var data = { chars:S.chars, chats:S.chats, msgs:msgs, personas:S.personas, chatModel:S.chatModel, imgModel:S.imgModel, v:VERSION };
+  var data = { chars:S.chars, chats:S.chats, msgs:msgs, personas:S.personas, chatModel:S.chatModel, imgModel:S.imgModel, defaultPersona:S.defaultPersona, v:VERSION };
   var b = new Blob([JSON.stringify(data)], { type:"application/json" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(b);
@@ -2948,6 +3002,7 @@ function restore(inp){
           if (!msgs[k] || !msgs[k].length) msgs[k] = o.msgs[k];
         });
       }
+      if (o.defaultPersona) S.defaultPersona = o.defaultPersona;
       save(); render(); toast("Restored");
     }catch(e){ toast("Bad file"); }
   };
