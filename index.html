@@ -333,7 +333,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.35.0";
+var VERSION = "1.35.1";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -388,7 +388,7 @@ var CHARSBK = "dreamline.charsbackup";
 var MSGLS   = "dreamline.msgs.v1";
 var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
 
-function blank(){ return { chatModel:DEFMODEL, imgModel:DEFAULT_IMG, punch:112, defaultPersona:"", chars:[], chats:[], gen:[], personas:[] }; }
+function blank(){ return { chatModel:DEFMODEL, imgModel:DEFAULT_IMG, punch:112, defaultPersona:"", lastChat:"", chars:[], chats:[], gen:[], personas:[] }; }
 
 function loadState(){
   var b = blank(), seen = {};
@@ -408,6 +408,7 @@ function loadState(){
     if (o.imgModel) b.imgModel = o.imgModel;
     if (o.punch) b.punch = o.punch;
     if (o.defaultPersona) b.defaultPersona = o.defaultPersona;
+    if (o.lastChat) b.lastChat = o.lastChat;
   }
   if (b.imgModel === "venice-sd35") b.imgModel = DEFAULT_IMG;
   if (b.chatModel === "venice-uncensored-1-2" || b.chatModel === "venice-uncensored") b.chatModel = DEFMODEL;
@@ -502,7 +503,7 @@ function save(){
   var ok = true;
   try { localStorage.setItem(MSGLS, JSON.stringify(msgs)); }
   catch(e){ ok = false; }
-  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, defaultPersona:S.defaultPersona, chars:S.chars, chats:S.chats, gen:S.gen, personas:S.personas})); }
+  try { localStorage.setItem(LS, JSON.stringify({chatModel:S.chatModel, imgModel:S.imgModel, punch:S.punch, defaultPersona:S.defaultPersona, lastChat:S.lastChat, chars:S.chars, chats:S.chats, gen:S.gen, personas:S.personas})); }
   catch(e){ ok = false; }
   try { localStorage.setItem(CHARSBK, JSON.stringify(S.chars)); } catch(e){}
   try { localStorage.setItem(KEYLS, S.key); } catch(e){}
@@ -896,6 +897,7 @@ function nav(v, id){
   closePick();
   view = v;
   curChat = id || null;
+  if (v === "chat" && id) S.lastChat = id;
   render();
   if (v !== "chat") window.scrollTo(0, 0);
 }
@@ -1018,7 +1020,7 @@ function viewExplore(){
   EXPLORE.forEach(function(t){
     var have = S.chars.find(function(x){ return x.from === t.slug; });
     h += '<div class="ccard" onclick="openExplore(\'' + t.slug + '\')">' +
-      '<div class="ph' + (have && have.imgId ? '' : ' hatch') + '" ' + (have && have.imgId ? 'data-img="' + have.imgId + '"' : '') + '></div>' +
+      '<div class="ph' + (have && have.imgId ? '' : ' hatch') + '" ' + (have && have.imgId ? 'data-img="' + have.imgId + '"' : '') + '"></div>' +
       '<button class="icobtn pen" onclick="event.stopPropagation();openExplore(\'' + t.slug + '\')">' + ICO.pen + '</button>' +
       '<div class="nm">' + esc(t.name) + ', ' + t.age + '</div>' +
       '<div class="mt"><span>' + esc(t.rel) + '</span><span>' + esc(t.tags) + '</span></div>' +
@@ -1110,7 +1112,7 @@ function viewChars(){
   h += '<div class="cgrid2">';
   S.chars.forEach(function(c){
     h += '<div class="ccard" onclick="openChar(\'' + c.id + '\')">' +
-      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
+      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
       '<button class="icobtn del" onclick="event.stopPropagation();delChar(\'' + c.id + '\')">' + ICO.trash + '</button>' +
       '<button class="icobtn pen" onclick="event.stopPropagation();editChar(\'' + c.id + '\')">' + ICO.pen + '</button>' +
       '<div class="nm">' + esc(c.name) + '</div>' +
@@ -1365,6 +1367,19 @@ function personaFor(chatId){
   return ch && ch.personaId ? personaById(ch.personaId) : null;
 }
 
+/* The chat a persona or cast change belongs to. CSID and curChat are live memory and
+   are both null after a reload, so lastChat — which is on the saved record — backs
+   them up. Whatever is returned is checked against the saved chat list. */
+function activeChatId(){
+  var cands = [CSID, curChat, S.lastChat];
+  for (var i = 0; i < cands.length; i++){
+    var id = cands[i];
+    if (!id) continue;
+    if (S.chats.some(function(x){ return x.id === id; })) return id;
+  }
+  return null;
+}
+
 function newPersona(){
   PD = { id: "", name:"", age:"", character:"", appearance:"", imgId:"" };
   openPersonaSheet();
@@ -1444,7 +1459,7 @@ function savePersona(){
   }
   /* A persona created from inside a chat becomes that chat's persona straight away,
      so you never have to go and pick it twice. */
-  var target = CSID || curChat;
+  var target = activeChatId();
   if (target){
     var tch = S.chats.find(function(x){ return x.id === target; });
     if (tch && !tch.personaId) tch.personaId = PD.id;
@@ -1469,7 +1484,7 @@ function delPersona(id){
 
 /* ---- per chat ---- */
 function openPersonaPick(){
-  var chatId = CSID || curChat;
+  var chatId = activeChatId();
   var ch = S.chats.find(function(x){ return x.id === chatId; });
   var s = document.getElementById("sheet");
   var rows = '<div class="row' + (ch && ch.personaId ? "" : " sel") + '" data-pid="" onclick="setPersona(\'\')"><div class="av ph hatch"></div>' +
@@ -1488,17 +1503,26 @@ function openPersonaPick(){
   hydrate(s, sheetUrls);
 }
 
-/* Works from the chat header sheet or the chat list, because it reads CSID first. */
+/* Written straight onto the chat record, so it survives a close and a cold start.
+   Works from the chat header sheet, the chat list and the persona picker. */
 function setPersona(id, keep){
-  var chatId = CSID || curChat;
+  var chatId = activeChatId();
   var ch = S.chats.find(function(x){ return x.id === chatId; });
   if (!ch) return toast("Open a chat first");
   if (id) ch.personaId = id; else delete ch.personaId;
+  S.lastChat = chatId;
   save();
   var rows = document.querySelectorAll("#sheet .row[data-pid]");
   for (var i = 0; i < rows.length; i++){
     if (rows[i].getAttribute("data-pid") === id) rows[i].classList.add("sel");
     else rows[i].classList.remove("sel");
+  }
+  var note = document.getElementById("playas");
+  if (note){
+    var p = id ? personaById(id) : null;
+    note.textContent = p
+      ? "Playing as " + p.name + ". This sticks to the chat until you change it."
+      : "No persona set. She will talk to you as yourself.";
   }
   renderKeep();
   if (!keep) closeSheet();
@@ -1559,6 +1583,7 @@ function delChat(id){
   S.chats = S.chats.filter(function(x){ return x.id !== id; });
   delete msgs[id];
   delete drafts[id];
+  if (S.lastChat === id) delete S.lastChat;
   if (pickFor === id) pickFor = null;
   if (PICK && PICK.id === id) closePick();
   save();
@@ -1599,6 +1624,7 @@ function openChatSet(id){
   CSID = id;
   var ch = S.chats.find(function(x){ return x.id === id; });
   if (!ch) return;
+  if (!ch.cast) ch.cast = [];
   var heat = typeof ch.heat === "number" ? ch.heat : 1;
   var s = document.getElementById("sheet");
   var active = ch.personaId ? personaById(ch.personaId) : null;
@@ -1623,7 +1649,7 @@ function openChatSet(id){
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
     '<h3>' + esc(ch.name) + '</h3><div class="sub2">Story controls for this chat only.</div>' +
     '<div class="stitle">Who you are</div>' +
-    '<div class="note" style="margin:0 0 6px">' + (active ? 'Playing as ' + esc(active.name) + '. This sticks to the chat until you change it.' : 'No persona set. She will talk to you as yourself.') + '</div>' +
+    '<div class="note" id="playas" style="margin:0 0 6px">' + (active ? 'Playing as ' + esc(active.name) + '. This sticks to the chat until you change it.' : 'No persona set. She will talk to you as yourself.') + '</div>' +
     (rows || '<div class="note">No personas yet.</div>') +
     '<button class="btn ghost wide" style="margin-top:10px" onclick="newPersona()">Create persona</button>' +
     '<div class="stitle">Summary</div>' +
@@ -1640,14 +1666,16 @@ function openChatSet(id){
     '<div class="note">Everybody in the scene reads this. The more specific the relationships, the better they hold the story.</div>' +
     '<div class="stitle">Reset</div>' +
     '<button class="btn ghost wide" onclick="resetChat()">Reset chat</button>' +
-    '<div class="note">Clears every message here and starts again from her greeting. The persona stays.</div>' +
+    '<div class="note">Clears every message here and starts again from her greeting. The persona and the cast stay.</div>' +
     '</div>';
   s.classList.add("on");
   hydrate(s, sheetUrls);
 }
 
+/* Committed to the record on the spot, so a close straight after a removal keeps it. */
 function removeCast(cid){
-  var ch = S.chats.find(function(x){ return x.id === CSID; });
+  var chatId = activeChatId();
+  var ch = S.chats.find(function(x){ return x.id === chatId; });
   if (!ch || !ch.cast) return;
   ch.cast = ch.cast.filter(function(x){ return x !== cid; });
   if (ch.bonds){
@@ -1656,13 +1684,15 @@ function removeCast(cid){
       if (ch.bonds[k] && ch.bonds[k].rels) delete ch.bonds[k].rels[cid];
     });
   }
+  S.lastChat = chatId;
   save();
-  openChatSet(CSID);
+  openChatSet(chatId);
   renderKeep();
 }
 
 function openAddCast(){
-  var ch = S.chats.find(function(x){ return x.id === CSID; });
+  var chatId = activeChatId();
+  var ch = S.chats.find(function(x){ return x.id === chatId; });
   if (!ch) return;
   var inChat = [ch.id].concat(ch.cast || []);
   var pool = S.chars.filter(function(c){ return inChat.indexOf(c.id) < 0; });
@@ -1681,7 +1711,8 @@ function openAddCast(){
 }
 
 function bondForm(cid){
-  var ch = S.chats.find(function(x){ return x.id === CSID; });
+  var chatId = activeChatId();
+  var ch = S.chats.find(function(x){ return x.id === chatId; });
   var nc = S.chars.find(function(x){ return x.id === cid; });
   if (!ch || !nc) return;
   var others = [ch.id].concat(ch.cast || []).map(function(id){
@@ -1704,8 +1735,10 @@ function bondForm(cid){
   hydrate(s, sheetUrls);
 }
 
+/* Written to the record here and now, not held in memory until the next message. */
 function saveCast(cid){
-  var ch = S.chats.find(function(x){ return x.id === CSID; });
+  var chatId = activeChatId();
+  var ch = S.chats.find(function(x){ return x.id === chatId; });
   var nc = S.chars.find(function(x){ return x.id === cid; });
   if (!ch || !nc) return;
   ch.cast = ch.cast || [];
@@ -1722,6 +1755,7 @@ function saveCast(cid){
   ch.bonds[cid] = b;
   var sh = document.getElementById("bd-shared");
   if (sh) ch.bond = sh.value.trim();
+  S.lastChat = chatId;
   save();
   closeSheet();
   renderKeep();
@@ -1729,14 +1763,14 @@ function saveCast(cid){
 }
 
 function saveBond(v){
-  var ch = S.chats.find(function(x){ return x.id === CSID; });
+  var ch = S.chats.find(function(x){ return x.id === activeChatId(); });
   if (!ch) return;
   ch.bond = v;
   save();
 }
 
 function resetChat(){
-  var id = CSID;
+  var id = activeChatId();
   var ch = S.chats.find(function(x){ return x.id === id; });
   if (!ch) return;
   if (!confirm("Reset the chat with " + ch.name + "? Every message goes.")) return;
@@ -1809,8 +1843,9 @@ function openChat(id){
     fresh = true;
   }
   var ch = S.chats.find(function(x){ return x.id === id; });
+  /* Both of these live on the record. Hydrate them on the way in so a cold start
+     opens with the persona and the extra characters exactly as they were left. */
   if (ch && !ch.cast) ch.cast = [];
-  /* Repair a persona that has been deleted, then fall back to the default. */
   if (ch && ch.personaId && !personaById(ch.personaId)){ delete ch.personaId; fresh = true; }
   if (ch && !ch.personaId && S.defaultPersona && personaById(S.defaultPersona)){ ch.personaId = S.defaultPersona; fresh = true; }
   if (!msgs[id].length && c.greeting){
@@ -1819,7 +1854,8 @@ function openChat(id){
   }
   if (!c.seed){ c.seed = newSeed(); fresh = true; }
   if (pickFor && pickFor !== id) pickFor = null;
-  if (fresh) save();
+  S.lastChat = id;
+  save();
   nav("chat", id);
 }
 
@@ -2122,7 +2158,7 @@ function aheadOpen(id, i){
     '<div class="ttl">Who speaks next</div>' +
     roster.map(function(o){
       return '<div class="opt" onclick="aheadPick(\'' + o.id + '\')">' +
-        '<div class="av' + (o.imgId ? '' : ' hatch') + '"' + (o.imgId ? ' data-img="' + o.imgId + '"' : '') + '></div>' +
+        '<div class="av' + (o.imgId ? '' : ' hatch') + '"' + (o.imgId ? ' data-img="' + o.imgId + '"' : '') + '"></div>' +
         '<div class="nm">' + esc(o.name) + '</div>' + ICO.ahead + '</div>';
     }).join("") +
     '<button class="can" onclick="closePick()">Cancel</button></div>';
@@ -3098,6 +3134,12 @@ window.addEventListener("pagehide", save);
   catch(e){}
   await mergeMirror();
   reconcileChats();
+  /* Pick the last chat back up so the persona and cast setters have a target even
+     before anything is tapped after a reload. */
+  if (S.lastChat && S.chats.some(function(x){ return x.id === S.lastChat; })){
+    curChat = S.lastChat;
+    CSID = S.lastChat;
+  }
   render();
 })();
 </script>
