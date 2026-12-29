@@ -333,7 +333,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="toast"></div>
 <script>
 "use strict";
-var VERSION = "1.36.0";
+var VERSION = "1.36.1";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -1102,7 +1102,8 @@ function openExplore(slug){
 }
 
 /* Anyone already added keeps their record, but picks up the current personality text
-   so<｜begin▁of▁sentence｜>importExplore(slug){
+   so Explore edits actually reach characters already sitting in the list. */
+function importExplore(slug){
   var t = EXPLORE.find(function(x){ return x.slug === slug; });
   if (!t) return null;
   var have = S.chars.find(function(x){ return x.from === slug; });
@@ -1972,34 +1973,67 @@ function wantsText(c, ch){
   return t;
 }
 
+/* Compact version of the last few beats, so a character who has never spoken still
+   knows what she is walking into. */
+function sceneBrief(id, depth){
+  var list = (msgs[id] || []).filter(function(m){ return m.content && !m.typing; }).slice(-(depth || 6));
+  return list.map(function(m){
+    var nm = m.r === "u" ? "Him" : ((m.who && (S.chars.find(function(x){ return x.id === m.who; }) || {}).name) || "Her");
+    return nm + ": " + String(m.content).replace(/\*+/g, "").replace(/\s+/g, " ").slice(0, 220);
+  }).join("\n");
+}
+
+function spokeBefore(id, whoId){
+  return (msgs[id] || []).some(function(m){ return m.r === "a" && m.who === whoId; });
+}
+
+/* Built entirely from the speaker's point of view. Whoever is answering is the "you"
+   of this prompt, and everybody else is a name in the room — including the character
+   who opened the chat. */
 function sysPrompt(c, p, chatId){
   var ch = S.chats.find(function(x){ return x.id === (chatId || c.id); });
   var all = chatCast(ch);
   var others = all.filter(function(x){ return x.id !== c.id; });
+  var names = others.map(function(o){ return o.name; }).join(", ");
   var lines = [];
-  lines.push("You are " + c.name + ", a real person. Stay in character at all times.");
+
+  if (others.length){
+    lines.push("You are " + c.name + ". " + c.name + " is the one speaking in this reply — not " + names + ". Write " + c.name + "'s turn and nobody else's.");
+  } else {
+    lines.push("You are " + c.name + ", a real person. Stay in character at all times.");
+  }
   lines.push("Always write in English, whatever language anyone else uses.");
   lines.push("Physical: " + buildPrompt(c) + ".");
   if (c.desc) lines.push("Scene: " + c.desc);
+
+  var b = (ch && ch.bonds && ch.bonds[c.id]) || {};
+  var relYou = b.you || c.relationship;
+  if (relYou) lines.push("To the person you are talking to, you are: " + relYou + ".");
+
   if (others.length){
-    lines.push("Who else is in this scene, alongside you and the person you are talking to:");
+    lines.push("Everyone in the room: " + [c.name].concat(others.map(function(o){ return o.name; })).join(", ") + ". You are " + c.name + ". Write only your own actions, thoughts and speech — no lines and no asterisk actions for " + names + ", and do not decide what they do next. They answer in their own turns.");
+    lines.push("How you stand with each of them:");
     others.forEach(function(o){
-      var b = (ch.bonds && ch.bonds[o.id]) || {};
-      var bits = [o.name + (o.age ? ", " + o.age : "")];
+      var mine = bondOf(ch, c.id, o.id);
+      var bits = [o.name];
+      if (o.age) bits.push(o.age);
       if (o.occupation) bits.push(o.occupation);
-      var rel = b.you || o.relationship;
-      if (rel) bits.push("with the person here: " + rel);
-      all.forEach(function(m){
-        if (m.id === o.id || m.id === c.id) return;
-        var pb = bondOf(ch, o.id, m.id);
-        if (pb) bits.push("with " + m.name + ": " + pb);
-      });
-      if (o.id !== c.id && c.id !== ch.id) bits.push("with you: " + (bondOf(ch, c.id, o.id) || "see below"));
+      var rel = mine || o.relationship || "";
+      if (rel) bits.push("with you: " + rel);
+      if (o.id === ch.id) bits.push("the one who was already here");
       if (o.personality) bits.push("character: " + o.personality);
       lines.push("- " + bits.join(" — "));
     });
     if (ch.bond) lines.push("How you all fit together: " + ch.bond);
+    var brief = sceneBrief(ch.id, 6);
+    if (brief) lines.push("What has just been going on:\n" + brief);
+    if (!spokeBefore(ch.id, c.id)){
+      lines.push("You have not spoken yet in this scene. Come into it now, in your own voice, reacting to what is in front of you.");
+    } else {
+      lines.push("Pick up from the last thing said. React as " + c.name + " would, in your own voice, not in anyone else's.");
+    }
   }
+
   if (c.personality) lines.push("Personality: " + c.personality + ".");
   if (c.occupation) lines.push("Occupation: " + c.occupation + ".");
   if (c.relationship) lines.push("Relationship: " + c.relationship + ".");
@@ -2009,6 +2043,7 @@ function sysPrompt(c, p, chatId){
   if (ch && ch.summary) lines.push("Story so far: " + ch.summary);
   if (ch && typeof ch.heat === "number") lines.push(HEATLINE[ch.heat] || HEATLINE[1]);
   lines.push("What she wants right now: " + wantsText(c, ch));
+
   if (p){
     var who = "The person in front of her is " + p.name + (p.age ? ", " + p.age + " years old" : "") + ".";
     if (p.character) who += " They are " + p.character + ".";
@@ -2016,10 +2051,9 @@ function sysPrompt(c, p, chatId){
     who += " Treat them as this person and use their name sometimes.";
     lines.push(who);
   }
+
   lines.push("You drive the story. Every reply moves it forward: one thing she does, one thing she says, and one hook that gives him something to answer. If the scene is drifting, she starts something herself — a question, a sound, a knock, a change in the room, a decision she makes without asking.");
-  if (others.length){
-    lines.push("You are one of several people in this room. Write only " + c.name + "'s actions, thoughts and speech. Do not write lines or asterisk actions for " + others.map(function(o){ return o.name; }).join(", ") + ", and do not narrate what they decide. They answer in their own turns. You can react to what they have just done.");
-  }
+  lines.push("Open on an action or a line of speech, not on somebody's name.");
   lines.push("Two to four sentences plus a little action. Don't ask permission, don't wait to be led, and don't reuse the same phrases or sentence openings you have already used in this chat.");
   lines.push("Put everything she does, thinks or notices inside double asterisks, like **she smiles and leans back**. Everything outside the asterisks is spoken aloud. Narration is never spoken.");
   return lines.join("\n");
@@ -2286,14 +2320,36 @@ async function reply(c, who, cont){
   var ch = S.chats.find(function(x){ return x.id === c.id; });
   var multi = !!(ch && castIdsFor(ch).length);
   var sp = (who && S.chars.find(function(x){ return x.id === who; })) || c;
-  var hist = (msgs[c.id] || []).filter(function(m){ return !m.edit; }).slice(-8).map(function(m){
+  var others = chatCast(ch).filter(function(x){ return x.id !== sp.id; });
+  var names = others.map(function(o){ return o.name; }).join(", ");
+  var depth = multi ? 12 : 8;
+
+  var hist = (msgs[c.id] || []).filter(function(m){ return !m.edit; }).slice(-depth).map(function(m){
     var nm = m.r === "a" && m.who ? ((S.chars.find(function(x){ return x.id === m.who; }) || {}).name || "") : "";
     return { role: m.r === "u" ? "user" : "assistant", content: (multi && nm ? nm + ": " : "") + m.content };
   });
+
   var payload = [{ role:"system", content: sysPrompt(sp, personaFor(c.id), c.id) }].concat(hist);
-  if (cont){
-    payload.push({ role:"user", content: "(He says nothing new. Nobody has spoken since the last line. Pick the scene up from exactly here and carry it forward.)" });
+
+  /* Name the speaker on the very last turn as well. Without this the transcript's
+     last voice wins and the model answers as whoever spoke before. */
+  if (multi){
+    var lastWho = "";
+    for (var k = (msgs[c.id] || []).length - 1; k >= 0; k--){
+      var mm = msgs[c.id][k];
+      if (mm && mm.r === "a" && mm.who && !mm.typing){ lastWho = mm.who; break; }
+    }
+    if (sp.id !== lastWho){
+      var lead = spokeBefore(c.id, sp.id)
+        ? "Pick up from there."
+        : "You have not spoken in this scene yet. Walk into it now, in your own voice.";
+      payload.push({ role:"user", content: "(" + sp.name + " answers now — " + sp.name + ", not " + names + ". " + lead + " Only " + sp.name + "'s actions and speech.)" });
+    }
   }
+  if (cont){
+    payload.push({ role:"user", content: "(He says nothing new. Nobody has spoken since the last line. Pick the scene up from exactly here and carry it forward as " + sp.name + ".)" });
+  }
+
   try{
     var out = await chatCall(payload);
     var i = (msgs[c.id] = msgs[c.id] || []).length;
@@ -3184,7 +3240,6 @@ function viewSet(){
   h += '<button class="btn ghost wide" style="margin-top:8px" onclick="document.getElementById(\'rf\').click()">Restore backup</button>';
   h += '<input id="rf" type="file" accept="application/json" style="display:none" onchange="restore(this)">';
   h += '<div class="note">Version ' + VERSION + '. Characters: ' + S.chars.length + '. Chats: ' + S.chats.length + '. Personas: ' + S.personas.length + '. Chats with a persona or cast saved: ' + bound.length + '.</div>';
-  h += '<div class="note">If that last number is above zero and a chat still opens without its persona, the binding is holding and something else is overwriting the view — tell me and I will go at it again.</div>';
   h += '</div>';
   return h;
 }
