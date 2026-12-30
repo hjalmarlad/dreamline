@@ -148,6 +148,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .cbtn.shot{background:var(--card2);color:var(--acc2);border:1px solid var(--line)}
 .cbtn.shot .ico{width:18px;height:18px}
 .cbtn.shot:disabled{opacity:.45}
+/* jump to latest */
+#jump{position:fixed;right:14px;bottom:calc(126px + env(safe-area-inset-bottom));z-index:47;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);color:var(--acc2);box-shadow:0 6px 20px rgba(0,0,0,.55);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s}
+#jump.on{opacity:1;pointer-events:auto;transform:none}
+#jump .ico{width:19px;height:19px;stroke-width:2.4}
 /* cast stack + speaker bar */
 .caststack{display:flex;flex:none;padding-left:6px}
 .caststack .cs{width:23px;height:23px;border-radius:50%;margin-left:-6px;border:1px solid var(--line);background-size:cover;background-position:center top;background-color:var(--card)}
@@ -276,7 +280,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .scard .sico{position:absolute;top:36%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--dim)}
 .scard .sico .ico{width:19px;height:19px}
 .scard .slb{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--txt);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scard .ssub{font-size:11px;color:var(--dim2);margin-top:3px}
+.scard .ssub{font-size:11px;color:var(--dim2);margin-top:3px;padding:0 3px;line-height:1.25;max-height:2.6em;overflow:hidden}
+.scard .ssub.on{color:var(--acc2);font-weight:650}
 .scard.on{border-color:var(--acc2);background:var(--card2);box-shadow:0 0 20px rgba(231,140,159,.22)}
 .scard.on .sico{color:var(--acc2);border-color:rgba(231,140,159,.55)}
 .secrow{display:flex;align-items:center;justify-content:space-between;padding:20px 14px 9px}
@@ -331,9 +336,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="pick"></div>
 <div id="viewer"></div>
 <div id="toast"></div>
+<div id="jump" onclick="jumpLatest()"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
 <script>
 "use strict";
-var VERSION = "1.36.1";
+var VERSION = "1.36.2";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -957,6 +963,23 @@ function draftIn(el){
   autosize(el);
 }
 
+/* ---- jump to latest ---- */
+function nearBottom(){
+  return (document.body.scrollHeight - window.scrollY - window.innerHeight) < 170;
+}
+function updateJump(){
+  var b = document.getElementById("jump");
+  if (!b) return;
+  if (view === "chat" && !nearBottom()) b.classList.add("on");
+  else b.classList.remove("on");
+}
+function jumpLatest(){
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  setTimeout(updateJump, 380);
+}
+window.addEventListener("scroll", updateJump, { passive: true });
+window.addEventListener("resize", updateJump);
+
 function swapPaint(){
   var old = document.getElementById("inp");
   var had = old && document.activeElement === old;
@@ -972,6 +995,7 @@ function swapPaint(){
       try { el.setSelectionRange(pos, pos); } catch(e){}
     }
   }
+  updateJump();
 }
 function render(){
   appUrls = revokeList(appUrls);
@@ -980,6 +1004,7 @@ function render(){
   hydrate();
   var el = document.getElementById("inp");
   if (el) autosize(el);
+  updateJump();
 }
 function renderKeep(){ swapPaint(); }
 
@@ -1453,7 +1478,7 @@ function openPersonaSheet(){
   s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
     '<h3>Persona</h3><div class="sub2">Who you are in the story. Separate from your characters.</div>' +
-    '<div class="pface' + (PD.imgId ? '' : ' hatch') + '" id="pface" ' + (PD.imgId ? 'data-img="' + PD.imgId + '"' : '') + '></div>' +
+    '<div class="pface' + (PD.imgId ? '' : ' hatch') + '" id="pface" ' + (PD.imgId ? 'data-img="' + PD.imgId + '"' : '') + '"></div>' +
     '<button class="btn ghost wide" id="pfbtn" onclick="genPersonaFace()">Generate portrait</button>' +
     '<div class="field" style="margin-top:16px"><label>Name</label><input id="pd-name" value="' + esc(PD.name) + '" placeholder="Their name"></div>' +
     '<div class="field"><label>Age</label><input id="pd-age" type="number" inputmode="numeric" min="13" max="99" value="' + esc(PD.age) + '" placeholder="e.g. 31"></div>' +
@@ -2177,6 +2202,7 @@ function paintBubble(id, i){
   el.innerHTML = rich(m.content) + (m.typing ? '<span class="caret"></span>' : '');
   var gap = document.body.scrollHeight - window.scrollY - window.innerHeight;
   if (gap < 280) window.scrollTo(0, document.body.scrollHeight);
+  updateJump();
 }
 
 function typeOut(id, i){
@@ -2314,6 +2340,7 @@ async function aheadGo(id, who){
   busy = false;
   renderKeep();
   window.scrollTo(0, document.body.scrollHeight);
+  updateJump();
 }
 
 async function reply(c, who, cont){
@@ -2437,6 +2464,7 @@ async function sceneShot(){
   busy = false;
   renderKeep();
   window.scrollTo(0, document.body.scrollHeight);
+  updateJump();
 }
 
 /* ============ create ============ */
@@ -3003,7 +3031,34 @@ var SLOT_OPTS = {
     "Matching bra and knickers",
     "Thong and a cropped tee",
     "Just a man's shirt",
-    "Nothing at all"
+    "Nothing at all",
+    "Micro bikini",
+    "String bikini, tied at the hip",
+    "Cotton panties and a plain vest",
+    "Cotton panties, nothing else",
+    "BDSM leather harness, strapped and buckled",
+    "Leather harness and thigh-high boots",
+    "Strappy black strap-on harness",
+    "Huge strap-on, worn and glistening",
+    "Extremely sweaty, vest clinging to her",
+    "Sweaty and naked, hair stuck to her neck",
+    "Lace bodysuit, open at the back",
+    "Latex catsuit, zipped to the throat",
+    "Corset and stockings",
+    "Fishnet bodysuit",
+    "Collar and leash, and little else",
+    "Wet white t-shirt and nothing underneath",
+    "Oversized hoodie, bare legs",
+    "Silk slip that keeps slipping",
+    "Chiffon babydoll, sheer",
+    "Push-up bra and tiny shorts",
+    "Gym kit, damp from the run",
+    "Bikini top and a sarong",
+    "Nurse costume, torn stockings",
+    "Leather skirt and a bra",
+    "Cut-off shorts and a bikini top",
+    "Crotchless panties and garter belt",
+    "Silk stockings and high heels, nothing else"
   ],
   scene: [
     "Sunlit bedroom",
@@ -3048,9 +3103,12 @@ function openGenFor(id){
 }
 
 function scard(ico, label, sub, on, click){
+  var s = on
+    ? '<span class="ssub on">' + esc(sub) + '</span>'
+    : '<span class="ssub">(' + esc(sub) + ')</span>';
   return '<button class="scard' + (on ? " on" : "") + '" onclick="' + click + '">' +
     '<span class="sico">' + ico + '</span>' +
-    '<span class="slb">' + esc(label) + '</span><span class="ssub">(' + sub + ')</span></button>';
+    '<span class="slb">' + esc(label) + '</span>' + s + '</button>';
 }
 
 function viewGen(){
@@ -3064,10 +3122,10 @@ function viewGen(){
 
   h += '<div class="sec2">Imagine</div>';
   h += '<div class="sgrid">';
-  h += scard(ICO.user, c ? c.name : "Character", "required", !!c, "openCharPick()");
-  h += scard(ICO.body, "Pose", "optional", !!genSlots.pose, "openSlot(\'pose\',\'Pose\')");
-  h += scard(ICO.hanger, "Outfit", "optional", !!genSlots.outfit, "openSlot(\'outfit\',\'Outfit\')");
-  h += scard(ICO.img, "Scene", "optional", !!genSlots.scene, "openSlot(\'scene\',\'Scene\')");
+  h += scard(ICO.user, c ? c.name : "Character", c ? c.name : "required", !!c, "openCharPick()");
+  h += scard(ICO.body, "Pose", genSlots.pose ? genSlots.pose : "optional", !!genSlots.pose, "openSlot(\'pose\',\'Pose\')");
+  h += scard(ICO.hanger, "Outfit", genSlots.outfit ? genSlots.outfit : "optional", !!genSlots.outfit, "openSlot(\'outfit\',\'Outfit\')");
+  h += scard(ICO.img, "Scene", genSlots.scene ? genSlots.scene : "optional", !!genSlots.scene, "openSlot(\'scene\',\'Scene\')");
   h += '</div>';
 
   h += '<div class="sec2">Custom prompt</div>';
@@ -3110,11 +3168,13 @@ function openCharPick(){
 }
 function pickGenChar(id){ genChar = id; closeSheet(); renderKeep(); }
 
+/* Options are addressed by position, never by their text. A label with an apostrophe
+   in it — "Just a man's shirt" — used to break the inline handler it was pasted into. */
 function openSlot(key, label){
-  var opts = SLOT_OPTS[key].map(function(raw){
+  var opts = SLOT_OPTS[key].map(function(raw, i){
     var o = slotItem(raw);
     var art = o.art ? '<svg viewBox="' + (o.vb || "0 0 100 140") + '">' + o.art + '</svg>' : '';
-    return '<div class="sopt' + (genSlots[key] === o.label ? " on" : "") + '" onclick="pickSlot(\'' + key + '\',\'' + esc(o.label) + '\')">' +
+    return '<div class="sopt' + (genSlots[key] === o.label ? " on" : "") + '" onclick="pickSlotIdx(\'' + key + '\',' + i + ')">' +
       '<div class="ph">' + art + '</div><span class="olb">' + esc(o.label) + '</span></div>';
   }).join("");
   var s = document.getElementById("sheet");
@@ -3122,11 +3182,18 @@ function openSlot(key, label){
     '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
     '<h3>' + esc(label) + '</h3><div class="sub2">Pick one, or leave it empty.</div>' +
     '<div class="optgrid">' + opts + '</div>' +
-    '<button class="btn ghost wide" onclick="pickSlot(\'' + key + '\',\'\')">Clear</button></div>';
+    '<button class="btn ghost wide" onclick="pickSlotIdx(\'' + key + '\',-1)">Clear</button></div>';
   s.classList.add("on");
 }
+function pickSlotIdx(key, i){
+  var arr = SLOT_OPTS[key] || [];
+  var raw = (i >= 0 && i < arr.length) ? arr[i] : null;
+  genSlots[key] = raw ? slotItem(raw).label : "";
+  closeSheet();
+  renderKeep();
+}
 function pickSlot(key, v){
-  genSlots[key] = v;
+  genSlots[key] = v || "";
   closeSheet();
   renderKeep();
 }
