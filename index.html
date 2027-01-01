@@ -9,7 +9,7 @@
 <title>Dreamline</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#120e11;--card:#251d21;--card2:#2f262a;--line:#3b3036;--txt:#f0e4e7;--dim:#b7a2ab;--dim2:#8b757f;--acc:#a32d54;--acc2:#e78c9f;--ubub:#4d1533;--grad:linear-gradient(180deg,#8c2247 0%,#5a1230 100%);--grad2:linear-gradient(180deg,#6f1a38 0%,#3d0d21 100%);--punch:1.12}
+:root{--bg:#120e11;--card:#251d21;--card2:#2f262a;--line:#3b3036;--txt:#f0e4e7;--dim:#b7a2ab;--dim2:#8b757f;--acc:#a32d54;--acc2:#e78c9f;--ubub:#4d1533;--grad:linear-gradient(180deg,#8c2247 0%,#5a1230 100%);--grad2:linear-gradient(180deg,#6f1a38 0%,#3d0d21 100%);--punch:1.12;--stamp:#c9627d}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top)}
 button{font-family:inherit;border:0;background:none;color:inherit;font-size:inherit;cursor:pointer}
@@ -124,6 +124,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .bub .nar{color:#a2848f;font-style:italic;font-size:.94em}
 .bub.u .nar{color:#dcb4c2}
 .bub .who{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--acc2);padding-bottom:4px}
+/* scene stamp */
+.stamp{font-size:11.5px;line-height:1.5;color:var(--stamp);padding:0 1px 8px;margin:0 0 9px;border-bottom:1px solid rgba(201,98,125,.26);white-space:normal}
+.stamp b{font-weight:800;letter-spacing:.2px}
+.stamp .stsep{color:rgba(201,98,125,.5);padding:0 1px}
+.stamp .strow{display:block}
+.bub.hasstamp{padding-top:12px}
 .brow{display:flex;align-items:flex-start;gap:8px;justify-content:flex-start;margin-bottom:3px}
 .brow.u{flex-direction:row-reverse}
 .brow .bub{margin-left:0;max-width:78%}
@@ -339,7 +345,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="jump" onclick="jumpLatest()"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
 <script>
 "use strict";
-var VERSION = "1.36.2";
+var VERSION = "1.36.3";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -393,6 +399,7 @@ var KEYLS   = "dreamline.apikey";
 var CHARSBK = "dreamline.charsbackup";
 var MSGLS   = "dreamline.msgs.v1";
 var BINDLS  = "dreamline.bind.v1";
+var PREFLS  = "dreamline.prefs.v1";
 var LEGACY  = ["dreamline.v2","dreamline.v1","dreamline","dreamlineData","dreamline.state"];
 
 function blank(){ return { chatModel:DEFMODEL, imgModel:DEFAULT_IMG, punch:112, defaultPersona:"", lastChat:"", chars:[], chats:[], gen:[], personas:[] }; }
@@ -440,6 +447,7 @@ function loadMsgs(){
           var r = { r: m.r === "u" ? "u" : "a", content: m.content };
           if (m.imgId) r.imgId = m.imgId;
           if (m.who) r.who = m.who;
+          if (m.ctx) r.ctx = m.ctx;
           clean.push(r);
         });
         if (clean.length) out[k] = clean;
@@ -453,6 +461,25 @@ var S = loadState();
 try { S.key = localStorage.getItem(KEYLS) || ""; } catch(e){ S.key = ""; }
 var msgs = loadMsgs();
 var drafts = {};
+
+/* ============ prefs ============ */
+var PREF = { stamp: true };
+try {
+  var rawPref = localStorage.getItem(PREFLS);
+  if (rawPref){
+    var pp = JSON.parse(rawPref);
+    if (pp && typeof pp === "object" && typeof pp.stamp === "boolean") PREF.stamp = pp.stamp;
+  }
+} catch(e){}
+function savePref(){
+  try { localStorage.setItem(PREFLS, JSON.stringify(PREF)); } catch(e){}
+}
+function toggleStamp(){
+  PREF.stamp = !PREF.stamp;
+  savePref();
+  renderKeep();
+  toast(PREF.stamp ? "Scene stamp on" : "Scene stamp off");
+}
 
 /* ============ bindings ============ */
 /* personaId and cast live here, on their own key, keyed by chat id. The chat record
@@ -627,6 +654,51 @@ function toast(m){
   el.classList.add("on");
   clearTimeout(toastT);
   toastT = setTimeout(function(){ el.classList.remove("on"); }, 2600);
+}
+
+/* ============ scene stamp ============ */
+/* The model writes one line at the top of a reply:
+     [[ctx]]Time: 11:40pm, late November | Weather: 4°C, rain | Clothes: ... | Mood: ...
+   It is cut out of the prose, stored on the message as a plain object, and drawn as a
+   block above the text. Storing it structured means it survives a reload and can be
+   fed back to the model as continuity, and means nothing can ever print [[ctx]] raw. */
+var CTX_OPEN = "[[ctx]]";
+var CTX_FIELDS = ["Time", "Weather", "Clothes", "Mood"];
+
+function splitCtx(text){
+  var raw = String(text == null ? "" : text);
+  var i = raw.indexOf(CTX_OPEN);
+  if (i < 0) return { ctx: null, body: raw };
+  var lineEnd = raw.indexOf("\n", i);
+  var line = lineEnd < 0 ? raw.slice(i + CTX_OPEN.length) : raw.slice(i + CTX_OPEN.length, lineEnd);
+  var body = (raw.slice(0, i) + (lineEnd < 0 ? "" : raw.slice(lineEnd + 1))).replace(/^\s+/, "");
+  var ctx = {};
+  line.split("|").forEach(function(part){
+    var c = part.indexOf(":");
+    if (c < 0) return;
+    var k = part.slice(0, c).trim().toLowerCase();
+    var v = part.slice(c + 1).trim();
+    CTX_FIELDS.forEach(function(f){
+      if (f.toLowerCase() === k && v) ctx[f] = v;
+    });
+  });
+  var any = CTX_FIELDS.some(function(f){ return !!ctx[f]; });
+  return { ctx: any ? ctx : null, body: body };
+}
+
+function ctxLine(m){
+  if (!m || !m.ctx) return "";
+  var bits = [];
+  CTX_FIELDS.forEach(function(f){
+    if (m.ctx[f]) bits.push("<b>" + f + ":</b> " + esc(m.ctx[f]));
+  });
+  return bits.join('<span class="stsep">|</span> ');
+}
+
+function stampHTML(m){
+  var line = ctxLine(m);
+  if (!line) return "";
+  return '<div class="stamp">' + line + '</div>';
 }
 
 /* ============ images ============ */
@@ -897,9 +969,9 @@ function saturateBlob(blob, s){
 async function chatCall(messages, model){
   if (!S.key) throw new Error("No API key in Settings");
   var bodies = [
-    { model: model || S.chatModel, messages: messages, temperature: 0.92, max_tokens: 900, safe_mode: false, presence_penalty: 0.3, frequency_penalty: 0.2 },
-    { model: model || S.chatModel, messages: messages, temperature: 0.92, max_tokens: 900, presence_penalty: 0.3, frequency_penalty: 0.2 },
-    { model: "venice-uncensored", messages: messages, temperature: 0.92, max_tokens: 900 }
+    { model: model || S.chatModel, messages: messages, temperature: 0.92, max_tokens: 1100, safe_mode: false, presence_penalty: 0.3, frequency_penalty: 0.2 },
+    { model: model || S.chatModel, messages: messages, temperature: 0.92, max_tokens: 1100, presence_penalty: 0.3, frequency_penalty: 0.2 },
+    { model: "venice-uncensored", messages: messages, temperature: 0.92, max_tokens: 1100 }
   ];
   var last = "Chat failed";
   for (var a = 0; a < bodies.length; a++){
@@ -1182,7 +1254,7 @@ function viewChars(){
   h += '<div class="cgrid2">';
   S.chars.forEach(function(c){
     h += '<div class="ccard" onclick="openChar(\'' + c.id + '\')">' +
-      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
+      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
       '<button class="icobtn del" onclick="event.stopPropagation();delChar(\'' + c.id + '\')">' + ICO.trash + '</button>' +
       '<button class="icobtn pen" onclick="event.stopPropagation();editChar(\'' + c.id + '\')">' + ICO.pen + '</button>' +
       '<div class="nm">' + esc(c.name) + '</div>' +
@@ -2012,6 +2084,16 @@ function spokeBefore(id, whoId){
   return (msgs[id] || []).some(function(m){ return m.r === "a" && m.who === whoId; });
 }
 
+/* What the last stamp said, so the next one keeps the clock moving forward and the
+   clothes where they were. */
+function lastCtx(id){
+  var list = msgs[id] || [];
+  for (var i = list.length - 1; i >= 0; i--){
+    if (list[i] && list[i].ctx) return list[i].ctx;
+  }
+  return null;
+}
+
 /* Built entirely from the speaker's point of view. Whoever is answering is the "you"
    of this prompt, and everybody else is a name in the room — including the character
    who opened the chat. */
@@ -2081,7 +2163,59 @@ function sysPrompt(c, p, chatId){
   lines.push("Open on an action or a line of speech, not on somebody's name.");
   lines.push("Two to four sentences plus a little action. Don't ask permission, don't wait to be led, and don't reuse the same phrases or sentence openings you have already used in this chat.");
   lines.push("Put everything she does, thinks or notices inside double asterisks, like **she smiles and leans back**. Everything outside the asterisks is spoken aloud. Narration is never spoken.");
+
+  if (PREF.stamp) lines.push(stampRules(ch, c));
   return lines.join("\n");
+}
+
+/* The scene stamp. Time and weather come from the chat seed, so the model can only
+   move them forward, never invent a different day. Clothes come from her own entry
+   and whatever the last stamp said. */
+function stampRules(ch, c){
+  var seed = (ch && ch.seed) || {};
+  var prev = ch ? lastCtx(ch.id) : null;
+  var l = [];
+  l.push("SCENE STAMP. Begin every reply with exactly one line in this form, then a line break, then the normal reply:");
+  l.push(CTX_OPEN + "Time: [clock time, day and month] | Weather: [temperature in °C and the conditions] | Clothes: [every garment she has on and the state of each] | Mood: [her arousal 0-10 and her general state]");
+  l.push("Nothing else on that line. No asterisks, no quotes, no full stop after the last value.");
+  if (seed.month || seed.hour != null){
+    l.push("The scene is set in " + (seed.month || "this month") + " at about " + (seed.hour != null ? clockStr(seed.hour) : "now") + ". Keep the month. Time only moves forward, by minutes, never backwards and never by a day in one reply.");
+  }
+  if (prev){
+    if (prev.Time) l.push("The last stamp said: " + prev.Time + ". Later than that.");
+    if (prev.Weather) l.push("Weather has been: " + prev.Weather + ". Keep it consistent unless something changes it.");
+    if (prev.Clothes) l.push("She was dressed as: " + prev.Clothes + ". Carry every garment over exactly. Only change what she actually takes off, puts on, or what genuinely slips, loosens, rides up, rucks, stretches or gets wet, and name the state — strap slipping down her arm, hem rucked to her waist, front soaked and see-through, one sleeve off. Never restock clothes she has already lost.");
+    if (prev.Mood) l.push("Her mood was: " + prev.Mood + ". Update the arousal number honestly against what has just happened.");
+  } else if (c.clothes){
+    l.push("She starts in: " + c.clothes + ". That is the opening Clothes entry, plus whatever state the scene has already put it in.");
+  }
+  l.push("Clothes must list every layer she has on, outermost first, with its condition. If she is bare, say exactly what is left on her and where it is.");
+  l.push("Mood is her horniness on a scale of 0 to 10 followed by one short phrase for her state of being, e.g. \"6, restless and pleased with herself\".");
+  l.push("Weather is in Celsius, always with the ° symbol, and should suit the month and hour.");
+  return l.join("\n");
+}
+
+function clockStr(h){
+  var n = Number(h) || 0;
+  var m = "am", hh = n % 24;
+  if (hh >= 12) m = "pm";
+  hh = hh % 12;
+  if (hh === 0) hh = 12;
+  return hh + m;
+}
+
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+/* Seeded once per chat. Stored on the chat record and never regenerated, so the
+   month and starting hour stay fixed for the life of the scene. */
+function seedScene(ch){
+  if (!ch || ch.seed) return;
+  var d = new Date();
+  ch.seed = {
+    month: MONTHS[d.getMonth()],
+    hour: Math.floor(Math.random() * 24),
+    temp: Math.round(-2 + Math.random() * 26)
+  };
 }
 
 function bthumbHTML(c, m){
@@ -2113,9 +2247,11 @@ function bubbleHTML(c, m, i){
       '<div class="er"><button onclick="cancelEdit(\'' + c.id + '\',' + i + ')">Cancel</button>' +
       '<button class="p" onclick="saveEdit(\'' + c.id + '\',' + i + ')">Save</button></div></div></div></div>';
   }
+  /* Stamps only ever appear on character turns, and only when the toggle is on. */
+  var stamp = (PREF.stamp && m.r === "a") ? stampHTML(m) : "";
   var h = '<div class="brow ' + m.r + '">' + thumb +
-    '<div class="bub ' + m.r + '" data-bid="' + i + '"' +
-    (m.typing ? ' onclick="skipType(\'' + c.id + '\',' + i + ')"' : '') + '>' + label +
+    '<div class="bub ' + m.r + (stamp ? ' hasstamp' : '') + '" data-bid="' + i + '"' +
+    (m.typing ? ' onclick="skipType(\'' + c.id + '\',' + i + ')"' : '') + '>' + label + stamp +
     rich(m.content) + (m.typing ? '<span class="caret"></span>' : '');
   if (m.imgId) h += '<div class="ph" style="aspect-ratio:3/4;margin-top:8px" data-img="' + m.imgId + '" onclick="openViewer(\'' + m.imgId + '\')"></div>';
   h += '</div></div>';
@@ -2180,7 +2316,9 @@ function saveEdit(id, i){
   var el = document.getElementById("eb" + i);
   var m = (msgs[id] || [])[i];
   if (!el || !m) return;
-  m.content = el.value;
+  var sp = splitCtx(el.value);
+  m.content = sp.body;
+  if (sp.ctx) m.ctx = sp.ctx; else delete m.ctx;
   m.edit = false;
   save();
   renderKeep();
@@ -2199,7 +2337,15 @@ function paintBubble(id, i){
   var el = document.querySelector('#msgs [data-bid="' + i + '"]');
   var m = (msgs[id] || [])[i];
   if (!el || !m || m.edit) return;
-  el.innerHTML = rich(m.content) + (m.typing ? '<span class="caret"></span>' : '');
+  var stamp = (PREF.stamp && m.r === "a") ? stampHTML(m) : "";
+  var multi = !!(S.chats.find(function(x){ return x.id === id; }) && castIdsFor(S.chats.find(function(x){ return x.id === id; })).length);
+  var label = "";
+  if (multi && m.r === "a" && m.who){
+    var sp = S.chars.find(function(x){ return x.id === m.who; });
+    if (sp) label = '<div class="who">' + esc(sp.name) + '</div>';
+  }
+  el.classList.toggle("hasstamp", !!stamp);
+  el.innerHTML = label + stamp + rich(m.content) + (m.typing ? '<span class="caret"></span>' : '');
   var gap = document.body.scrollHeight - window.scrollY - window.innerHeight;
   if (gap < 280) window.scrollTo(0, document.body.scrollHeight);
   updateJump();
@@ -2260,6 +2406,7 @@ async function send(){
   push(c.id, { r:"u", content: text });
   c.chats = (c.chats || 0) + 1;
   var ch = S.chats.find(function(x){ return x.id === c.id; });
+  if (ch) seedScene(ch);
   var multi = !!(ch && castIdsFor(ch).length);
   if (!multi){
     busy = true;
@@ -2345,15 +2492,20 @@ async function aheadGo(id, who){
 
 async function reply(c, who, cont){
   var ch = S.chats.find(function(x){ return x.id === c.id; });
+  if (ch) seedScene(ch);
   var multi = !!(ch && castIdsFor(ch).length);
   var sp = (who && S.chars.find(function(x){ return x.id === who; })) || c;
   var others = chatCast(ch).filter(function(x){ return x.id !== sp.id; });
   var names = others.map(function(o){ return o.name; }).join(", ");
   var depth = multi ? 12 : 8;
 
+  /* Stamps go into the transcript as their own line so the model can see the clock
+     and the clothes it left behind. They are stripped back out at render. */
   var hist = (msgs[c.id] || []).filter(function(m){ return !m.edit; }).slice(-depth).map(function(m){
     var nm = m.r === "a" && m.who ? ((S.chars.find(function(x){ return x.id === m.who; }) || {}).name || "") : "";
-    return { role: m.r === "u" ? "user" : "assistant", content: (multi && nm ? nm + ": " : "") + m.content };
+    var pre = "";
+    if (m.ctx) pre = CTX_OPEN + CTX_FIELDS.map(function(f){ return f + ": " + (m.ctx[f] || ""); }).join(" | ") + "\n";
+    return { role: m.r === "u" ? "user" : "assistant", content: (multi && nm ? nm + ": " : "") + pre + m.content };
   });
 
   var payload = [{ role:"system", content: sysPrompt(sp, personaFor(c.id), c.id) }].concat(hist);
@@ -2379,9 +2531,12 @@ async function reply(c, who, cont){
 
   try{
     var out = await chatCall(payload);
+    var sp2 = splitCtx(out);
     var i = (msgs[c.id] = msgs[c.id] || []).length;
     typingName = sp.name;
-    push(c.id, { r:"a", who: sp.id, content:"", full: out, typing: true });
+    var msg = { r:"a", who: sp.id, content:"", full: sp2.body, typing: true };
+    if (sp2.ctx) msg.ctx = sp2.ctx;
+    push(c.id, msg);
     renderKeep();
     await typeOut(c.id, i);
   }catch(e){
@@ -2517,7 +2672,7 @@ function cardGrid(key, arr, hex, cols, imgs){
     var hasImg = !!(imgs && imgs[v]);
     var bg = (!hasImg && hex && hex[v]) ? 'style="background-color:' + hex[v] + '"' : '';
     h += '<div class="ecard' + on + '" onclick="pick(\'' + key + '\',\'' + v + '\',this)">';
-    h += '<div class="ph' + (hasImg ? '' : ' hatch') + '" ' + (hasImg ? 'data-src="' + imgs[v] + '"' : '') + ' ' + bg + '></div>';
+    h += '<div class="ph' + (hasImg ? '' : ' hatch') + '" ' + (hasImg ? 'data-src="' + imgs[v] + '"' : '') + ' ' + bg + '"></div>';
     h += '<div class="lb">' + v + '</div><div class="ck">' + ICO.check + '</div></div>';
   });
   return h + '</div>';
@@ -3297,6 +3452,9 @@ function viewSet(){
   h += '<div class="field" style="margin-top:18px"><label>Chat model</label><input id="cm" value="' + esc(S.chatModel) + '"></div>';
   h += '<div class="field"><label>Image model</label><input id="im" value="' + esc(S.imgModel) + '"></div>';
   h += '<button class="btn ghost wide" onclick="saveModels()">Save models</button>';
+  h += '<div class="sec">Chat</div>';
+  h += '<button class="btn ghost wide" onclick="toggleStamp()">' + (PREF.stamp ? 'Scene stamp: on' : 'Scene stamp: off') + '</button>';
+  h += '<div class="note">Puts a short line at the top of every character reply: the time, the weather, what she is wearing and the state of it, and her mood. Kept on this device.</div>';
   h += '<div class="sec">Persona</div>';
   h += '<button class="btn ghost wide" onclick="openDefaultPick()">' + (dp ? 'Default: ' + esc(dp.name) : 'Choose a default persona') + '</button>';
   h += '<div class="note">New chats start with this persona already set, and any chat with nothing set falls back to it. Per-chat choices in chat Settings override it.</div>';
