@@ -210,6 +210,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .ecard .ck .ico{width:11px;height:11px;stroke-width:3}
 .ecard.on{border-color:var(--acc2)}
 .ecard.on .ck{display:grid}
+/* custom card */
+.ecard.custom .ph{background:linear-gradient(160deg,rgba(163,45,84,.92),rgba(90,18,48,.96));display:grid;place-items:center;filter:none}
+.ecard.custom .clab{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.ecard.custom .lb{max-height:2.9em;overflow:hidden;line-height:1.25;font-size:9.5px}
+.ecard.custom.on{border-color:var(--acc2)}
 .swrow{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 4px}
 .sw{width:34px;height:34px;border-radius:50%;border:2px solid transparent;display:grid;place-items:center;color:#fff}
 .sw.on{border-color:#fff}
@@ -350,7 +355,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="jump" onclick="jumpLatest()"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
 <script>
 "use strict";
-var VERSION = "1.36.4";
+var VERSION = "1.36.5";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -1368,7 +1373,9 @@ function viewChar(){
   if (c.occupation) tags.push(c.occupation);
   if (c.relationship) tags.push(c.relationship);
   if (c.hobby) tags.push(c.hobby);
-  if (c.figure) tags.push(c.figure + " figure");
+  if (c.figure) tags.push(c.figureCustom || (c.figure + " figure"));
+  if (c.breastsCustom) tags.push("breasts: " + c.breastsCustom);
+  if (c.buttCustom) tags.push("rear: " + c.buttCustom);
   if (c.height) tags.push(c.height);
   if (tags.length){
     h += '<div class="tagrow">' + tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>';
@@ -1490,9 +1497,9 @@ function viewCharSheet(){
     h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
     h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
     h += '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, STYLEIMG);
-    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
-    h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
-    h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
+    h += '<div class="stitle">Figure</div>' + bodyGrid("figure", VIS.figure, FIGHEX, FIGIMG);
+    h += '<div class="stitle">Breasts</div>' + bodyGrid("breasts", VIS.breasts, null, BRIMG);
+    h += '<div class="stitle">Butt</div>' + bodyGrid("butt", VIS.butt, null, BUTTIMG);
     h += '<button class="btn ghost wide" style="margin-top:16px" onclick="openPortrait()">Edit portrait</button>';
     h += '</div>';
   } else {
@@ -2661,8 +2668,13 @@ var EYEHEX  = {
 };
 var FIGHEX  = { "Skinny":"#3a3340", "Athletic":"#332f3f", "Voluptuous":"#4a2f3d", "Curvy":"#3f2b36" };
 
+/* The three parts that accept a typed answer instead of a card. */
+var CUSTOM_KEYS = ["figure","breasts","butt"];
+var CUSTOM_LABEL = { figure:"figure", breasts:"breasts", butt:"rear" };
+
 function startCreate(){
   D = { eth:"", skin:"", hair:"", style:"", eyes:"", figure:"", breasts:"", butt:"",
+        figureCustom:"", breastsCustom:"", buttCustom:"",
         name:"", age:"", personality:"", occupation:"", relationship:"", hobby:"", fetish:"",
         greeting:"", scenario:"", height:"", clothes:"", environment:"", extra:"", looks:"", desc:"",
         imgId:"", gallery:[], seed: newSeed() };
@@ -2679,6 +2691,7 @@ function startCreate(){
 var NAME_SYS = [
   "You fill in a character sheet from a name. Reply with one JSON object and nothing else — no prose, no code fences.",
   "If the name is a fictional character, describe her as she canonically appears. If it is a real person, describe their public appearance. If you do not know the name, invent something plausible that suits it.",
+  "If the name is well known, put the name itself into the looks field as well as her features.",
   "Every card field must be exactly one of the listed values, spelled as listed.",
   "Fields:",
   "name: string, her first name",
@@ -2691,6 +2704,9 @@ var NAME_SYS = [
   "figure: Skinny | Athletic | Voluptuous | Curvy",
   "breasts: Small | Medium | Large | Enormous",
   "butt: Skinny | Small | Medium | Large",
+  "figureCustom: string, optional. Only if none of the figure words fit — describe the shape in a few words",
+  "breastsCustom: string, optional, same rule",
+  "buttCustom: string, optional, same rule",
   "height: string, e.g. \"168 cm\"",
   "clothes: string, one line, what she would have on",
   "looks: string, one sentence for an image model, opening with the age and the word girl or woman, then face and hair and build. A known character's identifying features belong here.",
@@ -2747,6 +2763,9 @@ async function fillFromName(){
       var v = clampVis(k, o[k]);
       if (v) D[k] = v;
     });
+    CUSTOM_KEYS.forEach(function(k){
+      if (typeof o[k + "Custom"] === "string" && o[k + "Custom"].trim()) D[k + "Custom"] = o[k + "Custom"].trim();
+    });
     NAME_TEXT.forEach(function(k){
       if (typeof o[k] === "string" && o[k].trim()) D[k] = o[k].trim();
     });
@@ -2779,6 +2798,21 @@ function cardGrid(key, arr, hex, cols, imgs){
   return h + '</div>';
 }
 
+/* The custom card sits last in its row and opens a typing box instead of selecting. */
+function customCard(key){
+  var set = D[key + "Custom"] || "";
+  return '<div class="ecard custom' + (set ? " on" : "") + '" onclick="openCustom(\'' + key + '\')">' +
+    '<div class="ph"><span class="clab">Custom</span></div>' +
+    '<div class="lb">' + esc(set || "Custom") + '</div>' +
+    '<div class="ck">' + ICO.check + '</div></div>';
+}
+
+function bodyGrid(key, arr, hex, imgs){
+  return '<div class="egrid c4">' +
+    cardGrid(key, arr, hex, 4, imgs).replace(/^<div class="egrid c4">/, "").replace(/<\/div>$/, "") +
+    customCard(key) + '</div>';
+}
+
 function swatchRow(key, arr, hex){
   var h = '<div class="swrow">';
   arr.forEach(function(v){
@@ -2789,7 +2823,9 @@ function swatchRow(key, arr, hex){
   return h + '</div>';
 }
 
+/* Picking a preset drops any typed answer for that part. */
 function pick(key, v, el){
+  if (CUSTOM_KEYS.indexOf(key) >= 0) D[key + "Custom"] = "";
   D[key] = v;
   if (el && el.parentNode){
     var isSw = el.classList.contains("sw");
@@ -2802,6 +2838,39 @@ function pick(key, v, el){
     el.classList.add("on");
     if (isSw) el.innerHTML = ICO.check;
   }
+}
+
+function openCustom(key){
+  var s = document.getElementById("sheet");
+  var cur = D[key + "Custom"] || "";
+  s.innerHTML = '<div class="bg" onclick="closeSheet()"></div><div class="pan"><div class="grab"></div>' +
+    '<button class="close" onclick="closeSheet()">' + ICO.x + '</button>' +
+    '<h3>Custom ' + esc(CUSTOM_LABEL[key]) + '</h3>' +
+    '<div class="sub2">Say exactly what you want. It replaces the card.</div>' +
+    '<div class="field"><textarea id="cv" rows="4" placeholder="' + esc(key === "figure" ? "e.g. tall and long-limbed, narrow hips, no muscle tone" : key === "breasts" ? "e.g. small and high, wide set" : "e.g. narrow and flat, hardly any shape") + '">' + esc(cur) + '</textarea></div>' +
+    '<button class="btn wide" onclick="saveCustom(\'' + key + '\')">Use this</button>' +
+    (cur ? '<button class="btn ghost wide" style="margin-top:8px" onclick="clearCustom(\'' + key + '\')">Clear</button>' : '') +
+    '</div>';
+  s.classList.add("on");
+  var el = document.getElementById("cv");
+  if (el) el.focus();
+}
+
+function saveCustom(key){
+  var el = document.getElementById("cv");
+  var v = el ? el.value.trim() : "";
+  if (!v) return toast("Type something first");
+  D[key + "Custom"] = v;
+  D[key] = "";
+  closeSheet();
+  renderKeep();
+  toast("Custom " + CUSTOM_LABEL[key] + " saved");
+}
+
+function clearCustom(key){
+  D[key + "Custom"] = "";
+  closeSheet();
+  renderKeep();
 }
 
 function viewCreate(){
@@ -2832,10 +2901,10 @@ function viewCreate(){
     h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
     h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
   } else if (st === 2){
-    h += '<h2>Body</h2><p class="hint">Figure, chest and rear.</p>';
-    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
-    h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
-    h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
+    h += '<h2>Body</h2><p class="hint">Figure, chest and rear. The last card in each row takes your own words.</p>';
+    h += '<div class="stitle">Figure</div>' + bodyGrid("figure", VIS.figure, FIGHEX, FIGIMG);
+    h += '<div class="stitle">Breasts</div>' + bodyGrid("breasts", VIS.breasts, null, BRIMG);
+    h += '<div class="stitle">Butt</div>' + bodyGrid("butt", VIS.butt, null, BUTTIMG);
   } else if (st === 3){
     h += '<h2>Details</h2><p class="hint">Tap any field to type. Continue renders her portrait.</p>';
     h += detailRows();
@@ -2930,9 +2999,9 @@ function summary(){
     h += '<div class="stitle">Hair colour</div>' + swatchRow("hair", VIS.hair, HAIRHEX);
     h += '<div class="stitle">Eyes</div>' + swatchRow("eyes", VIS.eyes, EYEHEX);
     h += '<div class="stitle">Hairstyle</div>' + cardGrid("style", VIS.style, null, 4, STYLEIMG);
-    h += '<div class="stitle">Figure</div>' + cardGrid("figure", VIS.figure, FIGHEX, 4, FIGIMG);
-    h += '<div class="stitle">Breasts</div>' + cardGrid("breasts", VIS.breasts, null, 4, BRIMG);
-    h += '<div class="stitle">Butt</div>' + cardGrid("butt", VIS.butt, null, 4, BUTTIMG);
+    h += '<div class="stitle">Figure</div>' + bodyGrid("figure", VIS.figure, FIGHEX, FIGIMG);
+    h += '<div class="stitle">Breasts</div>' + bodyGrid("breasts", VIS.breasts, null, BRIMG);
+    h += '<div class="stitle">Butt</div>' + bodyGrid("butt", VIS.butt, null, BUTTIMG);
     h += '<button class="btn ghost wide" style="margin-top:16px" onclick="openPortrait()">Edit portrait</button>';
     h += '</div>';
   } else {
@@ -3071,6 +3140,8 @@ async function applyColour(){
   }
 }
 
+/* A typed answer wins over the preset word, and is labelled so the model knows what
+   part it describes. */
 function buildPrompt(d, opts){
   var eth = (d.eth || "").toLowerCase();
   var a = Number(d.age) || 0;
@@ -3085,9 +3156,12 @@ function buildPrompt(d, opts){
   if (d.hair) p.push(d.hair.toLowerCase() + " hair");
   if (d.style) p.push(d.style.toLowerCase() + " hairstyle");
   if (d.eyes) p.push(d.eyes.toLowerCase() + " eyes");
-  if (d.figure) p.push(d.figure.toLowerCase() + " figure");
-  if (d.breasts) p.push(d.breasts.toLowerCase() + " breasts");
-  if (d.butt) p.push(d.butt.toLowerCase() + " rear");
+  if (d.figureCustom) p.push("figure: " + d.figureCustom);
+  else if (d.figure) p.push(d.figure.toLowerCase() + " figure");
+  if (d.breastsCustom) p.push("breasts: " + d.breastsCustom);
+  else if (d.breasts) p.push(d.breasts.toLowerCase() + " breasts");
+  if (d.buttCustom) p.push("rear: " + d.buttCustom);
+  else if (d.butt) p.push(d.butt.toLowerCase() + " rear");
   if (d.height) p.push("height " + d.height);
   if (d.clothes && !(opts && opts.skipClothes)) p.push("wearing " + d.clothes);
   if (d.extra) p.push(d.extra);
@@ -3105,7 +3179,7 @@ function gotoStage(i){
 function nextStage(){
   if (st === 0 && (!D.eth || !D.skin)) return toast("Pick ethnicity and skin");
   if (st === 1 && (!D.style || !D.hair || !D.eyes)) return toast("Pick hairstyle, hair colour and eyes");
-  if (st === 2 && (!D.figure || !D.breasts || !D.butt)) return toast("Pick figure, breasts and butt");
+  if (st === 2 && (!(D.figure || D.figureCustom) || !(D.breasts || D.breastsCustom) || !(D.butt || D.buttCustom))) return toast("Pick figure, breasts and butt, or type your own");
   if (st === 3 && !D.name.trim()) return toast("Give her a name");
   if (st === 3 && !D.age) return toast("Enter an age");
   if (st === 3){
