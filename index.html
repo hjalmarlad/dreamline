@@ -194,6 +194,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .field label{display:block;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px}
 .field textarea{min-height:96px}
 .field input::placeholder,.field textarea::placeholder{color:#6d5b64}
+/* name import */
+.namebox{margin:0 0 18px;padding:14px;border:1px solid rgba(163,45,84,.5);border-radius:14px;background:var(--card)}
+.namebox .k{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--acc2);margin:0 0 9px}
+.namebox input{margin-bottom:9px}
+.namebox .btn{width:100%}
 /* option grids */
 .egrid{display:grid;gap:7px}
 .egrid.c3{grid-template-columns:repeat(3,1fr)}
@@ -345,7 +350,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 <div id="jump" onclick="jumpLatest()"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
 <script>
 "use strict";
-var VERSION = "1.36.3";
+var VERSION = "1.36.4";
 var API = "https://api.venice.ai/api/v1";
 var PROXY = "";
 var DEFAULT_IMG = "chroma";
@@ -390,7 +395,8 @@ var ICO = {
   layers: I('M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5'),
   sliders: I('M4 7h9M17 7h3M4 17h4M11 17h9M15 4v6M8 14v6'),
   mask: I('M4 6h16v6a8 8 0 0 1-8 8 8 8 0 0 1-8-8zM8 11h.01M16 11h.01'),
-  flame: I('M12 3s5 4.5 5 9a5 5 0 0 1-10 0c0-1.6.7-3 1.6-4.2C9.9 6.6 12 3 12 3z')
+  flame: I('M12 3s5 4.5 5 9a5 5 0 0 1-10 0c0-1.6.7-3 1.6-4.2C9.9 6.6 12 3 12 3z'),
+  wand:  I('M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5')
 };
 
 /* ============ state ============ */
@@ -1254,7 +1260,7 @@ function viewChars(){
   h += '<div class="cgrid2">';
   S.chars.forEach(function(c){
     h += '<div class="ccard" onclick="openChar(\'' + c.id + '\')">' +
-      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '></div>' +
+      '<div class="ph" ' + (c.imgId ? 'data-img="' + c.imgId + '"' : '') + '"></div>' +
       '<button class="icobtn del" onclick="event.stopPropagation();delChar(\'' + c.id + '\')">' + ICO.trash + '</button>' +
       '<button class="icobtn pen" onclick="event.stopPropagation();editChar(\'' + c.id + '\')">' + ICO.pen + '</button>' +
       '<div class="nm">' + esc(c.name) + '</div>' +
@@ -2665,6 +2671,101 @@ function startCreate(){
   nav("create");
 }
 
+/* ---- fill the sheet from a name ---- */
+/* The model is asked for strict JSON against the fixed vocabularies, then every value
+   is clamped back onto the real lists here. A value it invents for a card field is
+   dropped rather than trusted, so the sheet can never come back with something the
+   pickers cannot show. */
+var NAME_SYS = [
+  "You fill in a character sheet from a name. Reply with one JSON object and nothing else — no prose, no code fences.",
+  "If the name is a fictional character, describe her as she canonically appears. If it is a real person, describe their public appearance. If you do not know the name, invent something plausible that suits it.",
+  "Every card field must be exactly one of the listed values, spelled as listed.",
+  "Fields:",
+  "name: string, her first name",
+  "age: number",
+  "eth: Caucasian | Latino | Black | Asian | Arab",
+  "skin: Porcelain | Fair | Olive | Tan | Bronze | Deep",
+  "hair: White | Platinum | Silver | Blonde | Strawberry | Red | Auburn | Copper | Chestnut | Brown | Ash | Blue-black | Black | Grey | Pink",
+  "style: Ponytails | Straight | Wavy | Buns | Ponytail | Curly | Bob | Braid",
+  "eyes: Blue | Ice | Light green | Green | Teal | Hazel | Amber | Brown | Dark brown | Black | Grey | Dark grey | Violet",
+  "figure: Skinny | Athletic | Voluptuous | Curvy",
+  "breasts: Small | Medium | Large | Enormous",
+  "butt: Skinny | Small | Medium | Large",
+  "height: string, e.g. \"168 cm\"",
+  "clothes: string, one line, what she would have on",
+  "looks: string, one sentence for an image model, opening with the age and the word girl or woman, then face and hair and build. A known character's identifying features belong here.",
+  "extra: string, one distinguishing physical detail",
+  "environment: string, a place she would be found",
+  "personality: string, four to six sentences. Concrete habits, contradictions, what she is frightened of. No adjective lists.",
+  "occupation: string",
+  "relationship: string, how she knows the player, e.g. \"Your neighbour\"",
+  "hobby: string",
+  "fetish: string, two or three words",
+  "scenario: string, one line, where the two of you meet",
+  "desc: string, three or four sentences of an opening scene in present tense",
+  "greeting: string, her first line, with one **asterisk action** in it"
+].join("\n");
+
+function parseJsonLoose(t){
+  var s = String(t).replace(/```json/gi, "").replace(/```/g, "");
+  var a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch(e){ return null; }
+}
+
+function clampVis(key, v){
+  var list = VIS[key];
+  if (!list || !v) return "";
+  var s = String(v).trim().toLowerCase();
+  for (var i = 0; i < list.length; i++){
+    if (list[i].toLowerCase() === s) return list[i];
+  }
+  return "";
+}
+
+var NAME_TEXT = ["height","clothes","looks","extra","environment","personality","occupation","relationship","hobby","fetish","scenario","desc","greeting"];
+var NAME_CARDS = ["eth","skin","hair","style","eyes","figure","breasts","butt"];
+
+async function fillFromName(){
+  if (!D) return;
+  var el = document.getElementById("fromname");
+  var btn = document.getElementById("frombtn");
+  var nm = el ? el.value.trim() : "";
+  if (!nm) return toast("Type a name first");
+  var has = NAME_TEXT.some(function(k){ return D[k]; }) || NAME_CARDS.some(function(k){ return D[k]; });
+  if (has && !confirm("Replace what is already on the sheet?")) return;
+  btn.disabled = true;
+  btn.textContent = "Filling…";
+  try{
+    var out = await chatCall([
+      { role:"system", content: NAME_SYS },
+      { role:"user", content: "Character: " + nm }
+    ]);
+    var o = parseJsonLoose(out);
+    if (!o) throw new Error("Could not read the sheet back");
+    NAME_CARDS.forEach(function(k){
+      var v = clampVis(k, o[k]);
+      if (v) D[k] = v;
+    });
+    NAME_TEXT.forEach(function(k){
+      if (typeof o[k] === "string" && o[k].trim()) D[k] = o[k].trim();
+    });
+    var age = parseInt(o.age, 10);
+    if (age && age >= 10 && age <= 90) D.age = String(age);
+    D.name = (typeof o.name === "string" && o.name.trim()) ? o.name.trim().slice(0, 60) : nm;
+    D.fromName = nm;
+    st = 4;
+    SUMTAB = "appear";
+    render();
+    window.scrollTo(0, 0);
+    toast("Filled. Check it over, then render.");
+  }catch(e){
+    btn.disabled = false;
+    btn.textContent = "Fill the sheet from a name";
+    toast("Failed: " + e.message);
+  }
+}
+
 function cardGrid(key, arr, hex, cols, imgs){
   var h = '<div class="egrid c' + (cols || 3) + '">';
   arr.forEach(function(v){
@@ -2716,8 +2817,14 @@ function viewCreate(){
 
   h += '<div class="wz">';
   if (st === 0){
-    h += '<h2>Ethnicity</h2><p class="hint">Choose her background.</p>';
-    h += cardGrid("eth", VIS.eth, null, 3, ETHIMG);
+    h += '<h2>Create</h2><p class="hint">Build her by hand, or fill the whole sheet from a name and change what you like after.</p>';
+    h += '<div class="namebox">' +
+      '<div class="k">Start from a name</div>' +
+      '<input id="fromname" placeholder="e.g. Helen Parr" onkeydown="if(event.key===\'Enter\')fillFromName()">' +
+      '<button class="btn" id="frombtn" onclick="fillFromName()">' + ICO.wand + ' Fill the sheet</button>' +
+      '<div class="note">Fills every field so you can edit it. A fictional character comes back as she looks, not as a cartoon. Nothing is rendered until you ask.</div>' +
+      '</div>';
+    h += '<div class="stitle">Or pick ethnicity</div>' + cardGrid("eth", VIS.eth, null, 3, ETHIMG);
     h += '<div class="stitle">Skin tone</div>' + swatchRow("skin", VIS.skin, SKINHEX);
   } else if (st === 1){
     h += '<h2>Hair &amp; eyes</h2><p class="hint">Style, colour, then eyes.</p>';
@@ -2801,14 +2908,14 @@ function summary(){
        (rendering ? '<div class="loader"><div class="glow"></div><div class="stars">' + stars + '</div><div class="lcap">Rendering</div></div>' : '') + '</div>';
   if (!D.imgId){
     h += '<div class="errline">No portrait yet.' + (genErr ? "\n" + esc(genErr) : "") + '</div>';
-    h += '<button class="btn wide" style="margin-top:8px" onclick="makePortrait()">Try render again</button>';
+    h += '<button class="btn wide" style="margin-top:8px" onclick="makePortrait()">Render her portrait</button>';
   } else if (genErr){
     h += '<div class="errline">' + esc(genErr) + '</div>';
   }
   h += '<div class="pillbar"><button class="' + (SUMTAB === "appear" ? "on" : "") + '" onclick="setSumTab(\'appear\')">Appearance</button>' +
        '<button class="' + (SUMTAB === "pers" ? "on" : "") + '" onclick="setSumTab(\'pers\')">Personality</button></div>';
   if (SUMTAB === "appear"){
-    h += '<div class="topbtn"><button class="btn wide" id="rrb" onclick="makePortrait()">Re-render portrait</button></div>';
+    h += '<div class="topbtn"><button class="btn wide" id="rrb" onclick="makePortrait()">' + (D.imgId ? "Re-render portrait" : "Render portrait") + '</button></div>';
     h += '<div class="sumcard">';
     h += '<div class="rows">';
     h += rowInp("Name", "name", "Her name");
